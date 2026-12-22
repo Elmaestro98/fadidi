@@ -72,7 +72,7 @@ Les actions sensibles (correction de compteur, annulation, changement de rôle, 
 
 ## Conventions
 
-- **Langue.** Interface en français, textes via next-intl (pas de chaîne en dur dans les composants). Le vocabulaire métier reste en français dans le code (`Abonnement`, `Formule`, `repasRestants`, `Fermeture`) ; le reste en anglais courant (`getSession`, `isValid`).
+- **Langue.** Interface en français, textes via next-intl (pas de chaîne en dur dans les composants). Le vocabulaire métier reste en français dans le code (`Abonnement`, `Formule`, `repasRestants`, `Fermeture`) ; le reste en anglais courant (`getSession`, `isValid`). Les chemins d'URL sont en anglais (`/dashboard`, `/sign-in`, `/subscriptions/new`), les textes affichés restent en français.
 - **Composants.** Server Components par défaut. `"use client"` seulement pour la caméra, le QR, les graphiques et les formulaires interactifs.
 - **Mutations** par Server Actions, sauf le scan, les webhooks et le cron (routes API).
 - **Performance.** Le public est sur Android d'entrée de gamme en 3G/4G : espace client et scanner sous 200 Ko de JavaScript au premier affichage, images via `next/image`, pas de bibliothèque lourde côté client.

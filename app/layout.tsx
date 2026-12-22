@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { ClerkProvider } from "@clerk/nextjs";
+import { frFR } from "@clerk/localizations";
 import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 
@@ -30,8 +32,16 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   return (
-    <html lang={locale} data-theme="fadidi" className={outfit.variable}>
-      <body className="min-h-dvh bg-base-100 text-base-content antialiased">{children}</body>
-    </html>
+    // Connexion sur /sign-in ; après toute connexion, /after-sign-in envoie chacun vers son espace.
+    <ClerkProvider
+      localization={frFR}
+      signInUrl="/sign-in"
+      signInForceRedirectUrl="/after-sign-in"
+      afterSignOutUrl="/"
+    >
+      <html lang={locale} data-theme="fadidi" className={outfit.variable}>
+        <body className="min-h-dvh bg-base-100 text-base-content antialiased">{children}</body>
+      </html>
+    </ClerkProvider>
   );
 }

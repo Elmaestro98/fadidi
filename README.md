@@ -90,7 +90,7 @@ npm run dev
 
 La commande `prisma` seule lit `.env`, pas `.env.local` : passer toujours par `npm run prisma -- <commande>`, qui charge `.env.local`.
 
-Pour vérifier Redis, ouvrir http://localhost:3000/api/sante pendant `npm run dev` (route disponible en développement seulement).
+Pour vérifier Redis, ouvrir http://localhost:3000/api/health pendant `npm run dev` (route disponible en développement seulement).
 
 L'application tourne sur http://localhost:3000.
 
@@ -127,11 +127,31 @@ L'application refuse de démarrer si les deux adresses sont inversées ou sans `
 
 ## Configuration de Clerk
 
-1. Activer les Organisations avec les rôles `gerant`, `serveur` et `cuisine`. Les clients ne sont pas membres des organisations : ils sont reliés aux restaurants par la table `Membre`.
-2. Activer le numéro de téléphone comme identifiant. Dans **SMS → Settings**, ne cocher que le Sénégal (+221).
-3. Créer un webhook vers `/api/webhooks/clerk` pour `user.created` et, si les codes partent par Orange, `sms.created` (désactiver alors « Delivered by Clerk » sur le modèle de SMS du code).
-4. Connexion par QR au comptoir et par lien WhatsApp : créer des jetons de connexion (sign-in tokens) côté serveur, à usage unique, valables 10 minutes (QR) ou 15 minutes (lien), puis les consommer sur une page dédiée avec la stratégie `ticket`.
-5. À vérifier au lot 2 : la création d'un client avec son seul numéro sur le plan gratuit. Sinon, passer au plan Pro dès le pilote.
+Réglages validés au lot 2, sur l'offre gratuite (Hobby) :
+
+1. **Configure → User & authentication** : mot de passe désactivé ; email activé mais facultatif, connexion par code ; Google activé ; téléphone activé à l'inscription seulement (pas de connexion par SMS) ; **nom d'utilisateur activé, facultatif**.
+2. **Organizations → Settings** : *Membership optional* (les clients n'ont pas d'organisation) ; création automatique d'une première organisation et création par les utilisateurs **désactivées** (seul Fadidi crée les restaurants) ; slugs activés. Sur l'offre gratuite : 5 membres par organisation, c'est-à-dire l'équipe d'un restaurant (les clients n'en sont pas membres).
+3. Rôles Clerk : seulement `org:admin` (gérant) et `org:member` (serveur, cuisine), les rôles personnalisés étant payants. Le vrai rôle vient toujours de la table `Membre`.
+
+**Comptes clients.** Clerk refuse les numéros du Sénégal (`unsupported_country_code`, testé au lot 2). Un compte client Clerk n'a donc ni téléphone ni email : Fadidi lui donne un nom d'utilisateur technique (`c` suivi de 12 caractères), jamais montré, car un jeton de connexion exige un identifiant. Le numéro reste uniquement dans la base Fadidi (`Utilisateur.telephone`).
+
+**Connexion par QR au comptoir** : jetons de connexion Clerk (sign-in tokens) créés côté serveur (`lib/auth/jetons.ts`), à usage unique, valables 10 minutes, consommés sur `/token` (stratégie `ticket`). Créer un nouveau jeton annule les précédents ; chaque jeton créé est inscrit au journal d'audit.
+
+Reporté : lien WhatsApp (F-13), code SMS de secours, double authentification du gérant (F-65, écart assumé sur l'offre gratuite, à revoir avant le pilote), webhook `/api/webhooks/clerk`.
+
+### Outil d'administration (développement)
+
+En attendant les écrans du gérant (lot 4) et du super-admin (lot 8), `npm run acces` gère les accès. Il refuse de tourner avec une clé Clerk de production.
+
+```bash
+npm run acces -- restaurant "Chez Fatou"                     # crée le restaurant et son organisation Clerk
+npm run acces -- role <email> GERANT [slug]                  # GERANT, SERVEUR ou CUISINE ; la personne s'est connectée une fois sur /sign-in
+npm run acces -- super-admin <email>
+npm run acces -- client "<nom>" "<téléphone>" [slug]         # crée le client et affiche son lien de connexion
+npm run acces -- jeton "<téléphone>" [slug]                   # nouveau lien de connexion pour un client
+```
+
+Adresses : `/sign-in` (équipe), `/token?t=…` (clients), `/after-sign-in` (aiguillage vers l'espace du rôle), `/access-denied`.
 
 ## Structure du projet (proposée)
 
@@ -185,7 +205,7 @@ prisma/
 
 - [x] Lot 0 – Fondations
 - [x] Lot 1 – Design de base
-- [ ] Lot 2 – Connexion et rôles
+- [x] Lot 2 – Connexion et rôles (QR au comptoir ; WhatsApp et SMS reportés)
 - [ ] Lot 3 – Base de données
 - [ ] Lot 4 – Formules et abonnements
 - [ ] Lot 5 – Espace client

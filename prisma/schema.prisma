@@ -1,5 +1,6 @@
-// Schéma Prisma de Fadidi.
-// Lot 0 : connexion seule. Les tables (section 10 du cahier des charges) arrivent au lot 3.
+// Schéma Prisma de Fadidi (cahier des charges, section 10).
+// Lot 2 : tables de la connexion et des rôles. Le lot 3 ajoute les autres tables par de nouvelles migrations.
+// Règles : toute table métier porte un restaurantId ; aucune suppression réelle (voir CLAUDE.md).
 
 generator client {
   provider = "prisma-client-js"
@@ -11,4 +12,134 @@ datasource db {
   url       = env("DATABASE_URL")
   // Neon, connexion directe (hôte sans -pooler), utilisée par les migrations.
   directUrl = env("DIRECT_URL")
+}
+
+/// Rôle d'un utilisateur dans un restaurant. Le super-admin n'est pas un rôle de restaurant (voir Utilisateur.estSuperAdmin).
+enum Role {
+  CLIENT
+  SERVEUR
+  CUISINE
+  GERANT
+}
+
+enum StatutRestaurant {
+  ACTIF
+  SUSPENDU
+}
+
+enum OffreSaas {
+  STARTER
+  PRO
+  BUSINESS
+}
+
+/// Canal par lequel un jeton de connexion a été remis (cahier, section 4.7).
+enum CanalConnexion {
+  QR_COMPTOIR
+  WHATSAPP
+  SMS
+}
+
+model Restaurant {
+  id         String           @id @default(cuid())
+  nom        String
+  slug       String           @unique
+  logoUrl    String?
+  adresse    String?
+  /// Horaires d'ouverture par jour et créneau (format défini au lot 4).
+  horaires   Json?
+  /// Couleurs du restaurant, réservées aux visuels du menu du jour (F-47, F-52).
+  couleurs   Json?
+  offre      OffreSaas        @default(STARTER)
+  statut     StatutRestaurant @default(ACTIF)
+  /// Organisation Clerk qui regroupe l'équipe (gérant, serveurs, cuisine). Les clients n'en font pas partie.
+  clerkOrgId String           @unique
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  membres Membre[]
+  jetons  JetonConnexion[]
+  journal JournalAudit[]
+}
+
+model Utilisateur {
+  id            String   @id @default(cuid())
+  clerkUserId   String   @unique
+  nom           String
+  /// Numéro principal au format international (+221…).
+  telephone     String?  @unique
+  /// Deuxième numéro (double SIM, F-14).
+  telephone2    String?  @unique
+  email         String?
+  photoUrl      String?
+  /// Éditeur du SaaS : accès à l'espace super-admin, sans rôle dans un restaurant.
+  estSuperAdmin Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  membres     Membre[]
+  jetons      JetonConnexion[] @relation("JetonsDeLUtilisateur")
+  jetonsCrees JetonConnexion[] @relation("JetonsCreesPar")
+  journal     JournalAudit[]
+}
+
+/// Lien entre un utilisateur et un restaurant, avec son rôle. Source de vérité des droits (règle absolue 2).
+model Membre {
+  id            String   @id @default(cuid())
+  utilisateurId String
+  restaurantId  String
+  role          Role
+  /// Accès retiré : on passe à false, on ne supprime jamais la ligne.
+  actif         Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
+  restaurant  Restaurant  @relation(fields: [restaurantId], references: [id])
+
+  @@unique([utilisateurId, restaurantId, role])
+  @@index([restaurantId, role])
+}
+
+/// Jeton de connexion à usage unique (QR au comptoir, lien WhatsApp, SMS), créé par Clerk (sign-in token).
+model JetonConnexion {
+  id            String         @id @default(cuid())
+  restaurantId  String
+  utilisateurId String
+  canal         CanalConnexion
+  /// Identifiant du sign-in token chez Clerk (le jeton lui-même n'est jamais stocké).
+  clerkTokenId  String         @unique
+  creeParId     String?
+  expireLe      DateTime
+  utiliseLe     DateTime?
+  /// Remplacé par un jeton plus récent avant d'avoir servi.
+  annuleLe      DateTime?
+  appareil      String?
+  createdAt     DateTime       @default(now())
+
+  restaurant  Restaurant   @relation(fields: [restaurantId], references: [id])
+  utilisateur Utilisateur  @relation("JetonsDeLUtilisateur", fields: [utilisateurId], references: [id])
+  creePar     Utilisateur? @relation("JetonsCreesPar", fields: [creeParId], references: [id])
+
+  @@index([utilisateurId, createdAt])
+  @@index([restaurantId, createdAt])
+}
+
+/// Journal des actions sensibles (changement de rôle, correction, annulation, révocation…). Jamais modifié ni supprimé.
+model JournalAudit {
+  id           String   @id @default(cuid())
+  /// Vide pour une action globale du super-admin.
+  restaurantId String?
+  /// Vide pour une action du système ou d'un script d'administration.
+  auteurId     String?
+  action       String
+  cible        String
+  avant        Json?
+  apres        Json?
+  createdAt    DateTime @default(now())
+
+  restaurant Restaurant?  @relation(fields: [restaurantId], references: [id])
+  auteur     Utilisateur? @relation(fields: [auteurId], references: [id])
+
+  @@index([restaurantId, createdAt])
 }

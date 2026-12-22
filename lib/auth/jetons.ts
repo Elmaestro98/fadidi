@@ -1,0 +1,120 @@
+import "server-only";
+import { z } from "zod";
+import { getClerk } from "@/lib/clerk";
+import { CanalConnexion, Role } from "@prisma/client";
+import { db } from "@/lib/db";
+import { getEnv } from "@/lib/env";
+import { journaliser } from "@/lib/audit";
+
+/** Durée de validité par canal (cahier, section 4.7). */
+const DUREE_SECONDES: Record<CanalConnexion, number> = {
+  QR_COMPTOIR: 10 * 60,
+  WHATSAPP: 15 * 60,
+  SMS: 10 * 60,
+};
+
+const parametres = z.object({
+  utilisateurId: z.string().min(1),
+  restaurantId: z.string().min(1),
+  canal: z.enum(CanalConnexion),
+  /** Membre de l'équipe qui remet le jeton ; vide pour un script d'administration. */
+  creeParId: z.string().min(1).nullable(),
+});
+
+export type JetonCree = {
+  /** Lien à mettre dans le QR ou le message. Contient le jeton : ne jamais le journaliser. */
+  url: string;
+  expireLe: Date;
+};
+
+/**
+ * Crée un jeton de connexion à usage unique (sign-in token Clerk) pour un utilisateur.
+ * Les jetons encore en attente de cet utilisateur sont annulés d'abord.
+ * Si la personne fait partie de l'équipe du restaurant, son organisation est activée à la connexion.
+ */
+export async function creerJetonConnexion(entree: z.input<typeof parametres>): Promise<JetonCree> {
+  const { utilisateurId, restaurantId, canal, creeParId } = parametres.parse(entree);
+  const clerk = getClerk();
+  const maintenant = new Date();
+
+  const [utilisateur, restaurant, roleEquipe] = await Promise.all([
+    db.utilisateur.findUniqueOrThrow({ where: { id: utilisateurId } }),
+    db.restaurant.findUniqueOrThrow({ where: { id: restaurantId } }),
+    db.membre.findFirst({ where: { utilisateurId, restaurantId, actif: true, role: { not: Role.CLIENT } } }),
+  ]);
+
+  // Un nouveau jeton annule les précédents encore en attente (même expirés : pas de comparaison d'heures).
+  const enAttente = await db.jetonConnexion.findMany({
+    where: { utilisateurId, utiliseLe: null, annuleLe: null },
+    select: { id: true, clerkTokenId: true },
+  });
+  for (const jeton of enAttente) {
+    await clerk.signInTokens.revokeSignInToken(jeton.clerkTokenId).catch(() => {
+      // Déjà utilisé ou expiré chez Clerk : rien à révoquer.
+    });
+    await db.jetonConnexion.update({ where: { id: jeton.id }, data: { annuleLe: maintenant } });
+  }
+
+  const duree = DUREE_SECONDES[canal];
+  const jetonClerk = await clerk.signInTokens.createSignInToken({
+    userId: utilisateur.clerkUserId,
+    expiresInSeconds: duree,
+    // Activer le restaurant à la connexion pour l'équipe (les clients ne sont pas dans l'organisation).
+    orgId: roleEquipe ? restaurant.clerkOrgId : undefined,
+  });
+
+  const expireLe = new Date(maintenant.getTime() + duree * 1000);
+  await db.$transaction(async (tx) => {
+    const jeton = await tx.jetonConnexion.create({
+      data: { restaurantId, utilisateurId, canal, clerkTokenId: jetonClerk.id, creeParId, expireLe },
+    });
+    await journaliser(
+      { restaurantId, auteurId: creeParId, action: "jeton.cree", cible: `JetonConnexion:${jeton.id}`, apres: { canal, utilisateurId, expireLe: expireLe.toISOString() } },
+      tx,
+    );
+  });
+
+  const url = new URL("/token", getEnv().APP_URL);
+  url.searchParams.set("t", jetonClerk.token);
+  return { url: url.toString(), expireLe };
+}
+
+/**
+ * Juste après une connexion par jeton : marque comme utilisé le dernier jeton en attente de cet
+ * utilisateur et annule les autres. Sert à l'écran du gérant (« connecté sur le téléphone de… », F-54).
+ * Sans effet s'il n'y a plus rien en attente (page rechargée, double appel).
+ * L'utilisateur vient de la session, jamais d'un paramètre.
+ */
+export async function marquerJetonUtilise(utilisateurId: string, appareil: string | null): Promise<void> {
+  const enAttente = await db.jetonConnexion.findMany({
+    where: { utilisateurId, utiliseLe: null, annuleLe: null },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, clerkTokenId: true },
+  });
+  if (enAttente.length === 0) return;
+  const [dernier, ...autres] = enAttente;
+  const maintenant = new Date();
+
+  await db.$transaction(async (tx) => {
+    // La condition utiliseLe: null rend l'opération sûre si deux appels arrivent en même temps.
+    const marque = await tx.jetonConnexion.updateMany({
+      where: { id: dernier.id, utiliseLe: null, annuleLe: null },
+      data: { utiliseLe: maintenant, appareil: appareil?.slice(0, 200) ?? null },
+    });
+    if (marque.count === 0) return;
+    await tx.jetonConnexion.updateMany({
+      where: { id: { in: autres.map((j) => j.id) }, utiliseLe: null, annuleLe: null },
+      data: { annuleLe: maintenant },
+    });
+  });
+
+  // Par sécurité, on révoque aussi chez Clerk tout ce qui pourrait encore servir.
+  const clerk = getClerk();
+  await Promise.all(
+    enAttente.map((j) =>
+      clerk.signInTokens.revokeSignInToken(j.clerkTokenId).catch(() => {
+        // Déjà consommé ou expiré chez Clerk : c'est le cas normal.
+      }),
+    ),
+  );
+}

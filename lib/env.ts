@@ -25,6 +25,11 @@ const schema = z
     DIRECT_URL: postgresUrl,
     UPSTASH_REDIS_REST_URL: z.url({ protocol: /^https$/, error: erreur("doit commencer par https://") }),
     UPSTASH_REDIS_REST_TOKEN: z.string({ error: erreur("doit être un texte") }).min(1, "est vide"),
+    // Lot 2 : Clerk (Dashboard Clerk > API keys).
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string({ error: erreur("doit être un texte") }).startsWith("pk_", "doit commencer par pk_"),
+    CLERK_SECRET_KEY: z.string({ error: erreur("doit être un texte") }).startsWith("sk_", "doit commencer par sk_"),
+    // Adresse publique de l'application, pour les liens de connexion (QR, WhatsApp).
+    APP_URL: z.url({ protocol: /^https?$/, error: "doit commencer par http:// ou https://" }).default("http://localhost:3000"),
   })
   .superRefine((env, ctx) => {
     // Les deux adresses Neon se ressemblent : on vérifie qu'elles ne sont pas inversées.

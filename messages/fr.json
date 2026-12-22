@@ -11,8 +11,7 @@
   },
   "accueil": {
     "titre": "Abonnements repas pour restaurants, au Sénégal.",
-    "espaces": "Espaces de l'application",
-    "provisoire": "Accès provisoire : la connexion et les rôles arrivent au lot 2."
+    "seConnecter": "Se connecter"
   },
   "espaces": {
     "client": "Client",
@@ -61,6 +60,33 @@
     "exports": "Exports",
     "reglages": "Réglages",
     "vueGlobale": "Vue globale",
-    "restaurants": "Restaurants"
+    "restaurants": "Restaurants",
+    "connexion": "Connexion",
+    "accesRefuse": "Accès refusé"
+  },
+  "connexion": {
+    "titre": "Connexion",
+    "jetonEnCours": "Connexion en cours…",
+    "jetonInvalide": "Ce QR de connexion n'est plus valable.",
+    "jetonInvalideAide": "Il a peut-être déjà servi ou il a expiré. Demandez-en un nouveau au comptoir.",
+    "jetonAbsent": "Ce lien de connexion est incomplet.",
+    "choisirRestaurant": "Choisissez votre restaurant",
+    "activation": "Ouverture de votre restaurant…",
+    "aucunRestaurant": "Votre accès à un restaurant n'est pas encore configuré. Contactez votre gérant."
+  },
+  "accesRefuse": {
+    "titre": "Accès refusé",
+    "message": "Ce compte n'a pas accès à cet espace.",
+    "retour": "Retour à l'accueil"
+  },
+  "compte": {
+    "deconnexion": "Se déconnecter",
+    "label": "Mon compte"
+  },
+  "roles": {
+    "CLIENT": "Client",
+    "SERVEUR": "Serveur",
+    "CUISINE": "Cuisine",
+    "GERANT": "Gérant"
   }
 }

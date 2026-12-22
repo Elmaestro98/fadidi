@@ -6,10 +6,10 @@ import { LienNav } from "@/components/nav/lien-nav";
 export async function BarreClient() {
   const t = await getTranslations("navClient");
   const liens = [
-    { href: "/accueil", label: t("accueil"), Icone: House },
-    { href: "/mon-qr", label: t("monQr"), Icone: QrCode },
-    { href: "/historique", label: t("historique"), Icone: History },
-    { href: "/profil", label: t("profil"), Icone: User },
+    { href: "/home", label: t("accueil"), Icone: House },
+    { href: "/my-qr", label: t("monQr"), Icone: QrCode },
+    { href: "/history", label: t("historique"), Icone: History },
+    { href: "/profile", label: t("profil"), Icone: User },
   ];
   return (
     <nav aria-label={t("label")} className="fixed inset-x-0 bottom-0 mx-auto max-w-md px-4 pb-[max(14px,env(safe-area-inset-bottom))]">

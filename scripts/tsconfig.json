@@ -1,0 +1,11 @@
+{
+  "//": "Configuration des scripts (npm run acces) : le garde « server-only » est remplacé par un module vide, car les scripts tournent hors de Next.js. Dans l'application, il reste actif.",
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": {
+      "@/*": ["./*"],
+      "server-only": ["./scripts/server-only-vide.ts"]
+    }
+  }
+}
