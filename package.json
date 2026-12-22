@@ -13,7 +13,9 @@
   "dependencies": {
     "@prisma/client": "~6.5.0",
     "@upstash/redis": "^1.41.1",
+    "lucide-react": "^1.95.0",
     "next": "15.5.31",
+    "next-intl": "^4.17.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "server-only": "^0.0.1",
@@ -25,6 +27,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "daisyui": "^5.8.3",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
     "prisma": "~6.5.0",

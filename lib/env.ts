@@ -6,12 +6,43 @@ import { z } from "zod";
  * Seules celles du lot 0 sont obligatoires ; les autres le deviendront
  * dans le lot qui les utilise (Clerk au lot 2, QR au lot 5, etc.).
  */
-const schema = z.object({
-  DATABASE_URL: z.url(),
-  DIRECT_URL: z.url(),
-  UPSTASH_REDIS_REST_URL: z.url(),
-  UPSTASH_REDIS_REST_TOKEN: z.string().min(1),
-});
+
+/** Message d'erreur : « est absente » si la variable manque, sinon la règle à respecter. */
+const erreur = (regle: string) => (issue: { input?: unknown }) => (issue.input === undefined ? "est absente" : regle);
+
+const postgresUrl = z.url({ protocol: /^postgres(ql)?$/, error: erreur("doit commencer par postgresql://") });
+
+/** Vrai si l'adresse pointe vers Neon. */
+function estNeon(url: URL) {
+  return url.hostname.endsWith(".neon.tech");
+}
+
+const schema = z
+  .object({
+    // Neon : adresse poolée (hôte en -pooler), pour l'application.
+    DATABASE_URL: postgresUrl,
+    // Neon : adresse directe (hôte sans -pooler), pour les migrations Prisma.
+    DIRECT_URL: postgresUrl,
+    UPSTASH_REDIS_REST_URL: z.url({ protocol: /^https$/, error: erreur("doit commencer par https://") }),
+    UPSTASH_REDIS_REST_TOKEN: z.string({ error: erreur("doit être un texte") }).min(1, "est vide"),
+  })
+  .superRefine((env, ctx) => {
+    // Les deux adresses Neon se ressemblent : on vérifie qu'elles ne sont pas inversées.
+    const poolee = new URL(env.DATABASE_URL);
+    const directe = new URL(env.DIRECT_URL);
+
+    if (estNeon(poolee) && !poolee.hostname.includes("-pooler")) {
+      ctx.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "doit être l'adresse poolée de Neon (hôte en -pooler)" });
+    }
+    if (estNeon(directe) && directe.hostname.includes("-pooler")) {
+      ctx.addIssue({ code: "custom", path: ["DIRECT_URL"], message: "doit être l'adresse directe de Neon (hôte sans -pooler)" });
+    }
+    for (const [nom, url] of [["DATABASE_URL", poolee], ["DIRECT_URL", directe]] as const) {
+      if (estNeon(url) && url.searchParams.get("sslmode") !== "require") {
+        ctx.addIssue({ code: "custom", path: [nom], message: "doit contenir sslmode=require (Neon exige le chiffrement)" });
+      }
+    }
+  });
 
 export type Env = z.infer<typeof schema>;
 
@@ -22,9 +53,9 @@ export function getEnv(): Env {
   if (cache) return cache;
   const result = schema.safeParse(process.env);
   if (!result.success) {
-    // On affiche le nom des variables en cause, jamais leur valeur.
-    const missing = result.error.issues.map((issue) => issue.path.join(".")).join(", ");
-    throw new Error(`Variables d'environnement manquantes ou invalides : ${missing}. Voir .env.example.`);
+    // On affiche le nom de la variable et la règle non respectée, jamais sa valeur.
+    const problemes = result.error.issues.map((issue) => `${issue.path.join(".")} ${issue.message}`).join(" ; ");
+    throw new Error(`Variables d'environnement incorrectes : ${problemes}. Voir .env.example.`);
   }
   cache = result.data;
   return cache;

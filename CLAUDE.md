@@ -15,16 +15,19 @@ npm run dev                 # serveur de développement
 npm run build               # build de production (doit passer avant tout commit)
 npm run lint
 npx tsc --noEmit            # vérification des types
-npx prisma migrate dev --name <nom>   # nouvelle migration
-npx prisma db seed          # restaurant de démonstration
-npx prisma studio
+npm run db:test             # vérifie la connexion à la base Neon
+npm run prisma -- migrate dev --name <nom>   # nouvelle migration
+npm run prisma -- db seed   # restaurant de démonstration
+npm run prisma -- studio
 ```
+
+Toujours passer par `npm run prisma -- …` : ce script charge `.env.local`, que `npx prisma` seul ne lit pas.
 
 Après une modification, lancer au minimum `npx tsc --noEmit` et `npm run lint`.
 
 ## Stack
 
-Next.js 15.5 (App Router, Server Components, Server Actions), React 19, TypeScript strict, Tailwind CSS 4 + DaisyUI 5, Prisma 6.5 sur PostgreSQL (Supabase, pooler), Clerk, Upstash Redis, Zod, Serwist + Dexie (PWA et hors ligne), web-push, next-intl, Recharts, jsPDF, next/og, Google Gemini via `@google/genai` (V1.5). Hébergement Vercel, région `cdg1`.
+Next.js 15.5 (App Router, Server Components, Server Actions), React 19, TypeScript strict, Tailwind CSS 4 + DaisyUI 5, Prisma 6.5 sur PostgreSQL (Neon, connexion poolée ; `DIRECT_URL` pour les migrations), Clerk, Upstash Redis, Zod, Serwist + Dexie (PWA et hors ligne), web-push, next-intl, Recharts, jsPDF, next/og, Google Gemini via `@google/genai` (V1.5). Hébergement Vercel, région `cdg1`.
 
 Ne pas ajouter de dépendance sans le signaler et sans raison claire ; vérifier d'abord si la stack couvre déjà le besoin.
 

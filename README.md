@@ -44,7 +44,7 @@ Une seule application, cinq espaces. Chaque rôle ne voit que son espace et, sau
 |---|---|
 | Framework | Next.js 15.5 (App Router, Server Components, Server Actions), React 19, TypeScript 5 strict |
 | Design | Tailwind CSS 4, DaisyUI 5, lucide-react, framer-motion, react-toastify |
-| Base de données | PostgreSQL sur Supabase (région Europe), Prisma 6.5, pooler de connexions |
+| Base de données | PostgreSQL sur Neon (région Europe), Prisma 6.5, connexion poolée (PgBouncer) |
 | Connexion | Clerk (`@clerk/nextjs`), une organisation par équipe de restaurant, jetons de connexion |
 | Cache et sécurité | Upstash Redis (anti-rejeu des QR, limitation de débit, cache), Zod |
 | PWA et hors ligne | Serwist, IndexedDB via Dexie, web-push (VAPID) |
@@ -75,14 +75,14 @@ Logo : le mot « fadidi » en lettres géométriques crème sur fond vert, avec 
 
 ## Démarrage
 
-Prérequis : Node.js 20 ou plus, et des comptes Supabase, Clerk et Upstash.
+Prérequis : Node.js 20 ou plus, et des comptes Neon, Clerk et Upstash.
 
 ```bash
 git clone <url-du-depot>
 cd <dossier-du-projet>
 npm install
 cp .env.example .env.local      # puis remplir les valeurs
-npm run db:test                 # vérifie la connexion à Supabase
+npm run db:test                 # vérifie la connexion à Neon
 npm run prisma -- migrate dev   # à partir du lot 3
 npm run prisma -- db seed       # restaurant de démonstration (lot 3)
 npm run dev
@@ -100,10 +100,19 @@ La caméra du téléphone n'est accessible qu'en HTTPS : pour tester le scan sur
 
 Ne jamais committer `.env.local`. Aligner les noms sur ceux de SamaStock s'ils diffèrent.
 
+Adresses Neon (Console Neon > *Connect*, une fois avec *Connection pooling* activé, une fois sans), avec `connect_timeout=15` ajouté pour laisser à la base le temps de se réveiller :
+
+```bash
+DATABASE_URL="postgresql://UTILISATEUR:MOT_DE_PASSE@ep-xxx-pooler.REGION.aws.neon.tech/neondb?sslmode=require&channel_binding=require&connect_timeout=15"
+DIRECT_URL="postgresql://UTILISATEUR:MOT_DE_PASSE@ep-xxx.REGION.aws.neon.tech/neondb?sslmode=require&channel_binding=require&connect_timeout=15"
+```
+
+L'application refuse de démarrer si les deux adresses sont inversées ou sans `sslmode=require` (`lib/env.ts`).
+
 | Variable | Rôle | Version |
 |---|---|---|
-| `DATABASE_URL` | Connexion PostgreSQL via le pooler Supabase | V1 |
-| `DIRECT_URL` | Connexion directe pour les migrations Prisma | V1 |
+| `DATABASE_URL` | Connexion PostgreSQL poolée de Neon (hôte en `-pooler`) | V1 |
+| `DIRECT_URL` | Connexion directe de Neon (hôte sans `-pooler`), pour les migrations Prisma | V1 |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk | V1 |
 | `CLERK_WEBHOOK_SIGNING_SECRET` | Vérification des webhooks Clerk | V1 |
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Anti-rejeu, limitation de débit, cache | V1 |
@@ -174,8 +183,8 @@ prisma/
 
 ## Avancement de la V1
 
-- [ ] Lot 0 – Fondations
-- [ ] Lot 1 – Design de base
+- [x] Lot 0 – Fondations
+- [x] Lot 1 – Design de base
 - [ ] Lot 2 – Connexion et rôles
 - [ ] Lot 3 – Base de données
 - [ ] Lot 4 – Formules et abonnements

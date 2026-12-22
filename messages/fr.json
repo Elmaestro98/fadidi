@@ -1,0 +1,66 @@
+{
+  "app": {
+    "nom": "Fadidi",
+    "description": "Abonnements repas pour restaurants, au Sénégal",
+    "nomCourt": "Fadidi"
+  },
+  "commun": {
+    "bientot": "Cet écran arrive au lot {lot}.",
+    "aPlanifier": "Cet écran n'est encore prévu dans aucun lot.",
+    "versionSuivante": "Cet espace arrive en {version}."
+  },
+  "accueil": {
+    "titre": "Abonnements repas pour restaurants, au Sénégal.",
+    "espaces": "Espaces de l'application",
+    "provisoire": "Accès provisoire : la connexion et les rôles arrivent au lot 2."
+  },
+  "espaces": {
+    "client": "Client",
+    "serveur": "Serveur",
+    "cuisine": "Cuisine",
+    "gerant": "Gérant",
+    "admin": "Super-admin"
+  },
+  "navClient": {
+    "label": "Navigation",
+    "accueil": "Accueil",
+    "monQr": "Mon QR",
+    "historique": "Historique",
+    "profil": "Profil"
+  },
+  "navGerant": {
+    "label": "Menu principal",
+    "vendre": "Vendre un abonnement",
+    "tableauDeBord": "Tableau de bord",
+    "abonnes": "Abonnés",
+    "formules": "Formules",
+    "fermetures": "Fermetures",
+    "personnel": "Personnel",
+    "exports": "Exports",
+    "reglages": "Réglages"
+  },
+  "navAdmin": {
+    "label": "Menu du super-admin",
+    "vueGlobale": "Vue globale",
+    "restaurants": "Restaurants"
+  },
+  "pages": {
+    "accueilClient": "Accueil",
+    "monQr": "Mon QR",
+    "historique": "Mes repas",
+    "profil": "Profil",
+    "scanner": "Scanner",
+    "recherche": "Chercher un client",
+    "cuisine": "Repas à servir",
+    "tableauDeBord": "Tableau de bord",
+    "abonnes": "Abonnés",
+    "vendre": "Vendre un abonnement",
+    "formules": "Formules",
+    "fermetures": "Fermetures",
+    "personnel": "Personnel",
+    "exports": "Exports",
+    "reglages": "Réglages",
+    "vueGlobale": "Vue globale",
+    "restaurants": "Restaurants"
+  }
+}

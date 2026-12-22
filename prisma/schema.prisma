@@ -7,8 +7,8 @@ generator client {
 
 datasource db {
   provider  = "postgresql"
-  // Pooler Supabase (port 6543), utilisé par l'application.
+  // Neon, connexion poolée (hôte en -pooler), utilisée par l'application.
   url       = env("DATABASE_URL")
-  // Connexion directe (port 5432), utilisée par les migrations.
+  // Neon, connexion directe (hôte sans -pooler), utilisée par les migrations.
   directUrl = env("DIRECT_URL")
 }
