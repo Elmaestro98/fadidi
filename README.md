@@ -83,8 +83,8 @@ cd <dossier-du-projet>
 npm install
 cp .env.example .env.local      # puis remplir les valeurs
 npm run db:test                 # vérifie la connexion à Neon
-npm run prisma -- migrate dev   # à partir du lot 3
-npm run prisma -- db seed       # restaurant de démonstration (lot 3)
+npm run prisma -- migrate dev   # crée les tables dans la base
+npm run prisma -- db seed       # remplit un restaurant existant (« chez-fatou ») avec 60 jours de démonstration
 npm run dev
 ```
 
@@ -206,7 +206,7 @@ prisma/
 - [x] Lot 0 – Fondations
 - [x] Lot 1 – Design de base
 - [x] Lot 2 – Connexion et rôles (QR au comptoir ; WhatsApp et SMS reportés)
-- [ ] Lot 3 – Base de données
+- [x] Lot 3 – Base de données
 - [ ] Lot 4 – Formules et abonnements
 - [ ] Lot 5 – Espace client
 - [ ] Lot 6 – Scan et validation

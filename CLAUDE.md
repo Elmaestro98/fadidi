@@ -17,7 +17,8 @@ npm run lint
 npx tsc --noEmit            # vérification des types
 npm run db:test             # vérifie la connexion à la base Neon
 npm run prisma -- migrate dev --name <nom>   # nouvelle migration
-npm run prisma -- db seed   # restaurant de démonstration
+npm run prisma -- db seed   # remplit le restaurant « chez-fatou » (SEED_RESTAURANT, SEED_CLIENTS)
+npm test                    # tests (node:test) des calculs métier
 npm run prisma -- studio
 ```
 

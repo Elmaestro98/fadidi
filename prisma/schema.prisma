@@ -1,5 +1,6 @@
 // Schéma Prisma de Fadidi (cahier des charges, section 10).
-// Lot 2 : tables de la connexion et des rôles. Le lot 3 ajoute les autres tables par de nouvelles migrations.
+// Lot 2 : connexion et rôles. Lot 3 : tables métier de la V1 (formules, abonnements, repas, argent, fermetures).
+// Les tables V1.5 et suivantes (UsageIA, MenuDuJour, PeriodeSpeciale, commandes…) viendront avec leur version.
 // Règles : toute table métier porte un restaurantId ; aucune suppression réelle (voir CLAUDE.md).
 
 generator client {
@@ -57,9 +58,17 @@ model Restaurant {
   createdAt  DateTime         @default(now())
   updatedAt  DateTime         @updatedAt
 
-  membres Membre[]
-  jetons  JetonConnexion[]
-  journal JournalAudit[]
+  membres       Membre[]
+  jetons        JetonConnexion[]
+  journal       JournalAudit[]
+  formules      Formule[]
+  abonnements   Abonnement[]
+  repas         Repas[]
+  corrections   Correction[]
+  paiements     Paiement[]
+  fermetures    Fermeture[]
+  prolongations Prolongation[]
+  stats         StatJournaliere[]
 }
 
 model Utilisateur {
@@ -81,6 +90,19 @@ model Utilisateur {
   jetons      JetonConnexion[] @relation("JetonsDeLUtilisateur")
   jetonsCrees JetonConnexion[] @relation("JetonsCreesPar")
   journal     JournalAudit[]
+
+  abonnements        Abonnement[]     @relation("AbonnementsDuClient")
+  abonnementsVendus  Abonnement[]     @relation("AbonnementsVendusPar")
+  abonnementsAnnules Abonnement[]     @relation("AbonnementsAnnulesPar")
+  repas              Repas[]          @relation("RepasDuClient")
+  repasServis        Repas[]          @relation("RepasServisPar")
+  corrections        Correction[]
+  paiementsEncaisses Paiement[]
+  appareils          AppareilClient[] @relation("AppareilsDuClient")
+  appareilsRevoques  AppareilClient[] @relation("AppareilsRevoquesPar")
+  abonnementsPush    AbonnementPush[]
+  fermeturesSaisies  Fermeture[]      @relation("FermeturesSaisiesPar")
+  fermeturesAnnulees Fermeture[]      @relation("FermeturesAnnuleesPar")
 }
 
 /// Lien entre un utilisateur et un restaurant, avec son rôle. Source de vérité des droits (règle absolue 2).
@@ -142,4 +164,332 @@ model JournalAudit {
   auteur     Utilisateur? @relation(fields: [auteurId], references: [id])
 
   @@index([restaurantId, createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Lot 3 : tables métier de la V1
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Type de formule (cahier, section 5.1).
+enum TypeFormule {
+  /// « 20 repas à 25 000 F, valables 60 jours » : un compteur de repas.
+  NOMBRE_REPAS
+  /// « 1 mois illimité midi à 40 000 F » : pas de compteur, seulement une date de fin.
+  DUREE
+}
+
+/// Créneau de service. NDOGOU (rupture du jeûne) arrive avec le mode Ramadan (V1.5).
+enum Creneau {
+  MIDI
+  SOIR
+}
+
+/// Cycle de vie d'un abonnement (cahier, section 5.2). EN_ATTENTE_PAIEMENT (V3) et EN_PAUSE (V2) viendront avec leur version.
+enum StatutAbonnement {
+  ACTIF
+  /// Type NOMBRE_REPAS arrivé à 0 repas.
+  EPUISE
+  /// Date de fin dépassée : les repas non consommés sont perdus, sauf geste du gérant.
+  EXPIRE
+  /// Par le gérant, avec motif et éventuel remboursement.
+  ANNULE
+}
+
+/// Comment un repas a été validé (cahier, section 5.5).
+enum ModeRepas {
+  SCAN
+  /// Recherche manuelle par le serveur (client sans téléphone) : signalé au gérant.
+  MANUEL
+}
+
+/// Moyen de paiement, saisi à la main en V1 (paiement hors application).
+enum MoyenPaiement {
+  ESPECES
+  WAVE
+  ORANGE_MONEY
+  AUTRE
+}
+
+/// Sens d'un mouvement d'argent. Un remboursement est une nouvelle ligne, jamais une modification.
+enum NaturePaiement {
+  ENCAISSEMENT
+  REMBOURSEMENT
+}
+
+/// Motif d'une fermeture (cahier, section 5.6).
+enum MotifFermeture {
+  FETE_RELIGIEUSE
+  FETE_NATIONALE
+  TRAVAUX
+  COUPURE
+  EVENEMENT_FAMILIAL
+  AUTRE
+}
+
+enum OrigineFermeture {
+  /// Saisie par le gérant.
+  SAISIE
+  /// Fête proposée par l'application (Korité, Tabaski…), appliquée seulement après confirmation.
+  FETE_PROPOSEE
+}
+
+enum StatutFermeture {
+  /// Fête proposée, pas encore confirmée par le gérant : elle ne prolonge rien.
+  PROPOSEE
+  CONFIRMEE
+  ANNULEE
+}
+
+/// Formule vendue par un restaurant (F-41). Une formule déjà vendue n'est jamais modifiée (règle absolue 6) :
+/// on l'archive et on crée une nouvelle version dans la même famille.
+model Formule {
+  id           String      @id @default(cuid())
+  restaurantId String
+  /// Identifiant commun à toutes les versions d'une même formule (id de la première version).
+  familleId    String
+  version      Int         @default(1)
+  nom          String
+  type         TypeFormule
+  /// Prix en FCFA, entier (règle absolue 7).
+  prixFcfa     Int
+  /// Obligatoire pour NOMBRE_REPAS, vide pour DUREE (illimité).
+  nombreRepas  Int?
+  dureeJours   Int
+  /// Anti-abus : 1 par défaut.
+  maxParJour   Int         @default(1)
+  creneaux     Creneau[]
+  /// Remplacée par une version plus récente, ou retirée de la vente.
+  archiveeLe   DateTime?
+  createdAt    DateTime    @default(now())
+
+  restaurant  Restaurant   @relation(fields: [restaurantId], references: [id])
+  abonnements Abonnement[]
+
+  @@unique([restaurantId, familleId, version])
+  @@index([restaurantId, archiveeLe])
+}
+
+/// Abonnement d'un client à une formule (F-42). Garde une copie des conditions de la formule au moment de la vente.
+model Abonnement {
+  id           String @id @default(cuid())
+  restaurantId String
+  clientId     String
+  formuleId    String
+
+  // Copie des conditions de la formule : elles ne changent plus après la vente.
+  nomFormule  String
+  type        TypeFormule
+  prixFcfa    Int
+  nombreRepas Int?
+  dureeJours  Int
+  maxParJour  Int
+  creneaux    Creneau[]
+
+  /// Premier jour valable (date seule, UTC = heure de Dakar).
+  dateDebut     DateTime         @db.Date
+  /// Dernier jour valable, inclus. Recule avec les fermetures (voir Prolongation).
+  dateFin       DateTime         @db.Date
+  /// Vide pour le type DUREE. Ne descend jamais sous 0 (contrainte en base) ; ne change que par un repas ou une correction.
+  repasRestants Int?
+  statut        StatutAbonnement @default(ACTIF)
+
+  venduParId      String
+  annuleLe        DateTime?
+  annuleParId     String?
+  motifAnnulation String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  restaurant    Restaurant     @relation(fields: [restaurantId], references: [id])
+  client        Utilisateur    @relation("AbonnementsDuClient", fields: [clientId], references: [id])
+  formule       Formule        @relation(fields: [formuleId], references: [id])
+  venduPar      Utilisateur    @relation("AbonnementsVendusPar", fields: [venduParId], references: [id])
+  annulePar     Utilisateur?   @relation("AbonnementsAnnulesPar", fields: [annuleParId], references: [id])
+  repas         Repas[]
+  corrections   Correction[]
+  paiements     Paiement[]
+  prolongations Prolongation[]
+
+  @@index([restaurantId, clientId, statut])
+  @@index([restaurantId, dateFin])
+}
+
+/// Un repas servi. Créé uniquement par app/api/scan (règle absolue 3). Jamais supprimé : une annulation passe par Correction.
+model Repas {
+  id               String    @id @default(cuid())
+  restaurantId     String
+  abonnementId     String
+  clientId         String
+  serveurId        String
+  dateHeure        DateTime  @default(now())
+  creneau          Creneau
+  mode             ModeRepas
+  /// Appareil du client dont le QR a été scanné (vide en mode MANUEL).
+  appareilClientId String?
+  /// Numéro unique du jeton de QR consommé : deuxième barrière anti-rejeu, après Redis.
+  jetonQr          String?   @unique
+
+  restaurant     Restaurant      @relation(fields: [restaurantId], references: [id])
+  abonnement     Abonnement      @relation(fields: [abonnementId], references: [id])
+  client         Utilisateur     @relation("RepasDuClient", fields: [clientId], references: [id])
+  serveur        Utilisateur     @relation("RepasServisPar", fields: [serveurId], references: [id])
+  appareilClient AppareilClient? @relation(fields: [appareilClientId], references: [id])
+  corrections    Correction[]
+
+  @@index([restaurantId, dateHeure])
+  @@index([abonnementId, dateHeure])
+  @@index([restaurantId, serveurId, dateHeure])
+}
+
+/// Correction manuelle d'un compteur par le gérant (F-45), avec motif obligatoire. Aussi l'annulation d'un repas.
+model Correction {
+  id           String   @id @default(cuid())
+  restaurantId String
+  abonnementId String
+  auteurId     String
+  /// Repas rendu (+1) ou retiré (-1), etc. Jamais 0.
+  variation    Int
+  motif        String
+  /// Repas annulé par cette correction, le cas échéant.
+  repasId      String?
+  createdAt    DateTime @default(now())
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  abonnement Abonnement  @relation(fields: [abonnementId], references: [id])
+  auteur     Utilisateur @relation(fields: [auteurId], references: [id])
+  repas      Repas?      @relation(fields: [repasId], references: [id])
+
+  @@index([restaurantId, createdAt])
+  @@index([abonnementId])
+}
+
+/// Mouvement d'argent lié à un abonnement, saisi par le gérant (V1 : espèces, Wave, Orange Money hors application).
+model Paiement {
+  id            String         @id @default(cuid())
+  restaurantId  String
+  abonnementId  String
+  /// Toujours positif ; le sens est donné par la nature.
+  montantFcfa   Int
+  nature        NaturePaiement @default(ENCAISSEMENT)
+  moyen         MoyenPaiement
+  /// Référence de la transaction Wave ou Orange Money, si le gérant la saisit.
+  reference     String?
+  encaisseParId String
+  payeLe        DateTime       @default(now())
+
+  restaurant  Restaurant  @relation(fields: [restaurantId], references: [id])
+  abonnement  Abonnement  @relation(fields: [abonnementId], references: [id])
+  encaissePar Utilisateur @relation(fields: [encaisseParId], references: [id])
+
+  @@index([restaurantId, payeLe])
+  @@index([abonnementId])
+}
+
+/// Téléphone d'un client qui génère ses QR repas (cahier, section 5.3). Un appareil appartient à une personne,
+/// pas à un restaurant : il sert dans tous les restaurants où elle est cliente.
+/// La graine du QR n'est pas stockée : le serveur la recalcule à partir de QR_SIGNING_SECRET, de l'id et de la version.
+model AppareilClient {
+  id                 String    @id @default(cuid())
+  utilisateurId      String
+  /// Description lisible (navigateur, modèle de téléphone).
+  libelle            String?
+  /// Change à chaque nouvelle graine : les anciens QR cessent de fonctionner.
+  versionGraine      Int       @default(1)
+  derniereActiviteLe DateTime  @default(now())
+  /// Téléphone perdu ou volé (F-55) : ses QR sont refusés.
+  revoqueLe          DateTime?
+  revoqueParId       String?
+  createdAt          DateTime  @default(now())
+
+  utilisateur Utilisateur      @relation("AppareilsDuClient", fields: [utilisateurId], references: [id])
+  revoquePar  Utilisateur?     @relation("AppareilsRevoquesPar", fields: [revoqueParId], references: [id])
+  repas       Repas[]
+  push        AbonnementPush[]
+
+  @@index([utilisateurId])
+}
+
+/// Abonnement aux notifications web-push d'un appareil.
+model AbonnementPush {
+  id               String    @id @default(cuid())
+  utilisateurId    String
+  appareilClientId String?
+  endpoint         String    @unique
+  p256dh           String
+  auth             String
+  createdAt        DateTime  @default(now())
+  /// Refusé par le navigateur (abonnement expiré) : on n'y envoie plus rien.
+  desactiveLe      DateTime?
+
+  utilisateur    Utilisateur     @relation(fields: [utilisateurId], references: [id])
+  appareilClient AppareilClient? @relation(fields: [appareilClientId], references: [id])
+
+  @@index([utilisateurId])
+}
+
+/// Agrégats quotidiens pour un tableau de bord rapide (cahier, section 7.1). Recalculables à partir des tables sources.
+model StatJournaliere {
+  id                String   @id @default(cuid())
+  restaurantId      String
+  jour              DateTime @db.Date
+  repas             Int      @default(0)
+  /// Encaissements moins remboursements du jour, en FCFA.
+  encaissementsFcfa Int      @default(0)
+  nouveauxAbonnes   Int      @default(0)
+  updatedAt         DateTime @updatedAt
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@unique([restaurantId, jour])
+}
+
+/// Jours ou créneaux où le restaurant est fermé (F-51, cahier 5.6). Chaque jour fermé confirmé recule la fin
+/// des abonnements actifs couverts (voir Prolongation).
+model Fermeture {
+  id           String           @id @default(cuid())
+  restaurantId String
+  dateDebut    DateTime         @db.Date
+  /// Inclus. Égal à dateDebut pour un seul jour.
+  dateFin      DateTime         @db.Date
+  /// Créneaux fermés : les deux pour une journée entière.
+  creneaux     Creneau[]
+  motif        MotifFermeture
+  /// Nom de la fête ou précision libre (« Tabaski », « coupure d'eau »).
+  precision    String?
+  origine      OrigineFermeture @default(SAISIE)
+  statut       StatutFermeture  @default(CONFIRMEE)
+  /// Vide pour une fête proposée par l'application.
+  saisieParId  String?
+  annuleLe     DateTime?
+  annuleParId  String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  restaurant    Restaurant     @relation(fields: [restaurantId], references: [id])
+  saisiePar     Utilisateur?   @relation("FermeturesSaisiesPar", fields: [saisieParId], references: [id])
+  annulePar     Utilisateur?   @relation("FermeturesAnnuleesPar", fields: [annuleParId], references: [id])
+  prolongations Prolongation[]
+
+  @@index([restaurantId, dateDebut])
+}
+
+/// Trace d'une prolongation d'abonnement due à une fermeture. Une fermeture modifiée ou annulée crée de nouvelles
+/// lignes (jours ajoutés négatifs pour revenir en arrière), jamais une modification.
+model Prolongation {
+  id           String   @id @default(cuid())
+  restaurantId String
+  abonnementId String
+  fermetureId  String
+  joursAjoutes Int
+  ancienneFin  DateTime @db.Date
+  nouvelleFin  DateTime @db.Date
+  createdAt    DateTime @default(now())
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+  abonnement Abonnement @relation(fields: [abonnementId], references: [id])
+  fermeture  Fermeture  @relation(fields: [fermetureId], references: [id])
+
+  @@index([restaurantId, createdAt])
+  @@index([abonnementId])
+  @@index([fermetureId])
 }

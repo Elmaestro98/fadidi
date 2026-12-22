@@ -10,7 +10,8 @@
     "prisma": "node --env-file=.env.local node_modules/prisma/build/index.js",
     "db:test": "node --env-file=.env.local node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/test-connexion.sql",
     "postinstall": "prisma generate",
-    "acces": "tsx --env-file=.env.local --tsconfig scripts/tsconfig.json scripts/acces.ts"
+    "acces": "tsx --env-file=.env.local --tsconfig scripts/tsconfig.json scripts/acces.ts",
+    "test": "tsx --tsconfig scripts/tsconfig.json --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
     "@clerk/backend": "^3.41.0",
@@ -39,5 +40,8 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.16",
     "typescript": "^5"
+  },
+  "prisma": {
+    "seed": "tsx --tsconfig scripts/tsconfig.json prisma/seed.ts"
   }
 }
