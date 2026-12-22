@@ -6,12 +6,12 @@ import { usePathname } from "next/navigation";
 const STYLES = {
   // Menu latéral du gérant et du super-admin (maquettes gerant/*).
   lateral: {
-    base: "flex min-h-12 shrink-0 items-center gap-3 rounded-[14px] px-3.5 font-medium text-texte-doux transition-colors hover:bg-surface/70 hover:text-primary",
+    base: "flex min-h-12 shrink-0 items-center gap-3 rounded-field px-3.5 font-medium text-texte-doux transition-colors hover:bg-surface/70 hover:text-primary",
     actif: "bg-surface font-semibold text-primary",
   },
   // Barre du bas du client (maquettes client/*).
   bas: {
-    base: "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[13px] leading-4 font-semibold text-texte-doux",
+    base: "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-box text-mini font-semibold text-texte-doux",
     actif: "bg-primary text-primary-content",
   },
 } as const;

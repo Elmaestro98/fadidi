@@ -39,7 +39,7 @@ export function ChoisirRestaurant({ textes }: { textes: Textes }) {
 
   return (
     <>
-      <h1 className="text-2xl">{textes.titre}</h1>
+      <h1 className="text-titre">{textes.titre}</h1>
       <ul className="flex w-full max-w-sm flex-col gap-2">
         {organisations.map((organisation) => (
           <li key={organisation.id}>

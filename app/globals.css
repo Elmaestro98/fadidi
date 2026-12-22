@@ -1,15 +1,28 @@
 @import "tailwindcss";
 
-/* DaisyUI sans ses thèmes intégrés : seul le thème « fadidi » existe. */
+/*
+ * DESIGN SYSTEM FADIDI — source unique de vérité visuelle (voir docs/design-system.md).
+ *
+ * Trois étages :
+ *   1. Valeurs de base : la palette de la charte (cahier, section 7.5, et maquettes).
+ *   2. Rôles : chaque couleur a une mission (fond, texte, action, résultat du scan…),
+ *      portée par les noms DaisyUI (base-100, primary, success…) et les jetons @theme ci-dessous.
+ *   3. Composants : components/ui/*. Les écrans n'utilisent que les composants et les rôles,
+ *      jamais une valeur de base ni une couleur en dur (le lint le vérifie).
+ *
+ * Trois ambiances, appliquées avec data-theme sur un conteneur :
+ *   fadidi        clair : crème (client, gérant, super-admin)   — par défaut
+ *   fadidi-marque vert : accueil, connexion par QR
+ *   fadidi-nuit   vert nuit : scanner et cuisine (écrans dans la pénombre)
+ * Un composant écrit avec les rôles s'adapte seul aux trois.
+ */
+
+/* DaisyUI sans ses thèmes intégrés : seuls les thèmes Fadidi existent. */
 @plugin "daisyui" {
   themes: false;
 }
 
-/*
- * Thème Fadidi : charte du cahier des charges (section 7.5) et teintes des
- * maquettes (fadidi-maquettes/assets/tokens.css). Aucune autre couleur ne doit
- * apparaître dans les composants.
- */
+/* ── Ambiance claire (par défaut) ───────────────────────────────────────── */
 @plugin "daisyui/theme" {
   name: "fadidi";
   default: true;
@@ -18,33 +31,33 @@
 
   /* Fonds */
   --color-base-100: #fbf3e7; /* crème : fond des écrans */
-  --color-base-200: #f3e8d6; /* crème foncée : bandeaux, groupes de boutons */
+  --color-base-200: #f3e8d6; /* crème foncée : bandeaux, groupes de boutons, bloc compte */
   --color-base-300: #eadfcc; /* piste : barres de progression vides */
-  --color-base-content: #12392e; /* texte vert sur crème (11,6:1) */
+  --color-base-content: #12392e; /* texte : vert sur crème (11,6:1) */
 
-  /* Marque */
-  --color-primary: #12392e; /* vert Fadidi : en-têtes, boutons principaux */
+  /* Actions */
+  --color-primary: #12392e; /* action principale : vert Fadidi */
   --color-primary-content: #fbf3e7;
-  --color-secondary: #1d4b3e; /* vert moyen : surface posée sur le vert */
-  --color-secondary-content: #fbf3e7;
-  --color-accent: #f2a93b; /* ambre : jamais en texte sur crème ou blanc */
+  --color-secondary: #f2a93b; /* action secondaire : ambre sur crème */
+  --color-secondary-content: #12392e;
+  --color-accent: #f2a93b; /* ambre : badges, compteur, points du logo. Jamais en texte sur crème (1,8:1) */
   --color-accent-content: #12392e; /* vert sur ambre (6,4:1) */
-  --color-neutral: #0c2a21; /* vert nuit : fond du scanner et de la cuisine */
+  --color-neutral: #0c2a21; /* vert nuit */
   --color-neutral-content: #fbf3e7;
 
-  /* États. Vert et rouge réservés au scan, aux expirations et aux erreurs. */
-  --color-success: #15803d;
+  /* Résultats. Vert et rouge réservés au scan, aux expirations et aux erreurs. */
+  --color-success: #15803d; /* blanc dessus : 5,0:1 */
   --color-success-content: #ffffff;
-  --color-error: #b91c1c;
+  --color-error: #b91c1c; /* blanc dessus : 6,5:1 */
   --color-error-content: #ffffff;
   --color-info: #1d4b3e;
   --color-info-content: #fbf3e7;
   --color-warning: #f2a93b;
   --color-warning-content: #12392e;
 
-  /* Arrondis (maquettes) : cartes 28 px, boutons et champs 16 px, badges en pilule. */
-  --radius-box: 1.75rem;
-  --radius-field: 1rem;
+  /* Arrondis : champs 12 px, cartes 20 px ; boutons et badges en pilule (règles plus bas). */
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
   --radius-selector: 2rem;
 
   /* Tailles : boutons et champs de 48 px (--size-field × 10 = 3 rem), cibles tactiles ≥ 44 px. */
@@ -57,16 +70,134 @@
   --noise: 0;
 }
 
-/* Teintes des maquettes sans équivalent DaisyUI. */
+/* ── Ambiance marque : fond vert ────────────────────────────────────────── */
+@plugin "daisyui/theme" {
+  name: "fadidi-marque";
+  color-scheme: dark;
+
+  --color-base-100: #12392e; /* vert Fadidi */
+  --color-base-200: #1d4b3e; /* vert moyen : cartes posées sur le vert */
+  --color-base-300: #0c2a21;
+  --color-base-content: #fbf3e7; /* crème sur vert (11,6:1) */
+
+  --color-primary: #f2a93b; /* sur le vert, l'action principale est ambre */
+  --color-primary-content: #12392e;
+  --color-secondary: #fbf3e7; /* action secondaire : crème sur vert, distincte de l'ambre principal */
+  --color-secondary-content: #12392e;
+  --color-accent: #f2a93b;
+  --color-accent-content: #12392e;
+  --color-neutral: #0c2a21;
+  --color-neutral-content: #fbf3e7;
+
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-error: #b91c1c;
+  --color-error-content: #ffffff;
+  --color-info: #1d4b3e;
+  --color-info-content: #fbf3e7;
+  --color-warning: #f2a93b;
+  --color-warning-content: #12392e;
+
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --radius-selector: 2rem;
+  --size-field: 0.3rem;
+  --size-selector: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* ── Ambiance nuit : scanner et cuisine ─────────────────────────────────── */
+@plugin "daisyui/theme" {
+  name: "fadidi-nuit";
+  color-scheme: dark;
+
+  --color-base-100: #0c2a21; /* vert nuit */
+  --color-base-200: #12392e; /* vert Fadidi : cartes posées sur la nuit */
+  --color-base-300: #1d4b3e;
+  --color-base-content: #fbf3e7;
+
+  --color-primary: #f2a93b;
+  --color-primary-content: #12392e;
+  --color-secondary: #fbf3e7; /* action secondaire : crème sur vert, distincte de l'ambre principal */
+  --color-secondary-content: #12392e;
+  --color-accent: #f2a93b;
+  --color-accent-content: #12392e;
+  --color-neutral: #12392e;
+  --color-neutral-content: #fbf3e7;
+
+  --color-success: #15803d;
+  --color-success-content: #ffffff;
+  --color-error: #b91c1c;
+  --color-error-content: #ffffff;
+  --color-info: #1d4b3e;
+  --color-info-content: #fbf3e7;
+  --color-warning: #f2a93b;
+  --color-warning-content: #12392e;
+
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
+  --radius-selector: 2rem;
+  --size-field: 0.3rem;
+  --size-selector: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Jetons Fadidi sans équivalent DaisyUI. */
 @theme {
+  /* Couleurs de l'ambiance claire (maquettes). */
   --color-surface: #ffffff; /* cartes, champs et tableaux sur crème */
-  --color-texte-doux: #4b6359; /* texte secondaire, contour des champs */
-  --color-ligne: #e3d8c6; /* séparateurs (trop pâle pour un contour de champ) */
-  --color-vert-contour: #6f8b81; /* jeton repas déjà pris, contours sur vert */
+  --color-texte-doux: #4b6359; /* texte secondaire et contour des champs (5,9:1 sur crème) */
+  --color-ligne: #e3d8c6; /* séparateurs décoratifs uniquement (1,3:1) */
+  --color-vert-contour: #6f8b81; /* traits et icônes sur vert (3,4:1), jamais du texte */
   --color-vert-pale: #8fa69d; /* graphiques, interrupteur éteint */
+  --color-marque: #12392e; /* carte de marque : vert Fadidi, crème dessus (11,6:1) */
+  --color-marque-content: #fbf3e7;
+
+  /* Arrondis nommés (en plus de rounded-box et rounded-field de DaisyUI). */
+  --radius-bloc: 1.75rem; /* grands blocs : carte d'abonnement, panneau du scan (28 px) */
+
+  /*
+   * Échelle de texte : 7 tailles, pas une de plus (les maquettes en utilisaient 25).
+   *   mini 12 · petit 14 · corps 16 · sous-titre 20 · titre 28 · chiffre 52 · geant 84
+   */
+  --text-mini: 0.75rem;
+  --text-mini--line-height: 1rem;
+  --text-petit: 0.875rem;
+  --text-petit--line-height: 1.25rem;
+  --text-corps: 1rem;
+  --text-corps--line-height: 1.5rem;
+  --text-sous-titre: 1.25rem;
+  --text-sous-titre--line-height: 1.75rem;
+  --text-titre: 1.75rem;
+  --text-titre--line-height: 2.125rem;
+  --text-chiffre: 3.25rem;
+  --text-chiffre--line-height: 1;
+  --text-geant: 5.25rem;
+  --text-geant--line-height: 1;
 
   /* Le menu du gérant passe en haut sous 900 px (maquettes). */
   --breakpoint-bureau: 56.25rem;
+}
+
+/*
+ * Les jetons de l'ambiance claire, réglés pour les ambiances sombres : les composants qui écrivent
+ * text-texte-doux ou bg-surface restent lisibles partout sans rien changer.
+ */
+[data-theme="fadidi-marque"] {
+  --color-surface: #1d4b3e; /* carte sur vert ; crème dessus 9,0:1 */
+  --color-texte-doux: #b8c9c1; /* 7,4:1 sur vert, 5,7:1 sur carte */
+  --color-ligne: #2f6152;
+  --color-marque: #1d4b3e; /* carte de marque posée sur le vert : vert moyen (crème dessus 9,0:1) */
+}
+[data-theme="fadidi-nuit"] {
+  --color-surface: #12392e; /* carte sur nuit */
+  --color-texte-doux: #b8c9c1; /* 8,9:1 sur nuit, 7,4:1 sur carte */
+  --color-ligne: #1d4b3e;
+  --color-marque: #1d4b3e;
 }
 
 /* Polices : Outfit (chargée par next/font dans app/layout.tsx) pour les titres et grands chiffres. */
@@ -81,5 +212,31 @@
   h3 {
     font-family: var(--font-titre);
     font-weight: 600;
+  }
+
+  /*
+   * Contour de focus (navigation au clavier) visible dans les trois ambiances :
+   * il prend la couleur du texte (vert sur crème, crème sur vert), toujours ≥ 11:1.
+   */
+  :focus-visible {
+    outline: 3px solid var(--color-base-content);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Boutons en pilule, plus amicaux au doigt ; les champs gardent 12 px. */
+  .btn {
+    --radius-field: 999px;
+  }
+}
+
+/* Moins d'animations pour qui l'a demandé dans son téléphone. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

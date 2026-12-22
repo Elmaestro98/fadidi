@@ -88,5 +88,103 @@
     "SERVEUR": "Serveur",
     "CUISINE": "Cuisine",
     "GERANT": "Gérant"
+  },
+  "ui": {
+    "chargement": "Chargement en cours",
+    "compteur": {
+      "sur": "sur {total}",
+      "restants": "{restants, plural, =0 {Plus aucun repas} one {# repas restant} other {# repas restants}}",
+      "label": "Repas restants"
+    },
+    "scan": {
+      "accepte": "Repas validé",
+      "refuse": "Refusé"
+    }
+  },
+  "catalogue": {
+    "titre": "Design system",
+    "intro": "Catalogue des composants Fadidi, dans les trois ambiances. Visible en développement seulement.",
+    "ambiances": {
+      "claire": "Ambiance claire : client, gérant",
+      "marque": "Ambiance marque : accueil, connexion",
+      "nuit": "Ambiance nuit : scanner, cuisine"
+    },
+    "sections": {
+      "couleurs": "Couleurs",
+      "texte": "Échelle de texte",
+      "boutons": "Boutons",
+      "champs": "Champs",
+      "cartes": "Cartes",
+      "badges": "Badges",
+      "compteur": "Compteur de repas",
+      "messages": "Messages",
+      "scan": "Résultat du scan",
+      "formats": "Formats"
+    },
+    "couleurs": {
+      "fond": "Fond",
+      "surface": "Surface",
+      "texte": "Texte",
+      "texteDoux": "Texte doux",
+      "principal": "Action principale",
+      "ambre": "Ambre",
+      "succes": "Validation",
+      "erreur": "Refus"
+    },
+    "texte": {
+      "mini": "Mini 12 : légendes",
+      "petit": "Petit 14 : texte secondaire",
+      "corps": "Corps 16 : texte courant",
+      "sousTitre": "Sous-titre 20",
+      "titre": "Titre 28",
+      "chiffre": "52",
+      "geant": "84"
+    },
+    "boutons": {
+      "principal": "Vendre un abonnement",
+      "secondaire": "Prolonger",
+      "discret": "Annuler",
+      "danger": "Annuler l'abonnement",
+      "chargement": "Enregistrement",
+      "desactive": "Indisponible",
+      "grand": "Valider"
+    },
+    "champs": {
+      "nom": "Nom du client",
+      "nomAide": "Prénom et nom, comme sur la carte d'identité.",
+      "telephone": "Téléphone",
+      "telephoneErreur": "Ce numéro n'est pas un numéro sénégalais valide."
+    },
+    "cartes": {
+      "surface": "Carte surface",
+      "surfaceTexte": "Pour une liste, un formulaire ou un tableau.",
+      "marque": "Formule Midi",
+      "attenue": "Carte atténuée",
+      "attenueTexte": "Bloc compte, bandeau d'information."
+    },
+    "badges": {
+      "neutre": "Midi",
+      "ambre": "Expire bientôt",
+      "succes": "Actif",
+      "erreur": "Expiré"
+    },
+    "messages": {
+      "info": "Le restaurant est fermé le 1er janvier : les abonnements sont prolongés d'un jour.",
+      "succesTitre": "Abonnement vendu",
+      "succes": "Le client peut se connecter avec son QR.",
+      "erreurTitre": "Enregistrement impossible",
+      "erreur": "La connexion a été perdue. Réessayez dans un instant."
+    },
+    "scan": {
+      "client": "Fatou Sarr",
+      "complement": "11 repas restants",
+      "motif": "Maximum du jour atteint",
+      "motifComplement": "1 repas par jour pour cette formule"
+    },
+    "formats": {
+      "montant": "Montant",
+      "nombre": "Nombre",
+      "date": "Date"
+    }
   }
 }

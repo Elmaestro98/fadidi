@@ -1,3 +1,5 @@
+import { Ambiance } from "@/components/ui/ambiance";
+
 type EcranVideProps = {
   titre: string;
   message: string;
@@ -7,10 +9,16 @@ type EcranVideProps = {
 
 /** Écran provisoire des lots 1 à 8 : titre de la page et lot qui la construira. */
 export function EcranVide({ titre, message, sombre = false }: EcranVideProps) {
+  const contenu = (
+    <>
+      <h1 className="text-titre">{titre}</h1>
+      <p className="mt-2 text-texte-doux">{message}</p>
+    </>
+  );
+  if (!sombre) return <section>{contenu}</section>;
   return (
-    <section className={sombre ? "min-h-dvh bg-neutral p-6 text-neutral-content" : ""}>
-      <h1 className="text-3xl">{titre}</h1>
-      <p className={sombre ? "mt-2 opacity-80" : "mt-2 text-texte-doux"}>{message}</p>
-    </section>
+    <Ambiance nom="nuit" as="section" className="min-h-dvh p-6">
+      {contenu}
+    </Ambiance>
   );
 }

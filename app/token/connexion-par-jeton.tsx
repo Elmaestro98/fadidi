@@ -59,8 +59,8 @@ export function ConnexionParJeton({ textes }: { textes: Textes }) {
   if (echec) {
     return (
       <div role="alert" className="flex max-w-sm flex-col gap-2">
-        <p className="font-titre text-xl font-semibold">{textes.invalide}</p>
-        <p className="opacity-80">{textes.invalideAide}</p>
+        <p className="font-titre text-sous-titre font-semibold">{textes.invalide}</p>
+        <p className="text-texte-doux">{textes.invalideAide}</p>
       </div>
     );
   }

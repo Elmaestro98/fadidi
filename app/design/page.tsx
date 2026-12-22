@@ -1,0 +1,168 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { Ambiance, type NomAmbiance } from "@/components/ui/ambiance";
+import { Badge } from "@/components/ui/badge";
+import { Bouton } from "@/components/ui/bouton";
+import { Carte } from "@/components/ui/carte";
+import { Champ } from "@/components/ui/champ";
+import { CompteurRepas } from "@/components/ui/compteur-repas";
+import { Message } from "@/components/ui/message";
+import { ResultatScan } from "@/components/ui/resultat-scan";
+import { formaterDate, formaterFcfa, formaterNombre } from "@/lib/format";
+
+export const metadata: Metadata = { title: "Design system", robots: { index: false } };
+
+const AMBIANCES: NomAmbiance[] = ["claire", "marque", "nuit"];
+
+// Pastilles de la palette : classes du thème uniquement, pour voir chaque rôle dans chaque ambiance.
+const COULEURS = [
+  { cle: "fond", classes: "bg-base-100 border border-ligne" },
+  { cle: "surface", classes: "bg-surface" },
+  { cle: "texte", classes: "bg-base-content" },
+  { cle: "texteDoux", classes: "bg-texte-doux" },
+  { cle: "principal", classes: "bg-primary" },
+  { cle: "ambre", classes: "bg-accent" },
+  { cle: "succes", classes: "bg-success" },
+  { cle: "erreur", classes: "bg-error" },
+] as const;
+
+/**
+ * Catalogue du design system (développement seulement) : tous les composants de components/ui,
+ * dans les trois ambiances. À ouvrir avant de créer un écran, et après toute retouche du thème.
+ */
+export default async function DesignPage() {
+  if (process.env.NODE_ENV === "production") notFound();
+  const t = await getTranslations("catalogue");
+  const exemple = new Date(Date.UTC(2027, 0, 3));
+
+  return (
+    <main className="flex flex-col gap-6 p-4 bureau:p-8">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-titre">{t("titre")}</h1>
+        <p className="text-texte-doux">{t("intro")}</p>
+      </header>
+
+      <div className="grid gap-4 bureau:grid-cols-3">
+        {AMBIANCES.map((nom) => (
+          <Ambiance key={nom} nom={nom} as="section" className="flex flex-col gap-6 rounded-bloc p-5">
+            <h2 className="text-sous-titre">{t(`ambiances.${nom}`)}</h2>
+
+            <Section titre={t("sections.couleurs")}>
+              <ul className="grid grid-cols-4 gap-2">
+                {COULEURS.map(({ cle, classes }) => (
+                  <li key={cle} className="flex flex-col gap-1">
+                    <span className={`h-10 rounded-field ${classes}`} />
+                    <span className="text-mini">{t(`couleurs.${cle}`)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+
+            <Section titre={t("sections.texte")}>
+              <p className="text-mini">{t("texte.mini")}</p>
+              <p className="text-petit">{t("texte.petit")}</p>
+              <p className="text-corps">{t("texte.corps")}</p>
+              <p className="font-titre text-sous-titre font-semibold">{t("texte.sousTitre")}</p>
+              <p className="font-titre text-titre font-semibold">{t("texte.titre")}</p>
+              <p className="flex items-baseline gap-4 font-titre font-semibold">
+                <span className="text-chiffre">{t("texte.chiffre")}</span>
+                <span className="text-geant">{t("texte.geant")}</span>
+              </p>
+            </Section>
+
+            <Section titre={t("sections.boutons")}>
+              <div className="flex flex-wrap gap-2">
+                <Bouton>{t("boutons.principal")}</Bouton>
+                <Bouton variante="secondaire">{t("boutons.secondaire")}</Bouton>
+                <Bouton variante="discret">{t("boutons.discret")}</Bouton>
+                <Bouton variante="danger">{t("boutons.danger")}</Bouton>
+                <Bouton chargement>{t("boutons.chargement")}</Bouton>
+                <Bouton disabled>{t("boutons.desactive")}</Bouton>
+              </div>
+              <Bouton taille="grand" pleineLargeur>
+                {t("boutons.grand")}
+              </Bouton>
+            </Section>
+
+            <Section titre={t("sections.champs")}>
+              <Champ nom={`nom-${nom}`} label={t("champs.nom")} aide={t("champs.nomAide")} autoComplete="off" />
+              <Champ
+                nom={`telephone-${nom}`}
+                label={t("champs.telephone")}
+                type="tel"
+                defaultValue="69 123 45 67"
+                erreur={t("champs.telephoneErreur")}
+              />
+            </Section>
+
+            <Section titre={t("sections.cartes")}>
+              <Carte>
+                <p className="font-semibold">{t("cartes.surface")}</p>
+                <p className="text-petit text-texte-doux">{t("cartes.surfaceTexte")}</p>
+              </Carte>
+              <Carte ton="attenue">
+                <p className="font-semibold">{t("cartes.attenue")}</p>
+                <p className="text-petit text-texte-doux">{t("cartes.attenueTexte")}</p>
+              </Carte>
+              <Carte ton="marque" grande>
+                <p className="mb-3 font-titre text-sous-titre font-semibold">{t("cartes.marque")}</p>
+                <CompteurRepas restants={11} total={20} />
+              </Carte>
+            </Section>
+
+            <Section titre={t("sections.badges")}>
+              <div className="flex flex-wrap gap-2">
+                <Badge>{t("badges.neutre")}</Badge>
+                <Badge ton="ambre">{t("badges.ambre")}</Badge>
+                <Badge ton="succes">{t("badges.succes")}</Badge>
+                <Badge ton="erreur">{t("badges.erreur")}</Badge>
+              </div>
+            </Section>
+
+            <Section titre={t("sections.compteur")}>
+              <CompteurRepas restants={3} total={20} taille="geant" />
+            </Section>
+
+            <Section titre={t("sections.messages")}>
+              <Message>{t("messages.info")}</Message>
+              <Message ton="succes" titre={t("messages.succesTitre")}>
+                {t("messages.succes")}
+              </Message>
+              <Message ton="erreur" titre={t("messages.erreurTitre")}>
+                {t("messages.erreur")}
+              </Message>
+            </Section>
+
+            {nom === "nuit" && (
+              <Section titre={t("sections.scan")}>
+                <ResultatScan statut="accepte" detail={t("scan.client")} complement={t("scan.complement")} vibrer={false} />
+                <ResultatScan statut="refuse" detail={t("scan.motif")} complement={t("scan.motifComplement")} vibrer={false} />
+              </Section>
+            )}
+
+            <Section titre={t("sections.formats")}>
+              <dl className="grid grid-cols-2 gap-1 text-corps">
+                <dt className="text-texte-doux">{t("formats.montant")}</dt>
+                <dd className="font-semibold tabular-nums">{formaterFcfa(25000)}</dd>
+                <dt className="text-texte-doux">{t("formats.nombre")}</dt>
+                <dd className="font-semibold tabular-nums">{formaterNombre(1234)}</dd>
+                <dt className="text-texte-doux">{t("formats.date")}</dt>
+                <dd className="font-semibold">{formaterDate(exemple)}</dd>
+              </dl>
+            </Section>
+          </Ambiance>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+function Section({ titre, children }: { titre: string; children: React.ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h3 className="text-mini font-sans font-semibold tracking-wider uppercase opacity-70">{titre}</h3>
+      {children}
+    </section>
+  );
+}

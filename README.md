@@ -54,7 +54,7 @@ Une seule application, cinq espaces. Chaque rôle ne voit que son espace et, sau
 | Fichiers | Stockage S3 (URL pré-signées), sharp |
 | IA | Google Gemini via `@google/genai` (modèle flash-lite) |
 | Messagerie | WhatsApp Business Cloud API, API SMS Orange |
-| Langues | next-intl (français, puis wolof et anglais) |
+| Langues | next-intl (français, anglais) |
 | Hébergement | Vercel (fonctions en région Paris `cdg1`), Vercel Cron, Sentry |
 
 ## Identité visuelle
