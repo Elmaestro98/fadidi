@@ -1,0 +1,307 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Mon QR
+  Espace        : Client
+  Route proposée: /mon-qr
+  Version       : V1
+  Contenu       : QR repas renouvelé toutes les 30 secondes, lisible hors ligne.
+  États         : Compte à rebours, nouveau code
+  Capture       : captures/client-02-mon-qr.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mon QR · Client · Fadidi</title>
+    <meta name="description" content="QR repas renouvelé toutes les 30 secondes, lisible hors ligne." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--ligne);
+        display: flex;
+        justify-content: center;
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          position: relative;
+          width: 390px;
+          height: 844px;
+          box-sizing: border-box;
+          overflow: hidden;
+          background: var(--vert-fadidi);
+          color: var(--creme);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 16px;
+          line-height: 24px;
+          display: flex;
+          flex-direction: column;
+        "
+      >
+        <header style="padding: 24px 24px 0; display: flex; align-items: center; gap: 14px">
+          <div
+            style="
+              flex: none;
+              width: 60px;
+              height: 60px;
+              border-radius: 999px;
+              background: var(--ambre);
+              color: var(--vert-fadidi);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-family: Outfit, system-ui, sans-serif;
+              font-size: 14px;
+              font-weight: 600;
+              overflow: hidden;
+            "
+          >
+            Photo
+          </div>
+          <div style="flex: 1">
+            <h1 style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 24px; line-height: 30px; font-weight: 600">Awa Diop</h1>
+            <p style="margin: 0">Chez Fatou</p>
+          </div>
+          <p
+            style="
+              margin: 0;
+              text-align: right;
+              font-family: Outfit, system-ui, sans-serif;
+              font-size: 36px;
+              line-height: 34px;
+              font-weight: 600;
+              color: var(--ambre);
+            "
+          >
+            12<span style="display: block; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--creme)">repas</span>
+          </p>
+        </header>
+        <main style="padding: 24px 16px 0">
+          <div style="padding: 32px; border-radius: 34px; background: var(--surface); color: var(--vert-fadidi)">
+            <svg
+              role="img"
+              aria-label="QR code du repas"
+              width="294"
+              height="294"
+              viewBox="0 0 25 25"
+              shape-rendering="crispEdges"
+              style="display: block"
+            >
+              <path fill="#12392E" d="{{ code }}"></path>
+            </svg>
+            <div aria-hidden="true" style="margin-top: 28px; display: flex; gap: 6px">
+              <template data-pour="temps" data-nom="t"
+                ><span style="flex: 1; height: 8px; border-radius: 999px; background: {{ t.c }}"></span
+              ></template>
+            </div>
+            <p style="margin: 10px 0 0; text-align: center">Nouveau code dans {{ s }} s</p>
+          </div>
+          <p
+            style="
+              margin: 22px 0 0;
+              text-align: center;
+              font-family: Outfit, system-ui, sans-serif;
+              font-size: 22px;
+              line-height: 28px;
+              font-weight: 600;
+            "
+          >
+            Montrez ce code au serveur
+          </p>
+          <p style="margin: 4px 0 0; text-align: center">Il marche aussi sans connexion.</p>
+        </main>
+
+        <!-- ===== Navigation ===== -->
+        <nav
+          aria-label="Navigation"
+          style="flex: none; margin: auto 16px 14px; padding: 6px; border-radius: 24px; background: var(--surface); display: flex; gap: 4px"
+        >
+          <a
+            href="../client/01-accueil.html"
+            style="
+              flex: 1;
+              min-height: 56px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 2px;
+              border-radius: 18px;
+              text-decoration: none;
+              font-size: 13px;
+              line-height: 16px;
+              font-weight: 600;
+              background: var(--surface);
+              color: var(--texte-doux);
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg
+            >Accueil</a
+          ><a
+            href="../client/02-mon-qr.html"
+            aria-current="page"
+            style="
+              flex: 1;
+              min-height: 56px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 2px;
+              border-radius: 18px;
+              text-decoration: none;
+              font-size: 13px;
+              line-height: 16px;
+              font-weight: 600;
+              background: var(--vert-fadidi);
+              color: var(--creme);
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <rect width="5" height="5" x="3" y="3" rx="1"></rect>
+              <rect width="5" height="5" x="16" y="3" rx="1"></rect>
+              <rect width="5" height="5" x="3" y="16" rx="1"></rect>
+              <path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"></path></svg
+            >Mon QR</a
+          ><a
+            href="../client/03-mes-repas.html"
+            style="
+              flex: 1;
+              min-height: 56px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 2px;
+              border-radius: 18px;
+              text-decoration: none;
+              font-size: 13px;
+              line-height: 16px;
+              font-weight: 600;
+              background: var(--surface);
+              color: var(--texte-doux);
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5M12 7v5l4 2"></path></svg
+            >Historique</a
+          ><a
+            href="../client/06-profil.html"
+            style="
+              flex: 1;
+              min-height: 56px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 2px;
+              border-radius: 18px;
+              text-decoration: none;
+              font-size: 13px;
+              line-height: 16px;
+              font-weight: 600;
+              background: var(--surface);
+              color: var(--texte-doux);
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle></svg
+            >Profil</a
+          >
+        </nav>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = { s: 17, n: 0 };
+        componentDidMount() {
+          this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+          this.go = () => {
+            clearInterval(this.t);
+            if (!this.mq.matches) this.t = setInterval(() => this.setState((x) => (x.s > 1 ? { s: x.s - 1 } : { s: 30, n: x.n + 1 })), 1000);
+          };
+          this.mq.addEventListener('change', this.go);
+          this.go();
+        }
+        componentWillUnmount() {
+          clearInterval(this.t);
+          if (this.mq) this.mq.removeEventListener('change', this.go);
+        }
+        donnees() {
+          const Q = [
+            'M0 0h7v1h-7zM10 0h1v1h-1zM12 0h1v1h-1zM15 0h2v1h-2zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h2v1h-2zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h3v1h-3zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h6v1h-6zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM13 5h4v1h-4zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h2v1h-2zM13 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h2v1h-2zM12 8h1v1h-1zM14 8h3v1h-3zM18 8h5v1h-5zM0 9h6v1h-6zM10 9h2v1h-2zM18 9h2v1h-2zM24 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM23 10h2v1h-2zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM10 11h2v1h-2zM14 11h2v1h-2zM17 11h3v1h-3zM23 11h2v1h-2zM0 12h1v1h-1zM3 12h1v1h-1zM5 12h3v1h-3zM9 12h2v1h-2zM15 12h4v1h-4zM21 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM9 13h1v1h-1zM12 13h3v1h-3zM18 13h2v1h-2zM21 13h2v1h-2zM24 13h1v1h-1zM0 14h1v1h-1zM2 14h2v1h-2zM5 14h5v1h-5zM13 14h3v1h-3zM17 14h1v1h-1zM23 14h2v1h-2zM0 15h1v1h-1zM3 15h2v1h-2zM8 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM0 16h1v1h-1zM3 16h2v1h-2zM6 16h2v1h-2zM9 16h1v1h-1zM12 16h1v1h-1zM14 16h8v1h-8zM23 16h2v1h-2zM8 17h1v1h-1zM10 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM0 18h7v1h-7zM10 18h3v1h-3zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h2v1h-2zM23 18h2v1h-2zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM14 19h3v1h-3zM20 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM15 20h7v1h-7zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h3v1h-3zM12 21h4v1h-4zM18 21h1v1h-1zM21 21h4v1h-4zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h2v1h-2zM13 22h3v1h-3zM19 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h1v1h-1zM12 23h2v1h-2zM16 23h2v1h-2zM19 23h1v1h-1zM21 23h1v1h-1zM24 23h1v1h-1zM0 24h7v1h-7zM8 24h1v1h-1zM12 24h1v1h-1zM14 24h2v1h-2zM17 24h8v1h-8z',
+            'M0 0h7v1h-7zM8 0h2v1h-2zM12 0h1v1h-1zM15 0h2v1h-2zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h3v1h-3zM12 1h1v1h-1zM14 1h2v1h-2zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h1v1h-1zM12 2h4v1h-4zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h4v1h-4zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM13 4h1v1h-1zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h3v1h-3zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h3v1h-3zM13 7h3v1h-3zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM9 8h2v1h-2zM13 8h2v1h-2zM18 8h1v1h-1zM21 8h1v1h-1zM23 8h2v1h-2zM1 9h2v1h-2zM5 9h1v1h-1zM7 9h1v1h-1zM9 9h2v1h-2zM12 9h1v1h-1zM18 9h2v1h-2zM24 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM6 10h4v1h-4zM14 10h1v1h-1zM18 10h3v1h-3zM0 11h3v1h-3zM4 11h1v1h-1zM7 11h1v1h-1zM10 11h2v1h-2zM13 11h2v1h-2zM16 11h2v1h-2zM21 11h3v1h-3zM0 12h3v1h-3zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM11 12h1v1h-1zM15 12h4v1h-4zM21 12h1v1h-1zM24 12h1v1h-1zM1 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h2v1h-2zM22 13h2v1h-2zM1 14h3v1h-3zM5 14h2v1h-2zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM16 14h4v1h-4zM21 14h3v1h-3zM0 15h1v1h-1zM2 15h1v1h-1zM4 15h1v1h-1zM8 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM2 16h1v1h-1zM6 16h3v1h-3zM10 16h2v1h-2zM16 16h5v1h-5zM8 17h3v1h-3zM12 17h2v1h-2zM15 17h2v1h-2zM20 17h3v1h-3zM0 18h7v1h-7zM8 18h1v1h-1zM11 18h2v1h-2zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h2v1h-2zM23 18h2v1h-2zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h3v1h-3zM12 19h1v1h-1zM16 19h1v1h-1zM20 19h2v1h-2zM23 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM10 20h4v1h-4zM16 20h5v1h-5zM22 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h4v1h-4zM18 21h1v1h-1zM21 21h4v1h-4zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h1v1h-1zM11 22h3v1h-3zM17 22h5v1h-5zM23 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM15 23h1v1h-1zM17 23h2v1h-2zM22 23h1v1h-1zM0 24h7v1h-7zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h2v1h-2zM17 24h8v1h-8z',
+          ];
+          return {
+            s: this.state.s,
+            code: Q[this.state.n % 2],
+            temps: Array.from({ length: 10 }, (_, i) => ({ c: i < Math.ceil(this.state.s / 3) ? 'var(--ambre)' : 'var(--creme-foncee)' })),
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

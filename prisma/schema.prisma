@@ -1,0 +1,14 @@
+// Schéma Prisma de Fadidi.
+// Lot 0 : connexion seule. Les tables (section 10 du cahier des charges) arrivent au lot 3.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Pooler Supabase (port 6543), utilisé par l'application.
+  url       = env("DATABASE_URL")
+  // Connexion directe (port 5432), utilisée par les migrations.
+  directUrl = env("DIRECT_URL")
+}

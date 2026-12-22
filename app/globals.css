@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/*
+ * Couleurs de la charte Fadidi (cahier des charges, section 7.5).
+ * Lot 0 : simples couleurs Tailwind. Au lot 1, elles deviennent le thème DaisyUI
+ * « fadidi » sous les mêmes noms, et ce bloc sera retiré.
+ */
+@theme {
+  --color-primary: #12392e;
+  --color-primary-content: #fbf3e7;
+  --color-base-100: #fbf3e7;
+  --color-base-content: #12392e;
+  --color-accent: #f2a93b;
+  --color-success: #15803d;
+  --color-error: #b91c1c;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+}

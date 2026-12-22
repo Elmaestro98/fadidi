@@ -1,0 +1,192 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Scan accepté
+  Espace        : Serveur
+  Route proposée: /scanner (résultat)
+  Version       : V1
+  Contenu       : Plein écran vert : icône, mot, nom et repas restants.
+  États         : Un seul état
+  Capture       : captures/serveur-02-scan-accepte.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scan accepté · Serveur · Fadidi</title>
+    <meta name="description" content="Plein écran vert : icône, mot, nom et repas restants." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--ligne);
+        display: flex;
+        justify-content: center;
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          position: relative;
+          width: 390px;
+          height: 844px;
+          box-sizing: border-box;
+          overflow: hidden;
+          background: var(--vert-validation);
+          color: var(--surface);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 16px;
+          line-height: 24px;
+          display: flex;
+          flex-direction: column;
+        "
+      >
+        <main style="flex: 1; padding: 40px 24px 0; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: center; gap: 18px">
+            <span
+              style="
+                flex: none;
+                width: 84px;
+                height: 84px;
+                border-radius: 999px;
+                background: var(--surface);
+                color: var(--vert-validation);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+              ><svg
+                aria-hidden="true"
+                width="52"
+                height="52"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="flex: none"
+              >
+                <path d="M20 6 9 17l-5-5"></path></svg
+            ></span>
+            <h1
+              style="
+                margin: 0;
+                font-family: Outfit, system-ui, sans-serif;
+                font-size: 52px;
+                line-height: 56px;
+                font-weight: 700;
+                letter-spacing: -1.5px;
+              "
+            >
+              Accepté
+            </h1>
+          </div>
+          <div style="margin-top: 36px; display: flex; align-items: center; gap: 16px">
+            <div
+              style="
+                flex: none;
+                width: 72px;
+                height: 72px;
+                border-radius: 999px;
+                background: var(--surface);
+                color: var(--vert-validation);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-family: Outfit, system-ui, sans-serif;
+                font-size: 15px;
+                font-weight: 600;
+                overflow: hidden;
+              "
+            >
+              Photo
+            </div>
+            <div>
+              <p style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 26px; line-height: 32px; font-weight: 600">Moussa Ndiaye</p>
+              <p style="margin: 0">Vérifiez que c'est bien la personne</p>
+            </div>
+          </div>
+          <div style="margin: auto 0">
+            <div style="display: flex; align-items: flex-end; gap: 18px; margin-bottom: 28px">
+              <span style="font-family: Outfit, system-ui, sans-serif; font-size: 220px; line-height: 170px; font-weight: 700; letter-spacing: -8px"
+                >7</span
+              ><span style="font-family: Outfit, system-ui, sans-serif; font-size: 26px; line-height: 32px; font-weight: 600"
+                >repas<br />restants<br />sur 20</span
+              >
+            </div>
+            <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(10, 24px); justify-content: space-between; row-gap: 12px">
+              <span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; background: var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; background: var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; background: var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; background: var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; background: var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; background: var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; background: var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span
+              ><span style="width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--surface)"></span>
+            </div>
+          </div>
+        </main>
+        <div style="padding: 0 16px 20px; display: flex; flex-direction: column; gap: 10px">
+          <a
+            href="../serveur/01-scanner.html"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 10px;
+              box-sizing: border-box;
+              padding: 0 24px;
+              border: 0;
+              border-radius: 18px;
+              font-family: Outfit, system-ui, sans-serif;
+              font-weight: 600;
+              text-decoration: none;
+              cursor: pointer;
+              min-height: 68px;
+              background: var(--surface);
+              color: var(--vert-fadidi);
+              font-size: 20px;
+            "
+            >Scanner le suivant</a
+          >
+        </div>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        donnees() {
+          return {};
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

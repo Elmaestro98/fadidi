@@ -1,0 +1,13 @@
+FADIDI — LOGO CORRIGÉ (à ouvrir dans Affinity : Fichier > Ouvrir > .svg)
+
+fadidi-logo-fond-vert.svg   votre plan de travail d'origine (3508 x 2481 px), logo centré
+fadidi-logo-creme.svg       fond transparent, pour fonds foncés
+fadidi-logo-vert.svg        fond transparent, pour fonds clairs
+fadidi-logo-noir.svg        une seule couleur, noir
+fadidi-logo-blanc.svg       une seule couleur, blanc (invisible sur un plan de travail blanc)
+Les .png correspondants sont prêts à l'emploi (2000 px de large, fond transparent).
+
+Calques : « symbole-F », « lettres-adidi » (une forme par lettre), « points-des-i ».
+Aucune police nécessaire : toutes les lettres sont des formes vectorielles.
+
+Couleurs : Vert nuit #12392E · Crème #FBF3E7 · Mil doré #F2A93B

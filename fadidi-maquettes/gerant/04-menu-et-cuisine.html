@@ -1,0 +1,892 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Menu et cuisine
+  Espace        : Gérant
+  Route proposée: /menu
+  Version       : V2, affiche WhatsApp en V1.5
+  Contenu       : Plat de chaque jour, nombre de réservations, affiche à partager, heure limite des réservations.
+  États         : Jour choisi, jour fermé, affiche partagée
+  Capture       : captures/gerant-04-menu-et-cuisine.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Menu et cuisine · Gérant · Fadidi</title>
+    <meta name="description" content="Plat de chaque jour, nombre de réservations, affiche à partager, heure limite des réservations." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--creme);
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+      .nav a:hover {
+        background: rgba(255, 255, 255, 0.7);
+      }
+      .side {
+        flex: 0 0 264px;
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      @media (max-width: 900px) {
+        .side {
+          flex: 1 1 100%;
+          min-width: 0;
+          max-width: 100%;
+          padding: 20px 16px 0 !important;
+          gap: 14px !important;
+        }
+        .nav {
+          flex-direction: row;
+          overflow-x: auto;
+          min-width: 0;
+          scrollbar-width: none;
+        }
+        .nav a {
+          flex: none;
+        }
+        .compte {
+          display: none !important;
+        }
+        .page {
+          padding: 20px 16px 24px !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .page section,
+        .page form,
+        .page aside {
+          padding: 22px 18px !important;
+        }
+        .mot {
+          font-size: 11px !important;
+        }
+        .page header label {
+          flex: 1 1 100% !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .page section,
+        .page form,
+        .page aside {
+          padding: 22px 18px !important;
+        }
+        .mot {
+          font-size: 11px !important;
+        }
+        .page header label {
+          flex: 1 1 100% !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .page section,
+        .page form,
+        .page aside {
+          padding: 22px 18px !important;
+        }
+        .mot {
+          font-size: 11px !important;
+        }
+      }
+      .t {
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: clip;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          min-height: 960px;
+          box-sizing: border-box;
+          background: var(--creme);
+          color: var(--vert-fadidi);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 16px;
+          line-height: 24px;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: stretch;
+        "
+      >
+        <aside class="side" style="box-sizing: border-box; padding: 28px 16px 24px 24px; display: flex; flex-direction: column; gap: 24px">
+          <img src="../assets/logo/fadidi-logo-vert.png" alt="Fadidi" style="width: 124px; height: 34px; display: block; margin-left: 12px" />
+          <a
+            href="../gerant/02-vendre-un-abonnement.html"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 8px;
+              min-height: 52px;
+              border-radius: 16px;
+              background: var(--vert-fadidi);
+              color: var(--creme);
+              text-decoration: none;
+              font-family: Outfit, system-ui, sans-serif;
+              font-weight: 600;
+            "
+            ><svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+            >
+              <path d="M5 12h14M12 5v14"></path></svg
+            >Vendre un abonnement</a
+          >
+
+          <!-- ===== Menu principal ===== -->
+          <nav class="nav" aria-label="Menu principal">
+            <a
+              href="../gerant/01-tableau-de-bord.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="7" height="9" x="3" y="3" rx="1"></rect>
+                <rect width="7" height="5" x="14" y="3" rx="1"></rect>
+                <rect width="7" height="9" x="14" y="12" rx="1"></rect>
+                <rect width="7" height="5" x="3" y="16" rx="1"></rect></svg
+              >Tableau de bord</a
+            >
+            <a
+              href="../gerant/03-abonnes.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <path d="M16 3.128a4 4 0 0 1 0 7.744"></path>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <circle cx="9" cy="7" r="4"></circle></svg
+              >Abonnés</a
+            >
+            <a
+              href="../gerant/04-menu-et-cuisine.html"
+              aria-current="page"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                background: var(--surface);
+                color: var(--vert-fadidi);
+                text-decoration: none;
+                font-weight: 600;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="flex: none"
+              >
+                <path
+                  d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"
+                ></path>
+                <path d="M6 17h12"></path></svg
+              >Menu et cuisine</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+                <path d="M7 2v20"></path>
+                <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg
+              >Formules</a
+            >
+            <a
+              href="../gerant/05-fermetures.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18"></path>
+                <path d="M21 15.5V6a2 2 0 0 0-2-2H9.5"></path>
+                <path d="M16 2v4M3 10h7M21 10h-5.5M2 2l20 20"></path></svg
+              >Fermetures</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 10h2M16 14h2M6.17 15a3 3 0 0 1 5.66 0"></path>
+                <circle cx="9" cy="11" r="2"></circle>
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect></svg
+              >Personnel</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 15V3M7 10l5 5 5-5"></path>
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg
+              >Exports</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="flex: none"
+              >
+                <path
+                  d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+                ></path>
+                <circle cx="12" cy="12" r="3"></circle></svg
+              >Réglages</a
+            >
+          </nav>
+          <div class="compte" style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+            <button
+              type="button"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 64px;
+                padding: 8px 12px;
+                border: 0;
+                border-radius: 16px;
+                background: var(--creme-foncee);
+                color: var(--vert-fadidi);
+                text-align: left;
+                font: inherit;
+                cursor: pointer;
+              "
+            >
+              <span
+                style="
+                  flex: none;
+                  width: 40px;
+                  height: 40px;
+                  border-radius: 999px;
+                  background: var(--ambre);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-weight: 600;
+                "
+                >FS</span
+              ><span style="flex: 1; min-width: 0"
+                ><span style="display: block; font-weight: 600; line-height: 20px">Chez Fatou</span
+                ><span style="display: block; font-size: 14px; line-height: 20px; color: var(--texte-doux)">Fatou Sarr, gérante</span></span
+              ><svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        <main
+          class="page"
+          style="
+            flex: 999 1 560px;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 28px 24px 32px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+          "
+        >
+          <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px">
+            <div>
+              <h1
+                style="
+                  margin: 0;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-size: 32px;
+                  line-height: 38px;
+                  font-weight: 600;
+                  letter-spacing: -0.5px;
+                "
+              >
+                Menu de la semaine
+              </h1>
+              <p style="margin: 2px 0 0; color: var(--texte-doux)">Les clients réservent dans l'application, vous savez combien préparer</p>
+            </div>
+          </header>
+          <div role="group" aria-label="Jour" style="display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none">
+            <button
+              type="button"
+              data-clic="j0.choisir"
+              aria-pressed="{{ j0.on }}"
+              style="flex: 1 0 118px; min-height: 150px; padding: 14px 8px; border: 0; border-radius: 24px; background: {{ j0.fond }}; color: {{ j0.encre }}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px"
+            >
+              <span style="font-family: Outfit, system-ui, sans-serif; font-weight: 600">Lun 21</span
+              ><img src="../assets/plats/mafe.svg" alt="" width="72" height="72" style="display: block; flex: none" /><span
+                style="font-size: 14px; line-height: 18px"
+                >{{ j0.mot }}</span
+              ></button
+            ><button
+              type="button"
+              data-clic="j1.choisir"
+              aria-pressed="{{ j1.on }}"
+              style="flex: 1 0 118px; min-height: 150px; padding: 14px 8px; border: 0; border-radius: 24px; background: {{ j1.fond }}; color: {{ j1.encre }}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px"
+            >
+              <span style="font-family: Outfit, system-ui, sans-serif; font-weight: 600">Mar 22</span
+              ><img src="../assets/plats/thieboudienne.svg" alt="" width="72" height="72" style="display: block; flex: none" /><span
+                style="font-size: 14px; line-height: 18px"
+                >{{ j1.mot }}</span
+              ></button
+            ><button
+              type="button"
+              data-clic="j2.choisir"
+              aria-pressed="{{ j2.on }}"
+              style="flex: 1 0 118px; min-height: 150px; padding: 14px 8px; border: 0; border-radius: 24px; background: {{ j2.fond }}; color: {{ j2.encre }}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px"
+            >
+              <span style="font-family: Outfit, system-ui, sans-serif; font-weight: 600">Mer 23</span
+              ><img src="../assets/plats/yassa-poulet.svg" alt="" width="72" height="72" style="display: block; flex: none" /><span
+                style="font-size: 14px; line-height: 18px"
+                >{{ j2.mot }}</span
+              ></button
+            ><button
+              type="button"
+              data-clic="j3.choisir"
+              aria-pressed="{{ j3.on }}"
+              style="flex: 1 0 118px; min-height: 150px; padding: 14px 8px; border: 0; border-radius: 24px; background: {{ j3.fond }}; color: {{ j3.encre }}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px"
+            >
+              <span style="font-family: Outfit, system-ui, sans-serif; font-weight: 600">Jeu 24</span
+              ><img src="../assets/plats/thiou-poisson.svg" alt="" width="72" height="72" style="display: block; flex: none" /><span
+                style="font-size: 14px; line-height: 18px"
+                >{{ j3.mot }}</span
+              ></button
+            ><button
+              type="button"
+              data-clic="j4.choisir"
+              aria-pressed="{{ j4.on }}"
+              style="flex: 1 0 118px; min-height: 150px; padding: 14px 8px; border: 0; border-radius: 24px; background: {{ j4.fond }}; color: {{ j4.encre }}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px"
+            >
+              <span style="font-family: Outfit, system-ui, sans-serif; font-weight: 600">Ven 25</span
+              ><span style="width: 72px; height: 72px; box-sizing: border-box; border-radius: 99px; border: 2.5px dashed currentColor"></span
+              ><span style="font-size: 14px; line-height: 18px">{{ j4.mot }}</span></button
+            ><button
+              type="button"
+              data-clic="j5.choisir"
+              aria-pressed="{{ j5.on }}"
+              style="flex: 1 0 118px; min-height: 150px; padding: 14px 8px; border: 0; border-radius: 24px; background: {{ j5.fond }}; color: {{ j5.encre }}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px"
+            >
+              <span style="font-family: Outfit, system-ui, sans-serif; font-weight: 600">Sam 26</span
+              ><img src="../assets/plats/domoda.svg" alt="" width="72" height="72" style="display: block; flex: none" /><span
+                style="font-size: 14px; line-height: 18px"
+                >{{ j5.mot }}</span
+              ></button
+            ><button
+              type="button"
+              data-clic="j6.choisir"
+              aria-pressed="{{ j6.on }}"
+              style="flex: 1 0 118px; min-height: 150px; padding: 14px 8px; border: 0; border-radius: 24px; background: {{ j6.fond }}; color: {{ j6.encre }}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px"
+            >
+              <span style="font-family: Outfit, system-ui, sans-serif; font-weight: 600">Dim 27</span
+              ><img src="../assets/plats/thiebou-yapp.svg" alt="" width="72" height="72" style="display: block; flex: none" /><span
+                style="font-size: 14px; line-height: 18px"
+                >{{ j6.mot }}</span
+              >
+            </button>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+            <!-- ===== Plat du jour choisi ===== -->
+            <section
+              aria-labelledby="plat"
+              style="
+                box-sizing: border-box;
+                min-width: 0;
+                border-radius: 28px;
+                flex: 2 1 560px;
+                padding: 36px;
+                background: var(--vert-fadidi);
+                color: var(--creme);
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 28px 40px;
+              "
+            >
+              <div style="flex: 0 1 320px; display: flex; justify-content: center; min-height: 240px; align-items: center">
+                <template data-si="d.ferme"
+                  ><span style="font-family: Outfit, system-ui, sans-serif; font-size: 56px; font-weight: 600; color: var(--ambre)"
+                    >Fermé</span
+                  ></template
+                ><template data-si="d.mafe"
+                  ><img src="../assets/plats/mafe.svg" alt="" width="320" height="320" style="display: block; flex: none" /></template
+                ><template data-si="d.thieb"
+                  ><img src="../assets/plats/thieboudienne.svg" alt="" width="320" height="320" style="display: block; flex: none" /></template
+                ><template data-si="d.yassa"
+                  ><img src="../assets/plats/yassa-poulet.svg" alt="" width="320" height="320" style="display: block; flex: none" /></template
+                ><template data-si="d.thiou"
+                  ><img src="../assets/plats/thiou-poisson.svg" alt="" width="320" height="320" style="display: block; flex: none" /></template
+                ><template data-si="d.domoda"
+                  ><img src="../assets/plats/domoda.svg" alt="" width="320" height="320" style="display: block; flex: none" /></template
+                ><template data-si="d.yapp"
+                  ><img src="../assets/plats/thiebou-yapp.svg" alt="" width="320" height="320" style="display: block; flex: none"
+                /></template>
+              </div>
+              <div style="flex: 1 1 260px; min-width: 0">
+                <p style="margin: 0">{{ d.jour }}</p>
+                <h2
+                  id="plat"
+                  aria-live="polite"
+                  style="
+                    margin: 4px 0 8px;
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-size: 44px;
+                    line-height: 48px;
+                    font-weight: 600;
+                    letter-spacing: -1px;
+                  "
+                >
+                  {{ d.nom }}
+                </h2>
+                <p style="margin: 0 0 24px">{{ d.desc }}</p>
+                <template data-si="d.ouvert"
+                  ><div style="display: flex; gap: 32px">
+                    <div>
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Outfit, system-ui, sans-serif;
+                          font-size: 56px;
+                          line-height: 56px;
+                          font-weight: 600;
+                          letter-spacing: -2px;
+                          color: var(--ambre);
+                        "
+                      >
+                        {{ d.total }}
+                      </p>
+                      <p style="margin: 4px 0 0">{{ d.motTotal }}</p>
+                    </div>
+                    <div>
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Outfit, system-ui, sans-serif;
+                          font-size: 56px;
+                          line-height: 56px;
+                          font-weight: 600;
+                          letter-spacing: -2px;
+                        "
+                      >
+                        {{ d.res }}
+                      </p>
+                      <p style="margin: 4px 0 0">réservés</p>
+                    </div>
+                  </div></template
+                >
+              </div>
+            </section>
+
+            <!-- ===== Affiche WhatsApp ===== -->
+            <section
+              aria-labelledby="part"
+              style="
+                box-sizing: border-box;
+                min-width: 0;
+                padding: 26px 28px;
+                border-radius: 28px;
+                background: var(--surface);
+                flex: 1 1 300px;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+              "
+            >
+              <h2 id="part" style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600">
+                Affiche WhatsApp
+              </h2>
+              <div
+                style="
+                  border-radius: 22px;
+                  background: var(--ambre);
+                  padding: 20px;
+                  min-height: 250px;
+                  box-sizing: border-box;
+                  display: flex;
+                  flex-direction: column;
+                  justify-content: space-between;
+                  overflow: hidden;
+                  position: relative;
+                "
+              >
+                <div style="position: relative; z-index: 1">
+                  <p style="margin: 0; font-weight: 500">Chez Fatou, {{ d.court }}</p>
+                  <p
+                    style="
+                      margin: 2px 0 0;
+                      font-family: Outfit, system-ui, sans-serif;
+                      font-size: 32px;
+                      line-height: 34px;
+                      font-weight: 700;
+                      letter-spacing: -0.5px;
+                      max-width: 190px;
+                    "
+                  >
+                    {{ d.nom }}
+                  </p>
+                </div>
+                <div style="position: absolute; right: -34px; bottom: -40px">
+                  <template data-si="d.mafe"
+                    ><img src="../assets/plats/mafe.svg" alt="" width="190" height="190" style="display: block; flex: none" /></template
+                  ><template data-si="d.thieb"
+                    ><img src="../assets/plats/thieboudienne.svg" alt="" width="190" height="190" style="display: block; flex: none" /></template
+                  ><template data-si="d.yassa"
+                    ><img src="../assets/plats/yassa-poulet.svg" alt="" width="190" height="190" style="display: block; flex: none" /></template
+                  ><template data-si="d.thiou"
+                    ><img src="../assets/plats/thiou-poisson.svg" alt="" width="190" height="190" style="display: block; flex: none" /></template
+                  ><template data-si="d.domoda"
+                    ><img src="../assets/plats/domoda.svg" alt="" width="190" height="190" style="display: block; flex: none" /></template
+                  ><template data-si="d.yapp"
+                    ><img src="../assets/plats/thiebou-yapp.svg" alt="" width="190" height="190" style="display: block; flex: none"
+                  /></template>
+                </div>
+                <span
+                  style="
+                    position: relative;
+                    display: inline-flex;
+                    align-self: flex-start;
+                    padding: 9px 13px;
+                    border-radius: 12px;
+                    background: var(--vert-fadidi);
+                  "
+                  ><img src="../assets/logo/fadidi-logo-clair.png" alt="Fadidi" style="width: 76px; height: 21px; display: block"
+                /></span>
+              </div>
+              <button
+                type="button"
+                data-clic="partager"
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 10px;
+                  min-height: 56px;
+                  box-sizing: border-box;
+                  padding: 0 24px;
+                  border: 0;
+                  border-radius: 18px;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-size: 17px;
+                  font-weight: 600;
+                  text-decoration: none;
+                  cursor: pointer;
+                  margin-top: auto;
+                  background: var(--vert-fadidi);
+                  color: var(--creme);
+                "
+              >
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  style="flex: none"
+                >
+                  <circle cx="18" cy="5" r="3"></circle>
+                  <circle cx="6" cy="12" r="3"></circle>
+                  <circle cx="18" cy="19" r="3"></circle>
+                  <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"></path></svg
+                >{{ motPartage }}
+              </button>
+            </section>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 20px">
+            <!-- ===== Fin des réservations ===== -->
+            <section
+              aria-labelledby="cut"
+              style="
+                box-sizing: border-box;
+                min-width: 0;
+                padding: 26px 28px;
+                border-radius: 28px;
+                background: var(--surface);
+                flex: 2 1 460px;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+              "
+            >
+              <div>
+                <h2 id="cut" style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600">
+                  Fin des réservations
+                </h2>
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--texte-doux)">
+                  Après cette heure, la cuisine reçoit le nombre définitif.
+                </p>
+              </div>
+              <div role="group" aria-label="Heure limite" style="display: flex; gap: 8px">
+                <template data-pour="heures" data-nom="h"
+                  ><button
+                    type="button"
+                    data-clic="h.choisir"
+                    aria-pressed="{{ h.on }}"
+                    style="padding: 0 16px; border: 0; border-radius: 14px; font-family: Outfit, system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; min-height: 52px; background: {{ h.fond }}; color: {{ h.encre }}"
+                  >
+                    {{ h.nom }}
+                  </button></template
+                >
+              </div>
+            </section>
+            <a
+              href="../cuisine/01-repas-a-servir.html"
+              style="
+                box-sizing: border-box;
+                min-width: 0;
+                padding: 26px 28px;
+                border-radius: 28px;
+                flex: 1 1 300px;
+                background: var(--creme-foncee);
+                text-decoration: none;
+                color: var(--vert-fadidi);
+                display: flex;
+                align-items: center;
+                gap: 16px;
+              "
+              ><span style="flex: 1"
+                ><span
+                  style="display: block; margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600"
+                  >Écran cuisine</span
+                ><span style="display: block; font-size: 14px; line-height: 20px">Les repas à servir, en direct</span></span
+              ><svg
+                aria-hidden="true"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="flex: none"
+              >
+                <path d="m9 18 6-6-6-6"></path></svg
+            ></a>
+          </div>
+        </main>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = { j: 2, h: 1, ok: {} };
+        donnees() {
+          const D = [
+            ['Lundi 21 décembre', 'lundi', 'Mafé', 'Bœuf, sauce arachide, riz blanc', 37, 30, 'servis', 'mafe'],
+            ['Mardi 22 décembre', "aujourd'hui", 'Thiéboudienne', 'Riz rouge au poisson, légumes du marché', 46, 39, 'servis', 'thieb'],
+            ['Mercredi 23 décembre', 'demain', 'Yassa poulet', 'Poulet, oignons, citron, riz blanc', 58, 41, 'à préparer', 'yassa'],
+            ['Jeudi 24 décembre', 'jeudi', 'Thiou poisson', 'Poisson, sauce tomate, légumes, riz', 49, 18, 'à préparer', 'thiou'],
+            ['Vendredi 25 décembre', 'vendredi', 'Bon Noël', 'Le restaurant est fermé. Chaque abonnement gagne un jour.', 0, 0, '', 'ferme'],
+            ['Samedi 26 décembre', 'samedi', 'Domoda', 'Boulettes, sauce tomate au citron, riz', 38, 9, 'à préparer', 'domoda'],
+            ['Dimanche 27 décembre', 'dimanche', 'Thiébou yapp', 'Riz à la viande, petits pois', 35, 6, 'à préparer', 'yapp'],
+          ];
+          const st = this.state,
+            x = D[st.j],
+            look = (on) => ({ on, fond: on ? 'var(--vert-fadidi)' : 'var(--creme)', encre: on ? 'var(--creme)' : 'var(--vert-fadidi)' }),
+            o = {};
+          D.forEach((d, i) => {
+            o['j' + i] = {
+              on: i === st.j,
+              fond: i === st.j ? 'var(--ambre)' : 'var(--surface)',
+              encre: 'var(--vert-fadidi)',
+              mot: d[7] === 'ferme' ? 'Fermé' : d[2],
+              choisir: () => this.setState({ j: i }),
+            };
+          });
+          const d = { jour: x[0], court: x[1], nom: x[2], desc: x[3], total: x[4], res: x[5], motTotal: x[6], ouvert: x[7] !== 'ferme' };
+          ['mafe', 'thieb', 'yassa', 'thiou', 'domoda', 'yapp', 'ferme'].forEach((k) => {
+            d[k] = x[7] === k;
+          });
+          return {
+            ...o,
+            d,
+            heures: ['9 h', '10 h', '11 h'].map((nom, i) => ({ nom, ...look(i === st.h), choisir: () => this.setState({ h: i }) })),
+            motPartage: st.ok[st.j] ? 'Partagée' : "Partager l'affiche",
+            partager: () => this.setState({ ok: { ...st.ok, [st.j]: true } }),
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

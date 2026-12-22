@@ -1,0 +1,43 @@
+/* Jetons de la charte Fadidi, générés depuis tokens.json */
+@font-face {
+  font-family: "Outfit";
+  src: url("polices/outfit-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("polices/outfit-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --vert-fadidi: #12392E; /* Couleur principale : fonds de marque, en-têtes, boutons principaux, texte sur crème. */
+  --creme: #FBF3E7; /* Fond des écrans ; texte et logo sur vert-fadidi. */
+  --ambre: #F2A93B; /* Points du logo, actions secondaires, badges, compteur de repas. Jamais pour du texte sur crème ou blanc : y écrire en vert-fadidi. */
+  --vert-validation: #15803D; /* Scan accepté uniquement, en fond plein avec texte blanc et icône. */
+  --rouge-refus: #B91C1C; /* Scan refusé et erreurs. */
+  --surface: #FFFFFF; /* Proposition : cartes, champs et tableaux posés sur creme ; texte sur vert-validation et rouge-refus. */
+  --texte-doux: #4B6359; /* Proposition : texte secondaire et contour des champs, sur creme ou surface. */
+  --ligne: #E3D8C6; /* Proposition : séparateurs et bords décoratifs. Trop pâle pour le contour d'un champ. */
+  --espace-1: 4px; /* Entre une icône et son texte. */
+  --espace-2: 8px; /* Entre éléments liés. */
+  --espace-4: 16px; /* Marge d'écran mobile, intérieur des cartes. */
+  --espace-6: 24px; /* Entre sections sur mobile. */
+  --espace-12: 48px; /* Hauteur minimale d'une cible tactile ; grands blocs sur ordinateur. */
+  --rayon-champ: 12px; /* Champs et boutons. */
+  --rayon-carte: 20px; /* Cartes et panneaux. */
+  --rayon-rond: 999px; /* Badges, pastilles et points. */
+
+  /* Teintes ajoutées dans les maquettes, en plus de la charte */
+  --creme-foncee: #F3E8D6; /* Fonds secondaires sur crème : compte, bandeaux, groupes de boutons. */
+  --piste: #EADFCC; /* Piste vide des barres de progression. */
+  --vert-moyen: #1D4B3E; /* Surface posée sur vert-fadidi ou vert-nuit. */
+  --vert-nuit: #0C2A21; /* Fond des écrans scanner et cuisine. */
+  --vert-contour: #6F8B81; /* Jeton repas déjà pris et contours sur vert-fadidi. */
+  --vert-pale: #8FA69D; /* Troisième couleur des graphiques, interrupteur éteint. */
+
+  --font-titre: "Outfit", system-ui, sans-serif;
+  --font-texte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

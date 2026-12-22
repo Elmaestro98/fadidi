@@ -1,0 +1,223 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Renouveler
+  Espace        : Client
+  Route proposée: /renouveler
+  Version       : V3
+  Contenu       : Choix de la formule et du moyen de paiement.
+  États         : Choix, paiement réussi, à payer à la caisse
+  Capture       : captures/client-05-renouveler.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Renouveler · Client · Fadidi</title>
+    <meta name="description" content="Choix de la formule et du moyen de paiement." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--ligne);
+        display: flex;
+        justify-content: center;
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          position: relative;
+          width: 390px;
+          height: 844px;
+          box-sizing: border-box;
+          overflow: hidden;
+          background: var(--creme);
+          color: var(--vert-fadidi);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 16px;
+          line-height: 24px;
+          display: flex;
+          flex-direction: column;
+        "
+      >
+        <header style="flex: none; padding: 20px 16px 0; display: flex; align-items: center; gap: 12px">
+          <a
+            href="../client/01-accueil.html"
+            aria-label="Retour"
+            style="
+              flex: none;
+              width: 48px;
+              height: 48px;
+              border-radius: 16px;
+              background: var(--surface);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="m12 19-7-7 7-7M19 12H5"></path></svg
+          ></a>
+          <h1 style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 26px; line-height: 32px; font-weight: 600">Renouveler</h1>
+        </header>
+        <main style="flex: 1; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 12px">
+          <template data-si="choix">
+            <template data-pour="formules" data-nom="f"
+              ><button
+                type="button"
+                data-clic="f.choisir"
+                aria-pressed="{{ f.on }}"
+                style="min-height: 92px; padding: 14px 20px; border: 0; border-radius: 26px; background: {{ f.fond }}; color: {{ f.encre }}; font: inherit; text-align: left; display: flex; align-items: center; gap: 16px; cursor: pointer"
+              >
+                <span
+                  style="flex: none; width: 74px; font-family: Outfit, system-ui, sans-serif; font-size: 52px; line-height: 52px; font-weight: 600; letter-spacing: -2px; color: {{ f.chiffre }}"
+                  >{{ f.n }}</span
+                ><span style="flex: 1"
+                  ><span style="display: block; font-family: Outfit, system-ui, sans-serif; font-size: 18px; font-weight: 600">{{ f.nom }}</span
+                  ><span style="display: block; font-size: 14px; line-height: 20px">{{ f.unite }}</span></span
+                ><span style="font-family: Outfit, system-ui, sans-serif; font-size: 18px; line-height: 22px; font-weight: 600; text-align: right"
+                  >{{ f.prix }}<span style="display: block; font-size: 14px; line-height: 18px; font-weight: 500">FCFA</span></span
+                >
+              </button></template
+            >
+            <h2 style="font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600; margin: 8px 4px 0">
+              Payer avec
+            </h2>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <template data-pour="moyens" data-nom="p"
+                ><button
+                  type="button"
+                  data-clic="p.choisir"
+                  aria-pressed="{{ p.on }}"
+                  style="border: 0; border-radius: 18px; font-family: Outfit, system-ui, sans-serif; font-weight: 600; cursor: pointer; min-height: 58px; padding: 0 8px; font-size: 16px; background: {{ p.fond }}; color: {{ p.encre }}"
+                >
+                  {{ p.nom }}
+                </button></template
+              >
+            </div>
+            <p style="font-size: 14px; line-height: 20px; color: var(--texte-doux); margin: 2px 4px 0">
+              Vos 12 repas restants s'ajoutent aux nouveaux.
+            </p></template
+          >
+          <template data-si="fait"
+            ><section
+              role="status"
+              style="
+                flex: 1;
+                padding: 32px 26px;
+                border-radius: 32px;
+                background: var(--vert-fadidi);
+                color: var(--creme);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+              "
+            >
+              <h2 style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 40px; line-height: 44px; font-weight: 600">
+                {{ titreFin }}
+              </h2>
+              <p
+                style="
+                  margin: 28px 0 0;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-size: 150px;
+                  line-height: 126px;
+                  font-weight: 600;
+                  letter-spacing: -7px;
+                  color: var(--ambre);
+                "
+              >
+                {{ nouveau }}
+              </p>
+              <p style="margin: 10px 0 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px">repas vous attendent</p>
+              <p style="margin: 28px 0 0">{{ texteFin }}</p>
+            </section></template
+          >
+          <button
+            type="button"
+            data-clic="payer"
+            style="display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; padding: 0 24px; border: 0; border-radius: 18px; font-family: Outfit, system-ui, sans-serif; font-weight: 600; text-decoration: none; cursor: pointer; margin-top: auto; min-height: 64px; background: {{ fondB }}; color: var(--vert-fadidi); font-size: 19px"
+          >
+            {{ motB }}
+          </button>
+        </main>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = { f: 0, p: 0, fait: false };
+        donnees() {
+          const F = [
+              [20, '20 repas', 'à prendre en 30 jours', '25 000'],
+              [30, '30 jours midi', 'un repas chaque midi', '35 000'],
+              [10, '10 repas', 'à prendre en 30 jours', '13 000'],
+            ],
+            M = ['Wave', 'Orange Money', 'Free Money', 'À la caisse'],
+            st = this.state,
+            c = F[st.f],
+            caisse = st.p === 3;
+          return {
+            choix: !st.fait,
+            fait: st.fait,
+            formules: F.map((x, i) => {
+              const on = i === st.f;
+              return {
+                n: x[0],
+                nom: x[1],
+                unite: x[2],
+                prix: x[3],
+                on,
+                fond: on ? 'var(--vert-fadidi)' : 'var(--surface)',
+                encre: on ? 'var(--creme)' : 'var(--vert-fadidi)',
+                chiffre: on ? 'var(--ambre)' : 'var(--vert-fadidi)',
+                choisir: () => this.setState({ f: i }),
+              };
+            }),
+            moyens: M.map((nom, i) => ({
+              nom,
+              on: i === st.p,
+              fond: i === st.p ? 'var(--vert-fadidi)' : 'var(--surface)',
+              encre: i === st.p ? 'var(--creme)' : 'var(--vert-fadidi)',
+              choisir: () => this.setState({ p: i }),
+            })),
+            titreFin: caisse ? 'Passez à la caisse' : "C'est renouvelé",
+            nouveau: caisse ? 12 : 12 + c[0],
+            texteFin: caisse
+              ? 'Fatou ajoutera ' + c[1] + ' dès votre paiement de ' + c[3] + ' FCFA.'
+              : c[3] + ' FCFA payés par ' + M[st.p] + '. Le reçu est dans vos repas.',
+            motB: st.fait ? 'Revenir au choix' : caisse ? 'Prévenir le restaurant' : 'Payer ' + c[3] + ' FCFA',
+            fondB: st.fait ? 'var(--creme-foncee)' : 'var(--ambre)',
+            payer: () => this.setState({ fait: !st.fait }),
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

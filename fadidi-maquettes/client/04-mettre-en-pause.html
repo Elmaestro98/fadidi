@@ -1,0 +1,237 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Mettre en pause
+  Espace        : Client
+  Route proposée: /pause
+  Version       : V2
+  Contenu       : Choix de la durée, date de reprise et nouvelle date de fin.
+  États         : Choix de la durée, pause active
+  Capture       : captures/client-04-mettre-en-pause.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mettre en pause · Client · Fadidi</title>
+    <meta name="description" content="Choix de la durée, date de reprise et nouvelle date de fin." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--ligne);
+        display: flex;
+        justify-content: center;
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          position: relative;
+          width: 390px;
+          height: 844px;
+          box-sizing: border-box;
+          overflow: hidden;
+          background: var(--creme);
+          color: var(--vert-fadidi);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 16px;
+          line-height: 24px;
+          display: flex;
+          flex-direction: column;
+        "
+      >
+        <header style="flex: none; padding: 20px 16px 0; display: flex; align-items: center; gap: 12px">
+          <a
+            href="../client/01-accueil.html"
+            aria-label="Retour"
+            style="
+              flex: none;
+              width: 48px;
+              height: 48px;
+              border-radius: 16px;
+              background: var(--surface);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="m12 19-7-7 7-7M19 12H5"></path></svg
+          ></a>
+          <h1 style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 26px; line-height: 32px; font-weight: 600">Mettre en pause</h1>
+        </header>
+        <main style="flex: 1; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+          <p style="margin: 0 4px">Voyage, examens, maladie ? Vos repas vous attendent, rien n'est perdu.</p>
+          <template data-si="choix">
+            <!-- ===== Durée de la pause ===== -->
+            <section aria-label="Durée de la pause" style="padding: 22px; border-radius: 28px; background: var(--surface)">
+              <div style="display: flex; align-items: center; justify-content: space-between">
+                <button
+                  type="button"
+                  data-clic="moins"
+                  aria-label="Un jour de moins"
+                  style="
+                    width: 64px;
+                    height: 64px;
+                    border: 0;
+                    border-radius: 20px;
+                    background: var(--creme);
+                    color: var(--vert-fadidi);
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-size: 32px;
+                    cursor: pointer;
+                  "
+                >
+                  −
+                </button>
+                <p
+                  aria-live="polite"
+                  style="
+                    margin: 0;
+                    text-align: center;
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-size: 84px;
+                    line-height: 76px;
+                    font-weight: 600;
+                    letter-spacing: -3px;
+                  "
+                >
+                  {{ j }}<span style="display: block; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: 0">{{ mot }}</span>
+                </p>
+                <button
+                  type="button"
+                  data-clic="plus"
+                  aria-label="Un jour de plus"
+                  style="
+                    width: 64px;
+                    height: 64px;
+                    border: 0;
+                    border-radius: 20px;
+                    background: var(--creme);
+                    color: var(--vert-fadidi);
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-size: 32px;
+                    cursor: pointer;
+                  "
+                >
+                  +
+                </button>
+              </div>
+              <div style="margin-top: 20px; display: flex; gap: 8px">
+                <template data-pour="rapides" data-nom="r"
+                  ><button
+                    type="button"
+                    data-clic="r.choisir"
+                    aria-pressed="{{ r.on }}"
+                    style="flex: 1; min-height: 44px; border: 0; border-radius: 14px; font-family: Outfit, system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0; background: {{ r.fond }}; color: {{ r.encre }}"
+                  >
+                    {{ r.nom }}
+                  </button></template
+                >
+              </div>
+            </section></template
+          >
+          <template data-si="faite"
+            ><section role="status" style="padding: 32px 22px; border-radius: 28px; background: var(--ambre); text-align: center">
+              <p style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 34px; line-height: 40px; font-weight: 600">
+                Bonne pause, Awa
+              </p>
+              <p style="margin: 8px 0 0">Votre QR sera de nouveau actif le {{ reprise }}.</p>
+            </section></template
+          >
+
+          <!-- ===== Ce qui change ===== -->
+          <section aria-label="Ce qui change" style="padding: 24px; border-radius: 28px; background: var(--vert-fadidi); color: var(--creme)">
+            <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 14px">
+              <dt>Début</dt>
+              <dd style="margin: 0; text-align: right; font-weight: 600">mercredi 23 décembre</dd>
+              <dt>Reprise</dt>
+              <dd style="margin: 0; text-align: right; font-weight: 600">{{ reprise }}</dd>
+              <dt>Repas gardés</dt>
+              <dd style="margin: 0; text-align: right; font-weight: 600">12</dd>
+            </dl>
+            <p style="margin: 22px 0 0; font-size: 15px">Nouvelle fin d'abonnement</p>
+            <p
+              style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 40px; line-height: 46px; font-weight: 600; color: var(--ambre)"
+            >
+              {{ fin }}
+            </p>
+          </section>
+          <button
+            type="button"
+            data-clic="valider"
+            style="display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; padding: 0 24px; border: 0; border-radius: 18px; font-family: Outfit, system-ui, sans-serif; font-weight: 600; text-decoration: none; cursor: pointer; margin-top: auto; min-height: 64px; background: {{ fondB }}; color: {{ encreB }}; font-size: 19px"
+          >
+            {{ motB }}
+          </button>
+        </main>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = { j: 7, faite: false };
+        donnees() {
+          const M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+            st = this.state;
+          const dt = (y, m, d) => {
+              const x = new Date(Date.UTC(y, m, d));
+              return x.getUTCDate() + ' ' + M[x.getUTCMonth()];
+            },
+            va = (n) => () => this.setState({ j: Math.max(1, Math.min(30, n)) });
+          return {
+            j: st.j,
+            mot: st.j > 1 ? 'jours' : 'jour',
+            moins: va(st.j - 1),
+            plus: va(st.j + 1),
+            choix: !st.faite,
+            faite: st.faite,
+            reprise: dt(2026, 11, 23 + st.j),
+            fin: dt(2027, 0, 16 + st.j),
+            rapides: [
+              [3, '3 jours'],
+              [7, '1 semaine'],
+              [14, '2 semaines'],
+            ].map(([n, nom]) => ({
+              nom,
+              on: n === st.j,
+              fond: n === st.j ? 'var(--vert-fadidi)' : 'var(--creme)',
+              encre: n === st.j ? 'var(--creme)' : 'var(--vert-fadidi)',
+              choisir: va(n),
+            })),
+            motB: st.faite ? 'Annuler la pause' : 'Mettre en pause',
+            fondB: st.faite ? 'var(--creme-foncee)' : 'var(--vert-fadidi)',
+            encreB: st.faite ? 'var(--vert-fadidi)' : 'var(--creme)',
+            valider: () => this.setState({ faite: !st.faite }),
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

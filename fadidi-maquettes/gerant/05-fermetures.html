@@ -1,0 +1,841 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Fermetures
+  Espace        : Gérant
+  Route proposée: /fermetures
+  Version       : V1
+  Contenu       : Calendrier des jours fermés avec prolongation des abonnements et fêtes à confirmer.
+  États         : Jour libre, jour fermé, fête acceptée ou refusée, mois suivant
+  Capture       : captures/gerant-05-fermetures.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fermetures · Gérant · Fadidi</title>
+    <meta name="description" content="Calendrier des jours fermés avec prolongation des abonnements et fêtes à confirmer." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--creme);
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+      .nav a:hover {
+        background: rgba(255, 255, 255, 0.7);
+      }
+      .side {
+        flex: 0 0 264px;
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      @media (max-width: 900px) {
+        .side {
+          flex: 1 1 100%;
+          min-width: 0;
+          max-width: 100%;
+          padding: 20px 16px 0 !important;
+          gap: 14px !important;
+        }
+        .nav {
+          flex-direction: row;
+          overflow-x: auto;
+          min-width: 0;
+          scrollbar-width: none;
+        }
+        .nav a {
+          flex: none;
+        }
+        .compte {
+          display: none !important;
+        }
+        .page {
+          padding: 20px 16px 24px !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .page section,
+        .page form,
+        .page aside {
+          padding: 22px 18px !important;
+        }
+        .mot {
+          font-size: 11px !important;
+        }
+        .page header label {
+          flex: 1 1 100% !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .page section,
+        .page form,
+        .page aside {
+          padding: 22px 18px !important;
+        }
+        .mot {
+          font-size: 11px !important;
+        }
+        .page header label {
+          flex: 1 1 100% !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .page section,
+        .page form,
+        .page aside {
+          padding: 22px 18px !important;
+        }
+        .mot {
+          font-size: 11px !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          min-height: 960px;
+          box-sizing: border-box;
+          background: var(--creme);
+          color: var(--vert-fadidi);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 16px;
+          line-height: 24px;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: stretch;
+        "
+      >
+        <aside class="side" style="box-sizing: border-box; padding: 28px 16px 24px 24px; display: flex; flex-direction: column; gap: 24px">
+          <img src="../assets/logo/fadidi-logo-vert.png" alt="Fadidi" style="width: 124px; height: 34px; display: block; margin-left: 12px" />
+          <a
+            href="../gerant/02-vendre-un-abonnement.html"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 8px;
+              min-height: 52px;
+              border-radius: 16px;
+              background: var(--vert-fadidi);
+              color: var(--creme);
+              text-decoration: none;
+              font-family: Outfit, system-ui, sans-serif;
+              font-weight: 600;
+            "
+            ><svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+            >
+              <path d="M5 12h14M12 5v14"></path></svg
+            >Vendre un abonnement</a
+          >
+
+          <!-- ===== Menu principal ===== -->
+          <nav class="nav" aria-label="Menu principal">
+            <a
+              href="../gerant/01-tableau-de-bord.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="7" height="9" x="3" y="3" rx="1"></rect>
+                <rect width="7" height="5" x="14" y="3" rx="1"></rect>
+                <rect width="7" height="9" x="14" y="12" rx="1"></rect>
+                <rect width="7" height="5" x="3" y="16" rx="1"></rect></svg
+              >Tableau de bord</a
+            >
+            <a
+              href="../gerant/03-abonnes.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <path d="M16 3.128a4 4 0 0 1 0 7.744"></path>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <circle cx="9" cy="7" r="4"></circle></svg
+              >Abonnés</a
+            >
+            <a
+              href="../gerant/04-menu-et-cuisine.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="flex: none"
+              >
+                <path
+                  d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"
+                ></path>
+                <path d="M6 17h12"></path></svg
+              >Menu et cuisine</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+                <path d="M7 2v20"></path>
+                <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg
+              >Formules</a
+            >
+            <a
+              href="../gerant/05-fermetures.html"
+              aria-current="page"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                background: var(--surface);
+                color: var(--vert-fadidi);
+                text-decoration: none;
+                font-weight: 600;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18"></path>
+                <path d="M21 15.5V6a2 2 0 0 0-2-2H9.5"></path>
+                <path d="M16 2v4M3 10h7M21 10h-5.5M2 2l20 20"></path></svg
+              >Fermetures</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 10h2M16 14h2M6.17 15a3 3 0 0 1 5.66 0"></path>
+                <circle cx="9" cy="11" r="2"></circle>
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect></svg
+              >Personnel</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 15V3M7 10l5 5 5-5"></path>
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg
+              >Exports</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="flex: none"
+              >
+                <path
+                  d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+                ></path>
+                <circle cx="12" cy="12" r="3"></circle></svg
+              >Réglages</a
+            >
+          </nav>
+          <div class="compte" style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+            <button
+              type="button"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 64px;
+                padding: 8px 12px;
+                border: 0;
+                border-radius: 16px;
+                background: var(--creme-foncee);
+                color: var(--vert-fadidi);
+                text-align: left;
+                font: inherit;
+                cursor: pointer;
+              "
+            >
+              <span
+                style="
+                  flex: none;
+                  width: 40px;
+                  height: 40px;
+                  border-radius: 999px;
+                  background: var(--ambre);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-weight: 600;
+                "
+                >FS</span
+              ><span style="flex: 1; min-width: 0"
+                ><span style="display: block; font-weight: 600; line-height: 20px">Chez Fatou</span
+                ><span style="display: block; font-size: 14px; line-height: 20px; color: var(--texte-doux)">Fatou Sarr, gérante</span></span
+              ><svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        <main
+          class="page"
+          style="
+            flex: 999 1 560px;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 28px 24px 32px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+          "
+        >
+          <header style="min-height: 60px">
+            <h1
+              style="
+                margin: 0;
+                font-family: Outfit, system-ui, sans-serif;
+                font-size: 32px;
+                line-height: 38px;
+                font-weight: 600;
+                letter-spacing: -0.5px;
+              "
+            >
+              Fermetures
+            </h1>
+            <p style="margin: 2px 0 0; color: var(--texte-doux)">Un jour fermé prolonge les abonnements en cours et prévient les clients</p>
+          </header>
+          <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+            <!-- ===== Calendrier ===== -->
+            <section
+              aria-labelledby="mois"
+              style="flex: 2 1 540px; min-width: 0; box-sizing: border-box; padding: 28px; border-radius: 28px; background: var(--surface)"
+            >
+              <div style="display: flex; align-items: center; gap: 8px">
+                <h2
+                  id="mois"
+                  aria-live="polite"
+                  style="margin: 0; font-family: Outfit, system-ui, sans-serif; line-height: 34px; font-weight: 600; font-size: 28px; flex: 1"
+                >
+                  {{ mois }}
+                </h2>
+                <button
+                  type="button"
+                  aria-label="Mois précédent"
+                  data-clic="avant"
+                  style="
+                    width: 48px;
+                    height: 48px;
+                    border: 0;
+                    border-radius: 16px;
+                    background: var(--creme);
+                    color: var(--vert-fadidi);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                  "
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    style="flex: none"
+                  >
+                    <path d="m15 18-6-6 6-6"></path>
+                  </svg></button
+                ><button
+                  type="button"
+                  aria-label="Mois suivant"
+                  data-clic="apres"
+                  style="
+                    width: 48px;
+                    height: 48px;
+                    border: 0;
+                    border-radius: 16px;
+                    background: var(--creme);
+                    color: var(--vert-fadidi);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                  "
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    style="flex: none"
+                  >
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                </button>
+              </div>
+              <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+                <template data-pour="noms" data-nom="n"
+                  ><span style="text-align: center; font-size: 14px; color: var(--texte-doux); padding-bottom: 6px">{{ n.t }}</span></template
+                >
+                <template data-pour="vides" data-nom="v"><span></span></template>
+                <template data-pour="cases" data-nom="c"
+                  ><button
+                    type="button"
+                    data-clic="c.choisir"
+                    aria-pressed="{{ c.sel }}"
+                    aria-label="{{ c.aria }}"
+                    style="height: 98px; min-width: 0; padding: 0; box-sizing: border-box; border-radius: 18px; border: 2px solid {{ c.bord }}; background: {{ c.fond }}; color: {{ c.encre }}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center"
+                  >
+                    <span style="font-family: Outfit, system-ui, sans-serif; font-size: 20px; line-height: 24px; font-weight: {{ c.gras }}"
+                      >{{ c.j }}</span
+                    ><span class="mot" style="font-size: 13px; line-height: 16px; max-width: 100%; overflow: hidden">{{ c.mot }}</span>
+                  </button></template
+                >
+              </div>
+            </section>
+            <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+              <!-- ===== Jour choisi ===== -->
+              <section
+                aria-labelledby="jour"
+                style="box-sizing: border-box; padding: 28px; border-radius: 28px; background: var(--vert-fadidi); color: var(--creme)"
+              >
+                <h2
+                  id="jour"
+                  aria-live="polite"
+                  style="margin: 0; font-family: Outfit, system-ui, sans-serif; line-height: 34px; font-weight: 600; font-size: 28px"
+                >
+                  {{ jour }}
+                </h2>
+                <template data-si="libre">
+                  <div
+                    role="group"
+                    aria-label="Service fermé"
+                    style="margin: 18px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px"
+                  >
+                    <template data-pour="creneaux" data-nom="k"
+                      ><button
+                        type="button"
+                        data-clic="k.choisir"
+                        aria-pressed="{{ k.on }}"
+                        style="min-height: 48px; padding: 0; border-radius: 14px; border: 2px solid var(--creme); background: {{ k.fond }}; color: {{ k.encre }}; font-family: Outfit, system-ui, sans-serif; font-weight: 600; font-size: 16px; cursor: pointer"
+                      >
+                        {{ k.nom }}
+                      </button></template
+                    >
+                  </div>
+                  <p style="margin: 0 0 20px">132 abonnements gagneront un jour. Les clients seront prévenus.</p>
+                  <button
+                    type="button"
+                    data-clic="fermer"
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 10px;
+                      min-height: 56px;
+                      box-sizing: border-box;
+                      padding: 0 24px;
+                      border: 0;
+                      border-radius: 18px;
+                      font-family: Outfit, system-ui, sans-serif;
+                      font-size: 17px;
+                      font-weight: 600;
+                      text-decoration: none;
+                      cursor: pointer;
+                      width: 100%;
+                      background: var(--ambre);
+                      color: var(--vert-fadidi);
+                    "
+                  >
+                    Fermer ce jour
+                  </button>
+                </template>
+                <template data-si="ferme">
+                  <p style="margin: 8px 0 20px">{{ detail }}. Les abonnements concernés sont prolongés d'un jour.</p>
+                  <button
+                    type="button"
+                    data-clic="rouvrir"
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 10px;
+                      min-height: 56px;
+                      box-sizing: border-box;
+                      padding: 0 24px;
+                      border: 0;
+                      border-radius: 18px;
+                      font-family: Outfit, system-ui, sans-serif;
+                      font-size: 17px;
+                      font-weight: 600;
+                      text-decoration: none;
+                      cursor: pointer;
+                      width: 100%;
+                      background: var(--creme);
+                      color: var(--vert-fadidi);
+                    "
+                  >
+                    Annuler la fermeture
+                  </button>
+                </template>
+              </section>
+
+              <!-- ===== Prévues ===== -->
+              <section aria-labelledby="prev" style="box-sizing: border-box; padding: 24px 28px; border-radius: 28px; background: var(--surface)">
+                <h2 id="prev" style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600">
+                  Prévues
+                </h2>
+                <template data-pour="prevues" data-nom="p"
+                  ><div style="display: flex; justify-content: space-between; gap: 12px; padding-top: 14px">
+                    <span style="font-weight: 600">{{ p.nom }}</span><span style="color: var(--texte-doux); text-align: right">{{ p.quand }}</span>
+                  </div></template
+                >
+              </section>
+
+              <!-- ===== Fermez-vous pour ces fêtes ? ===== -->
+              <section
+                aria-labelledby="fetes"
+                style="flex: 1; box-sizing: border-box; padding: 24px 28px; border-radius: 28px; background: var(--surface)"
+              >
+                <h2 id="fetes" style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600">
+                  Fermez-vous pour ces fêtes ?
+                </h2>
+                <template data-pour="fetes" data-nom="f"
+                  ><div style="display: flex; align-items: center; gap: 8px; padding-top: 14px">
+                    <span style="flex: 1; min-width: 0"
+                      ><span style="display: block; font-weight: 600; line-height: 22px">{{ f.nom }}</span
+                      ><span style="display: block; font-size: 14px; line-height: 20px; color: var(--texte-doux)">{{ f.quand }}</span></span
+                    >
+                    <button
+                      type="button"
+                      aria-label="{{ f.ariaOui }}"
+                      aria-pressed="{{ f.oui }}"
+                      data-clic="f.dire"
+                      style="min-width: 60px; min-height: 44px; border-radius: 14px; border: 2px solid var(--vert-fadidi); background: {{ f.fO }}; color: {{ f.eO }}; font-family: Outfit, system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer"
+                    >
+                      Oui</button
+                    ><button
+                      type="button"
+                      aria-label="{{ f.ariaNon }}"
+                      aria-pressed="{{ f.non }}"
+                      data-clic="f.nier"
+                      style="min-width: 60px; min-height: 44px; border-radius: 14px; border: 2px solid var(--vert-fadidi); background: {{ f.fN }}; color: {{ f.eN }}; font-family: Outfit, system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer"
+                    >
+                      Non
+                    </button>
+                  </div></template
+                >
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = {
+          y: 2026,
+          m: 11,
+          sel: '2026-12-31',
+          k: 0,
+          rep: {},
+          f: {
+            '2026-12-25': ['Noël', 'Journée'],
+            '2027-01-02': ['Travaux', 'Midi'],
+            '2027-01-03': ['Travaux', 'Midi'],
+            '2027-01-04': ['Travaux', 'Midi'],
+          },
+        };
+        donnees() {
+          const MO = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+          const JO = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
+            K = ['Journée', 'Midi', 'Soir'];
+          const st = this.state,
+            p2 = (n) => String(n).padStart(2, '0');
+          const bouge = (d) => () => {
+            const x = new Date(Date.UTC(st.y, st.m + d, 1));
+            this.setState({ y: x.getUTCFullYear(), m: x.getUTCMonth() });
+          };
+          const nb = new Date(Date.UTC(st.y, st.m + 1, 0)).getUTCDate();
+          const lead = (new Date(Date.UTC(st.y, st.m, 1)).getUTCDay() + 6) % 7;
+          const cases = Array.from({ length: nb }, (_, i) => {
+            const iso = st.y + '-' + p2(st.m + 1) + '-' + p2(i + 1),
+              fe = st.f[iso],
+              sel = iso === st.sel,
+              auj = iso === '2026-12-22',
+              passe = iso < '2026-12-22';
+            return {
+              j: i + 1,
+              sel,
+              mot: auj ? 'Auj.' : fe ? (fe[1] === 'Journée' ? 'Fermé' : fe[1]) : '',
+              aria: i + 1 + ' ' + MO[st.m] + (fe ? ', fermé, ' + fe[0] : ''),
+              fond: sel ? 'var(--vert-fadidi)' : fe ? 'var(--ambre)' : passe ? 'var(--surface)' : 'var(--creme)',
+              encre: sel ? 'var(--creme)' : passe ? 'var(--texte-doux)' : 'var(--vert-fadidi)',
+              bord: sel || auj ? 'var(--vert-fadidi)' : 'transparent',
+              gras: sel || auj || fe ? 600 : 400,
+              choisir: () => {
+                if (!passe) this.setState({ sel: iso });
+              },
+            };
+          });
+          const d = new Date(st.sel + 'T00:00:00Z'),
+            cur = st.f[st.sel];
+          const groupes = [];
+          Object.keys(st.f)
+            .sort()
+            .forEach((iso) => {
+              const x = st.f[iso],
+                g = groupes[groupes.length - 1],
+                t = Date.parse(iso);
+              if (g && g.nom === x[0] && g.k === x[1] && t - g.t === 864e5) {
+                g.t = t;
+                g.fin = iso;
+              } else groupes.push({ nom: x[0], k: x[1], t, deb: iso, fin: iso });
+            });
+          const jj = (i) => +i.slice(8),
+            mm = (i) => MO[+i.slice(5, 7) - 1];
+          const c = (on) => (on ? ['var(--vert-fadidi)', 'var(--creme)'] : ['var(--surface)', 'var(--vert-fadidi)']);
+          return {
+            mois: MO[st.m][0].toUpperCase() + MO[st.m].slice(1) + ' ' + st.y,
+            avant: bouge(-1),
+            apres: bouge(1),
+            noms: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((t) => ({ t })),
+            vides: Array.from({ length: lead }, (_, i) => ({ i })),
+            cases,
+            jour: JO[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MO[d.getUTCMonth()],
+            libre: !cur,
+            ferme: !!cur,
+            detail: cur ? cur[0] + ', ' + cur[1].toLowerCase() : '',
+            creneaux: K.map((nom, i) => ({
+              nom,
+              on: i === st.k,
+              fond: i === st.k ? 'var(--creme)' : 'var(--vert-fadidi)',
+              encre: i === st.k ? 'var(--vert-fadidi)' : 'var(--creme)',
+              choisir: () => this.setState({ k: i }),
+            })),
+            fermer: () => this.setState({ f: { ...st.f, [st.sel]: ['Fermeture', K[st.k]] } }),
+            rouvrir: () => {
+              const f = { ...st.f };
+              delete f[st.sel];
+              this.setState({ f });
+            },
+            prevues: groupes.map((g) => ({
+              nom: g.nom,
+              quand:
+                (g.deb === g.fin
+                  ? jj(g.deb) + ' ' + mm(g.deb)
+                  : jj(g.deb) + (mm(g.deb) === mm(g.fin) ? '' : ' ' + mm(g.deb)) + ' au ' + jj(g.fin) + ' ' + mm(g.fin)) +
+                ', ' +
+                g.k.toLowerCase(),
+            })),
+            fetes: [
+              ['Korité', 'Mars 2027, date à confirmer'],
+              ['Tabaski', 'Mai 2027, date à confirmer'],
+              ['Grand Magal', 'Juillet 2027, date à confirmer'],
+            ].map(([nom, quand]) => {
+              const r = st.rep[nom],
+                o = c(r === 1),
+                n = c(r === 0),
+                set = (v) => () => this.setState({ rep: { ...st.rep, [nom]: v } });
+              return {
+                nom,
+                quand,
+                oui: r === 1,
+                non: r === 0,
+                fO: o[0],
+                eO: o[1],
+                fN: n[0],
+                eN: n[1],
+                ariaOui: 'Fermer pour ' + nom,
+                ariaNon: 'Rester ouvert pour ' + nom,
+                dire: set(1),
+                nier: set(0),
+              };
+            }),
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

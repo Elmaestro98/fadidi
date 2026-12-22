@@ -1,0 +1,244 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Repas à servir
+  Espace        : Cuisine
+  Route proposée: /cuisine
+  Version       : V2
+  Contenu       : Tablette 1180 × 820 : repas scannés dans l'ordre, demandes du client, temps d'attente.
+  États         : En attente, servi, annuler, tout est servi
+  Capture       : captures/cuisine-01-repas-a-servir.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Repas à servir · Cuisine · Fadidi</title>
+    <meta name="description" content="Tablette 1180 × 820 : repas scannés dans l&#x27;ordre, demandes du client, temps d&#x27;attente." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--ligne);
+        display: flex;
+        justify-content: center;
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          width: 1180px;
+          height: 820px;
+          box-sizing: border-box;
+          padding: 24px;
+          background: var(--vert-nuit);
+          color: var(--creme);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 18px;
+          line-height: 26px;
+          display: flex;
+          gap: 20px;
+          overflow: hidden;
+        "
+      >
+        <aside
+          style="
+            flex: none;
+            width: 300px;
+            box-sizing: border-box;
+            padding: 26px;
+            border-radius: 28px;
+            background: var(--ambre);
+            color: var(--vert-fadidi);
+            display: flex;
+            flex-direction: column;
+          "
+        >
+          <a href="../gerant/04-menu-et-cuisine.html" aria-label="Retour au menu" style="display: flex; width: 130px"
+            ><span
+              style="
+                position: relative;
+                display: inline-flex;
+                align-self: flex-start;
+                padding: 9px 13px;
+                border-radius: 12px;
+                background: var(--vert-fadidi);
+              "
+              ><img src="../assets/logo/fadidi-logo-clair.png" alt="Fadidi" style="width: 98px; height: 27px; display: block" /></span
+          ></a>
+          <div style="margin: 24px 0 14px">
+            <img src="../assets/plats/thieboudienne.svg" alt="" width="240" height="240" style="display: block; flex: none" />
+          </div>
+          <h1 style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 32px; line-height: 36px; font-weight: 700">Thiéboudienne</h1>
+          <p style="margin: 4px 0 0">Service du midi</p>
+          <p
+            style="
+              margin: auto 0 0;
+              font-family: Outfit, system-ui, sans-serif;
+              font-size: 104px;
+              line-height: 92px;
+              font-weight: 700;
+              letter-spacing: -4px;
+            "
+          >
+            {{ servis }}
+          </p>
+          <p style="margin: 8px 0 0; font-weight: 600">repas servis</p>
+        </aside>
+        <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+          <header style="display: flex; justify-content: space-between; align-items: center; min-height: 56px">
+            <h2 style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 34px; font-weight: 600" aria-live="polite">{{ titre }}</h2>
+            <template data-si="peutAnnuler"
+              ><button
+                type="button"
+                data-clic="annuler"
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 10px;
+                  min-height: 56px;
+                  box-sizing: border-box;
+                  padding: 0 24px;
+                  border: 2px solid var(--creme);
+                  border-radius: 18px;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-size: 17px;
+                  font-weight: 600;
+                  text-decoration: none;
+                  cursor: pointer;
+                  background: var(--vert-nuit);
+                  color: var(--creme);
+                "
+              >
+                Annuler le dernier
+              </button></template
+            >
+          </header>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+            <template data-pour="tickets" data-nom="t"
+              ><article
+                style="
+                  min-height: 332px;
+                  box-sizing: border-box;
+                  padding: 22px;
+                  border-radius: 26px;
+                  background: var(--creme);
+                  color: var(--vert-fadidi);
+                  display: flex;
+                  flex-direction: column;
+                "
+              >
+                <div style="display: flex; justify-content: space-between; align-items: center">
+                  <span style="font-family: Outfit, system-ui, sans-serif; font-size: 20px; font-weight: 600">N° {{ t.table }}</span
+                  ><span
+                    style="padding: 4px 12px; border-radius: 99px; background: {{ t.fond }}; color: {{ t.encre }}; font-family: Outfit, system-ui, sans-serif; font-weight: 600"
+                    >{{ t.min }} min</span
+                  >
+                </div>
+                <h3 style="margin: 18px 0 0; font-family: Outfit, system-ui, sans-serif; font-size: 30px; line-height: 34px; font-weight: 600">
+                  {{ t.nom }}
+                </h3>
+                <p style="margin: 10px 0 0; font-size: 20px; line-height: 27px; font-weight: 600">{{ t.note }}</p>
+                <button
+                  type="button"
+                  data-clic="t.servir"
+                  aria-label="{{ t.aria }}"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    box-sizing: border-box;
+                    padding: 0 24px;
+                    border: 0;
+                    border-radius: 18px;
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-weight: 600;
+                    text-decoration: none;
+                    cursor: pointer;
+                    margin-top: auto;
+                    min-height: 72px;
+                    font-size: 22px;
+                    background: var(--vert-fadidi);
+                    color: var(--creme);
+                  "
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="26"
+                    height="26"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    style="flex: none"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg
+                  >Servi
+                </button>
+              </article></template
+            >
+          </div>
+          <template data-si="fini"
+            ><p style="margin: auto; text-align: center; font-family: Outfit, system-ui, sans-serif; font-size: 30px; line-height: 38px">
+              Tout est servi.<br />Le prochain scan s'affichera ici.
+            </p></template
+          >
+        </main>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = { faits: [] };
+        donnees() {
+          const L = [
+            ['Omar Thiam', 41, 6, 'Normal'],
+            ['Coumba Dieng', 42, 5, 'Sauce à part'],
+            ['Moussa Ndiaye', 43, 4, 'Normal'],
+            ['Fatim Sow', 44, 3, 'Sans oignon'],
+            ['Ousmane Ly', 45, 2, 'Normal'],
+            ['Awa Diop', 46, 1, 'Sans piment'],
+          ];
+          const f = this.state.faits,
+            r = L.filter((x) => !f.includes(x[0]));
+          return {
+            servis: 40 + f.length,
+            titre: r.length ? r.length + (r.length > 1 ? ' repas à servir' : ' repas à servir') : 'Aucun repas en attente',
+            fini: !r.length,
+            peutAnnuler: f.length > 0,
+            annuler: () => this.setState({ faits: f.slice(0, -1) }),
+            tickets: r.map(([nom, table, min, note]) => ({
+              nom,
+              table,
+              min,
+              note,
+              aria: 'Marquer servi, ' + nom,
+              fond: min >= 5 ? 'var(--rouge-refus)' : 'var(--piste)',
+              encre: min >= 5 ? 'var(--surface)' : 'var(--vert-fadidi)',
+              servir: () => this.setState({ faits: [...f, nom] }),
+            })),
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

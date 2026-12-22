@@ -1,0 +1,215 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Recherche manuelle
+  Espace        : Serveur
+  Route proposée: /recherche
+  Version       : V1
+  Contenu       : Recherche par nom ou téléphone, validation en deux touches, tracée au nom du serveur.
+  États         : Récents, résultats, aucun résultat, à confirmer, accepté, expiré
+  Capture       : captures/serveur-04-recherche-manuelle.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Recherche manuelle · Serveur · Fadidi</title>
+    <meta name="description" content="Recherche par nom ou téléphone, validation en deux touches, tracée au nom du serveur." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--ligne);
+        display: flex;
+        justify-content: center;
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          position: relative;
+          width: 390px;
+          height: 844px;
+          box-sizing: border-box;
+          overflow: hidden;
+          background: var(--creme);
+          color: var(--vert-fadidi);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 16px;
+          line-height: 24px;
+          display: flex;
+          flex-direction: column;
+        "
+      >
+        <header style="padding: 20px 16px 0; display: flex; align-items: center; gap: 12px">
+          <a
+            href="../serveur/01-scanner.html"
+            aria-label="Retour au scanner"
+            style="
+              flex: none;
+              width: 48px;
+              height: 48px;
+              border-radius: 16px;
+              background: var(--surface);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="m12 19-7-7 7-7M19 12H5"></path></svg
+          ></a>
+          <h1 style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 28px; line-height: 34px; font-weight: 600">
+            Chercher un client
+          </h1>
+        </header>
+        <main style="flex: 1; min-height: 0; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto">
+          <label
+            style="
+              flex: none;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              height: 60px;
+              padding: 0 16px;
+              box-sizing: border-box;
+              border: 2px solid var(--vert-fadidi);
+              border-radius: 18px;
+              background: var(--surface);
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="m21 21-4.34-4.34"></path>
+              <circle cx="11" cy="11" r="8"></circle></svg
+            ><input
+              type="search"
+              aria-label="Nom ou téléphone"
+              placeholder="Nom ou téléphone"
+              value="{{ q }}"
+              data-saisie="chercher"
+              style="
+                flex: 1;
+                min-width: 0;
+                height: 52px;
+                border: 0;
+                outline: 0;
+                background: transparent;
+                font: inherit;
+                font-size: 18px;
+                color: var(--vert-fadidi);
+              "
+          /></label>
+          <p aria-live="polite" style="flex: none; margin: 6px 4px 0; font-size: 14px; line-height: 20px; color: var(--texte-doux)">{{ compte }}</p>
+          <template data-pour="clients" data-nom="c">
+            <div style="flex: none; padding: 16px; border-radius: 24px; background: var(--surface); display: flex; align-items: center; gap: 12px">
+              <div style="flex: 1; min-width: 0">
+                <p style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 19px; line-height: 24px; font-weight: 600">{{ c.nom }}</p>
+                <p style="margin: 0; font-size: 14px; line-height: 20px; color: var(--texte-doux)">{{ c.tel }}</p>
+                <p style="margin: 4px 0 0; font-weight: 600; color: {{ c.teinte }}">{{ c.etat }}</p>
+              </div>
+              <template data-si="c.actif"
+                ><button
+                  type="button"
+                  data-clic="c.agir"
+                  aria-label="{{ c.aria }}"
+                  style="flex: none; min-width: 120px; min-height: 56px; padding: 0 14px; border: 0; border-radius: 18px; background: {{ c.fond }}; color: {{ c.encre }}; font-family: Outfit, system-ui, sans-serif; font-size: 16px; line-height: 20px; font-weight: 600; cursor: pointer"
+                >
+                  {{ c.mot }}
+                </button></template
+              >
+            </div>
+          </template>
+        </main>
+        <p style="flex: none; margin: 0; padding: 14px 24px 20px; font-size: 14px; line-height: 20px; color: var(--texte-doux)">
+          Chaque repas validé ici est noté avec votre nom et l'heure.
+        </p>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = { q: '', demande: null, faits: {} };
+        donnees() {
+          const st = this.state,
+            net = (s) =>
+              s
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f\s]/g, '');
+          const L = [
+            ['Moussa Ndiaye', '77 412 88 90', 7, 20],
+            ['Awa Diop', '77 654 32 10', 12, 20],
+            ['Aïssatou Ba', '78 309 14 22', 1, 10],
+            ['Ibrahima Fall', '76 890 45 11', 0, 0],
+          ];
+          const vus = L.filter((c) => net(c[0] + c[1]).includes(net(st.q)));
+          return {
+            q: st.q,
+            chercher: (e) => this.setState({ q: e.target.value, demande: null }),
+            compte: st.q
+              ? vus.length
+                ? vus.length + (vus.length > 1 ? ' clients trouvés' : ' client trouvé')
+                : 'Aucun client à ce nom. Essayez son numéro.'
+              : 'Venus récemment',
+            clients: vus.map(([nom, tel, r, t]) => {
+              const fait = !!st.faits[nom],
+                dem = st.demande === nom,
+                reste = r - (fait ? 1 : 0);
+              return {
+                nom,
+                tel,
+                actif: t > 0,
+                etat: t ? (reste ? 'Reste ' + reste + ' sur ' + t : 'Plus de repas') : 'Expiré le 10 décembre, à renouveler',
+                teinte: t && reste ? 'var(--vert-fadidi)' : 'var(--rouge-refus)',
+                mot: fait ? 'Accepté' : dem ? 'Confirmer' : 'Valider 1 repas',
+                aria: (fait ? 'Repas accepté pour ' : dem ? 'Confirmer le repas de ' : 'Valider 1 repas pour ') + nom,
+                fond: fait ? 'var(--vert-validation)' : dem ? 'var(--ambre)' : 'var(--vert-fadidi)',
+                encre: fait ? 'var(--surface)' : dem ? 'var(--vert-fadidi)' : 'var(--creme)',
+                agir: () => {
+                  if (fait) return;
+                  if (dem) this.setState({ demande: null, faits: { ...st.faits, [nom]: true } });
+                  else this.setState({ demande: nom });
+                },
+              };
+            }),
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

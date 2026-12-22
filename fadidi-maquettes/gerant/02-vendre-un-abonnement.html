@@ -1,0 +1,853 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Vendre un abonnement
+  Espace        : Gérant
+  Route proposée: /abonnements/nouveau
+  Version       : V1
+  Contenu       : Vente en deux étapes : client, formule et paiement, puis QR de connexion du client.
+  États         : Étape 1 la vente, étape 2 connecter le client
+  Capture       : captures/gerant-02-vendre-un-abonnement.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vendre un abonnement · Gérant · Fadidi</title>
+    <meta name="description" content="Vente en deux étapes : client, formule et paiement, puis QR de connexion du client." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--creme);
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+      .nav a:hover {
+        background: rgba(255, 255, 255, 0.7);
+      }
+      .side {
+        flex: 0 0 264px;
+      }
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      @media (max-width: 900px) {
+        .side {
+          flex: 1 1 100%;
+          min-width: 0;
+          max-width: 100%;
+          padding: 20px 16px 0 !important;
+          gap: 14px !important;
+        }
+        .nav {
+          flex-direction: row;
+          overflow-x: auto;
+          min-width: 0;
+          scrollbar-width: none;
+        }
+        .nav a {
+          flex: none;
+        }
+        .compte {
+          display: none !important;
+        }
+        .page {
+          padding: 20px 16px 24px !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .page section,
+        .page form,
+        .page aside {
+          padding: 22px 18px !important;
+        }
+        .mot {
+          font-size: 11px !important;
+        }
+        .page header label {
+          flex: 1 1 100% !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .page section,
+        .page form,
+        .page aside {
+          padding: 22px 18px !important;
+        }
+        .mot {
+          font-size: 11px !important;
+        }
+        .page header label {
+          flex: 1 1 100% !important;
+        }
+      }
+      @media (max-width: 560px) {
+        .page section,
+        .page form,
+        .page aside {
+          padding: 22px 18px !important;
+        }
+        .mot {
+          font-size: 11px !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          min-height: 800px;
+          box-sizing: border-box;
+          background: var(--creme);
+          color: var(--vert-fadidi);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 16px;
+          line-height: 24px;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: stretch;
+        "
+      >
+        <aside class="side" style="box-sizing: border-box; padding: 28px 16px 24px 24px; display: flex; flex-direction: column; gap: 24px">
+          <img src="../assets/logo/fadidi-logo-vert.png" alt="Fadidi" style="width: 124px; height: 34px; display: block; margin-left: 12px" />
+          <a
+            href="../gerant/02-vendre-un-abonnement.html"
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 8px;
+              min-height: 52px;
+              border-radius: 16px;
+              background: var(--vert-fadidi);
+              color: var(--creme);
+              text-decoration: none;
+              font-family: Outfit, system-ui, sans-serif;
+              font-weight: 600;
+            "
+            ><svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+            >
+              <path d="M5 12h14M12 5v14"></path></svg
+            >Vendre un abonnement</a
+          >
+
+          <!-- ===== Menu principal ===== -->
+          <nav class="nav" aria-label="Menu principal">
+            <a
+              href="../gerant/01-tableau-de-bord.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect width="7" height="9" x="3" y="3" rx="1"></rect>
+                <rect width="7" height="5" x="14" y="3" rx="1"></rect>
+                <rect width="7" height="9" x="14" y="12" rx="1"></rect>
+                <rect width="7" height="5" x="3" y="16" rx="1"></rect></svg
+              >Tableau de bord</a
+            >
+            <a
+              href="../gerant/03-abonnes.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <path d="M16 3.128a4 4 0 0 1 0 7.744"></path>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <circle cx="9" cy="7" r="4"></circle></svg
+              >Abonnés</a
+            >
+            <a
+              href="../gerant/04-menu-et-cuisine.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="flex: none"
+              >
+                <path
+                  d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"
+                ></path>
+                <path d="M6 17h12"></path></svg
+              >Menu et cuisine</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+                <path d="M7 2v20"></path>
+                <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg
+              >Formules</a
+            >
+            <a
+              href="../gerant/05-fermetures.html"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18"></path>
+                <path d="M21 15.5V6a2 2 0 0 0-2-2H9.5"></path>
+                <path d="M16 2v4M3 10h7M21 10h-5.5M2 2l20 20"></path></svg
+              >Fermetures</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M16 10h2M16 14h2M6.17 15a3 3 0 0 1 5.66 0"></path>
+                <circle cx="9" cy="11" r="2"></circle>
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect></svg
+              >Personnel</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 15V3M7 10l5 5 5-5"></path>
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg
+              >Exports</a
+            >
+            <a
+              href="#"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 48px;
+                padding: 0 14px;
+                border-radius: 14px;
+                color: var(--texte-doux);
+                text-decoration: none;
+                font-weight: 500;
+              "
+              ><svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="flex: none"
+              >
+                <path
+                  d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"
+                ></path>
+                <circle cx="12" cy="12" r="3"></circle></svg
+              >Réglages</a
+            >
+          </nav>
+          <div class="compte" style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+            <button
+              type="button"
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 64px;
+                padding: 8px 12px;
+                border: 0;
+                border-radius: 16px;
+                background: var(--creme-foncee);
+                color: var(--vert-fadidi);
+                text-align: left;
+                font: inherit;
+                cursor: pointer;
+              "
+            >
+              <span
+                style="
+                  flex: none;
+                  width: 40px;
+                  height: 40px;
+                  border-radius: 999px;
+                  background: var(--ambre);
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-weight: 600;
+                "
+                >FS</span
+              ><span style="flex: 1; min-width: 0"
+                ><span style="display: block; font-weight: 600; line-height: 20px">Chez Fatou</span
+                ><span style="display: block; font-size: 14px; line-height: 20px; color: var(--texte-doux)">Fatou Sarr, gérante</span></span
+              ><svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m7 15 5 5 5-5M7 9l5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        <main
+          class="page"
+          style="
+            flex: 999 1 560px;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 28px 24px 32px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+          "
+        >
+          <header style="min-height: 60px">
+            <h1
+              style="
+                margin: 0;
+                font-family: Outfit, system-ui, sans-serif;
+                font-size: 32px;
+                line-height: 38px;
+                font-weight: 600;
+                letter-spacing: -0.5px;
+              "
+            >
+              Vendre un abonnement
+            </h1>
+            <p style="margin: 2px 0 0; color: var(--texte-doux)">{{ sous }}</p>
+          </header>
+          <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+            <template data-si="form">
+              <form
+                data-envoi="vendre"
+                style="
+                  flex: 2 1 540px;
+                  min-width: 0;
+                  box-sizing: border-box;
+                  padding: 32px;
+                  border-radius: 28px;
+                  background: var(--surface);
+                  display: flex;
+                  flex-direction: column;
+                  gap: 32px;
+                "
+              >
+                <!-- ===== Client ===== -->
+                <section aria-labelledby="c1">
+                  <h2 id="c1" style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600">
+                    Client
+                  </h2>
+                  <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+                    <label style="display: block; font-weight: 500"
+                      >Nom<input
+                        type="text"
+                        value="{{ nom }}"
+                        data-saisie="setNom"
+                        autocomplete="off"
+                        style="
+                          width: 100%;
+                          box-sizing: border-box;
+                          height: 56px;
+                          padding: 0 18px;
+                          border: 1.5px solid var(--texte-doux);
+                          border-radius: 16px;
+                          background: var(--surface);
+                          font: inherit;
+                          font-size: 17px;
+                          color: var(--vert-fadidi);
+                          margin-top: 6px;
+                        "
+                    /></label>
+                    <label style="display: block; font-weight: 500"
+                      >Téléphone, +221<input
+                        type="tel"
+                        value="{{ tel }}"
+                        data-saisie="setTel"
+                        autocomplete="off"
+                        style="
+                          width: 100%;
+                          box-sizing: border-box;
+                          height: 56px;
+                          padding: 0 18px;
+                          border: 1.5px solid var(--texte-doux);
+                          border-radius: 16px;
+                          background: var(--surface);
+                          font: inherit;
+                          font-size: 17px;
+                          color: var(--vert-fadidi);
+                          margin-top: 6px;
+                        "
+                    /></label>
+                  </div>
+                </section>
+
+                <!-- ===== Formule ===== -->
+                <section aria-labelledby="c2">
+                  <h2 id="c2" style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600">
+                    Formule
+                  </h2>
+                  <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+                    <template data-pour="formules" data-nom="f">
+                      <button
+                        type="button"
+                        data-clic="f.choisir"
+                        aria-pressed="{{ f.on }}"
+                        style="min-height: 148px; padding: 20px; box-sizing: border-box; border-radius: 22px; border: 2px solid {{ f.bord }}; background: {{ f.fond }}; color: {{ f.encre }}; text-align: left; font: inherit; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between"
+                      >
+                        <span
+                          ><span
+                            style="display: block; font-family: Outfit, system-ui, sans-serif; font-size: 24px; line-height: 30px; font-weight: 600"
+                            >{{ f.nom }}</span
+                          ><span style="display: block; font-size: 14px; line-height: 20px">{{ f.duree }}</span></span
+                        >
+                        <span style="font-family: Outfit, system-ui, sans-serif; font-size: 20px; font-weight: 600; white-space: nowrap"
+                          >{{ f.prix }} FCFA</span
+                        >
+                      </button>
+                    </template>
+                  </div>
+                </section>
+
+                <!-- ===== Paiement reçu ===== -->
+                <section aria-labelledby="c3">
+                  <h2 id="c3" style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600">
+                    Paiement reçu
+                  </h2>
+                  <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+                    <template data-pour="paiements" data-nom="p">
+                      <button
+                        type="button"
+                        data-clic="p.choisir"
+                        aria-pressed="{{ p.on }}"
+                        style="min-height: 56px; padding: 0 18px; border-radius: 18px; border: 2px solid {{ p.bord }}; background: {{ p.fond }}; color: {{ p.encre }}; font-family: Outfit, system-ui, sans-serif; font-size: 17px; font-weight: 600; cursor: pointer"
+                      >
+                        {{ p.nom }}
+                      </button>
+                    </template>
+                  </div>
+                  <p style="margin: 12px 0 0; font-size: 14px; line-height: 20px; color: var(--texte-doux)">
+                    Encaissez d'abord, puis enregistrez : Fadidi ne prélève rien ici.
+                  </p>
+                </section>
+              </form>
+            </template>
+            <template data-si="qr">
+              <!-- ===== Le client scanne ce code ===== -->
+              <section
+                aria-labelledby="q1"
+                style="
+                  flex: 2 1 540px;
+                  min-width: 0;
+                  box-sizing: border-box;
+                  padding: 40px;
+                  border-radius: 28px;
+                  background: var(--surface);
+                  display: flex;
+                  flex-wrap: wrap;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 48px;
+                "
+              >
+                <svg
+                  role="img"
+                  aria-label="QR code de connexion du client"
+                  width="320"
+                  height="320"
+                  viewBox="0 0 25 25"
+                  shape-rendering="crispEdges"
+                  style="flex: 0 1 320px; max-width: 100%; height: auto"
+                >
+                  <path
+                    fill="#12392E"
+                    d="M0 0h7v1h-7zM10 0h1v1h-1zM12 0h1v1h-1zM15 0h2v1h-2zM18 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h2v1h-2zM18 1h1v1h-1zM24 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h3v1h-3zM12 2h1v1h-1zM14 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h3v1h-3zM24 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM12 3h1v1h-1zM18 3h1v1h-1zM20 3h3v1h-3zM24 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM10 4h6v1h-6zM18 4h1v1h-1zM20 4h3v1h-3zM24 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM13 5h4v1h-4zM18 5h1v1h-1zM24 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h7v1h-7zM8 7h2v1h-2zM13 7h1v1h-1zM15 7h1v1h-1zM0 8h1v1h-1zM2 8h5v1h-5zM9 8h2v1h-2zM12 8h1v1h-1zM14 8h3v1h-3zM18 8h5v1h-5zM0 9h6v1h-6zM10 9h2v1h-2zM18 9h2v1h-2zM24 9h1v1h-1zM1 10h1v1h-1zM4 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM23 10h2v1h-2zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM10 11h2v1h-2zM14 11h2v1h-2zM17 11h3v1h-3zM23 11h2v1h-2zM0 12h1v1h-1zM3 12h1v1h-1zM5 12h3v1h-3zM9 12h2v1h-2zM15 12h4v1h-4zM21 12h1v1h-1zM24 12h1v1h-1zM0 13h1v1h-1zM2 13h1v1h-1zM5 13h1v1h-1zM9 13h1v1h-1zM12 13h3v1h-3zM18 13h2v1h-2zM21 13h2v1h-2zM24 13h1v1h-1zM0 14h1v1h-1zM2 14h2v1h-2zM5 14h5v1h-5zM13 14h3v1h-3zM17 14h1v1h-1zM23 14h2v1h-2zM0 15h1v1h-1zM3 15h2v1h-2zM8 15h2v1h-2zM12 15h2v1h-2zM15 15h1v1h-1zM17 15h1v1h-1zM19 15h1v1h-1zM0 16h1v1h-1zM3 16h2v1h-2zM6 16h2v1h-2zM9 16h1v1h-1zM12 16h1v1h-1zM14 16h8v1h-8zM23 16h2v1h-2zM8 17h1v1h-1zM10 17h1v1h-1zM16 17h1v1h-1zM20 17h1v1h-1zM24 17h1v1h-1zM0 18h7v1h-7zM10 18h3v1h-3zM16 18h1v1h-1zM18 18h1v1h-1zM20 18h2v1h-2zM23 18h2v1h-2zM0 19h1v1h-1zM6 19h1v1h-1zM8 19h1v1h-1zM11 19h1v1h-1zM14 19h3v1h-3zM20 19h1v1h-1zM24 19h1v1h-1zM0 20h1v1h-1zM2 20h3v1h-3zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM15 20h7v1h-7zM24 20h1v1h-1zM0 21h1v1h-1zM2 21h3v1h-3zM6 21h1v1h-1zM8 21h3v1h-3zM12 21h4v1h-4zM18 21h1v1h-1zM21 21h4v1h-4zM0 22h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h2v1h-2zM13 22h3v1h-3zM19 22h1v1h-1zM24 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h1v1h-1zM12 23h2v1h-2zM16 23h2v1h-2zM19 23h1v1h-1zM21 23h1v1h-1zM24 23h1v1h-1zM0 24h7v1h-7zM8 24h1v1h-1zM12 24h1v1h-1zM14 24h2v1h-2zM17 24h8v1h-8z"
+                  ></path>
+                </svg>
+                <div style="flex: 1 1 260px; max-width: 360px">
+                  <h2 id="q1" style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 32px; line-height: 38px; font-weight: 600">
+                    Le client scanne ce code
+                  </h2>
+                  <p style="margin: 12px 0 24px">
+                    Son abonnement s'ouvre sur son téléphone, sans mot de passe. Code valable 10 minutes, une seule fois.
+                  </p>
+                  <div style="display: flex; flex-direction: column; gap: 12px">
+                    <button
+                      type="button"
+                      style="
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 10px;
+                        min-height: 56px;
+                        box-sizing: border-box;
+                        padding: 0 24px;
+                        border: 0;
+                        border-radius: 18px;
+                        font-family: Outfit, system-ui, sans-serif;
+                        font-size: 17px;
+                        font-weight: 600;
+                        text-decoration: none;
+                        cursor: pointer;
+                        background: var(--ambre);
+                        color: var(--vert-fadidi);
+                      "
+                    >
+                      Envoyer le lien par WhatsApp</button
+                    ><button
+                      type="button"
+                      data-clic="recommencer"
+                      style="
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 10px;
+                        min-height: 56px;
+                        box-sizing: border-box;
+                        padding: 0 24px;
+                        border: 0;
+                        border-radius: 18px;
+                        font-family: Outfit, system-ui, sans-serif;
+                        font-size: 17px;
+                        font-weight: 600;
+                        text-decoration: none;
+                        cursor: pointer;
+                        background: var(--creme);
+                        color: var(--vert-fadidi);
+                      "
+                    >
+                      Nouvelle vente
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </template>
+
+            <!-- ===== Récapitulatif ===== -->
+            <aside
+              aria-label="Récapitulatif"
+              style="
+                flex: 1 1 300px;
+                min-width: 0;
+                box-sizing: border-box;
+                padding: 32px;
+                border-radius: 28px;
+                background: var(--vert-fadidi);
+                color: var(--creme);
+                display: flex;
+                flex-direction: column;
+                gap: 24px;
+              "
+            >
+              <div>
+                <p style="margin: 0; font-size: 14px">Chez Fatou</p>
+                <p
+                  style="
+                    margin: 4px 0 0;
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-size: 28px;
+                    line-height: 34px;
+                    font-weight: 600;
+                    overflow-wrap: anywhere;
+                  "
+                >
+                  {{ nomAffiche }}
+                </p>
+              </div>
+              <div>
+                <p
+                  style="
+                    margin: 0;
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-size: 96px;
+                    line-height: 90px;
+                    font-weight: 600;
+                    letter-spacing: -3px;
+                    color: var(--ambre);
+                  "
+                >
+                  {{ qte }}
+                </p>
+                <p style="margin: 6px 0 0">{{ unite }}</p>
+              </div>
+              <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(10, 16px); gap: 9px">
+                <template data-pour="jetons" data-nom="j"
+                  ><span style="width: 16px; height: 16px; border-radius: 999px; background: var(--ambre)"></span
+                ></template>
+              </div>
+              <dl style="margin: auto 0 0; display: grid; grid-template-columns: auto auto; gap: 10px 16px">
+                <dt>Valable jusqu'au</dt>
+                <dd style="margin: 0; text-align: right; font-weight: 600">{{ fin }}</dd>
+                <dt>Paiement</dt>
+                <dd style="margin: 0; text-align: right; font-weight: 600">{{ paye }}</dd>
+                <dt>Total</dt>
+                <dd style="margin: 0; text-align: right; font-weight: 600; white-space: nowrap">{{ prix }} FCFA</dd>
+              </dl>
+              <template data-si="form"
+                ><button
+                  type="button"
+                  data-clic="vendre"
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    box-sizing: border-box;
+                    padding: 0 24px;
+                    border: 0;
+                    border-radius: 18px;
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-size: 17px;
+                    font-weight: 600;
+                    text-decoration: none;
+                    cursor: pointer;
+                    min-height: 64px;
+                    background: var(--creme);
+                    color: var(--vert-fadidi);
+                  "
+                >
+                  Enregistrer la vente
+                </button></template
+              >
+              <template data-si="qr"
+                ><p
+                  role="status"
+                  style="
+                    margin: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    min-height: 64px;
+                    border-radius: 18px;
+                    border: 2px solid var(--creme);
+                    box-sizing: border-box;
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-size: 17px;
+                    font-weight: 600;
+                  "
+                >
+                  <svg
+                    aria-hidden="true"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    style="flex: none"
+                  >
+                    <path d="M20 6 9 17l-5-5"></path></svg
+                  >Vente enregistrée
+                </p></template
+              >
+            </aside>
+          </div>
+        </main>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = { etape: 'form', f: 0, p: 0, nom: 'Awa Diop', tel: '77 654 32 10' };
+        donnees() {
+          const F = [
+            ['20 repas', 'À prendre en 30 jours', '25 000', 20, 'repas'],
+            ['30 jours midi', 'Un repas chaque midi', '35 000', 30, 'jours, un repas chaque midi'],
+            ['10 repas', 'À prendre en 30 jours', '13 000', 10, 'repas'],
+          ];
+          const M = ['Espèces', 'Wave', 'Orange Money'];
+          const st = this.state,
+            c = F[st.f];
+          const look = (on) => ({
+            on,
+            bord: on ? 'var(--vert-fadidi)' : 'var(--creme)',
+            fond: on ? 'var(--vert-fadidi)' : 'var(--creme)',
+            encre: on ? 'var(--creme)' : 'var(--vert-fadidi)',
+          });
+          return {
+            form: st.etape === 'form',
+            qr: st.etape === 'qr',
+            sous: st.etape === 'form' ? 'Étape 1 sur 2 : la vente' : 'Étape 2 sur 2 : connecter le client',
+            nom: st.nom,
+            tel: st.tel,
+            nomAffiche: st.nom || 'Nouveau client',
+            setNom: (e) => this.setState({ nom: e.target.value }),
+            setTel: (e) => this.setState({ tel: e.target.value }),
+            formules: F.map((x, i) => ({ nom: x[0], duree: x[1], prix: x[2], ...look(i === st.f), choisir: () => this.setState({ f: i }) })),
+            paiements: M.map((x, i) => ({ nom: x, ...look(i === st.p), choisir: () => this.setState({ p: i }) })),
+            qte: c[3],
+            unite: c[4],
+            prix: c[2],
+            paye: M[st.p],
+            fin: '21 janvier',
+            jetons: Array.from({ length: c[3] }, (_, i) => ({ i })),
+            vendre: (e) => {
+              if (e && e.preventDefault) e.preventDefault();
+              this.setState({ etape: 'qr' });
+            },
+            recommencer: () => this.setState({ etape: 'form', nom: '', tel: '', f: 0, p: 0 }),
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,430 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Profil
+  Espace        : Client
+  Route proposée: /profil
+  Version       : V1, sauf préférences en cuisine (V2) et parrainage (V4)
+  Contenu       : Parrainage, goûts en cuisine, notifications et langue.
+  États         : Lien copié, préférence active, notification coupée
+  Capture       : captures/client-06-profil.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Profil · Client · Fadidi</title>
+    <meta name="description" content="Parrainage, goûts en cuisine, notifications et langue." />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--ligne);
+        display: flex;
+        justify-content: center;
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          position: relative;
+          width: 390px;
+          height: 844px;
+          box-sizing: border-box;
+          overflow: hidden;
+          background: var(--creme);
+          color: var(--vert-fadidi);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 16px;
+          line-height: 24px;
+          display: flex;
+          flex-direction: column;
+        "
+      >
+        <header style="padding: 22px 20px 0; display: flex; align-items: center; gap: 14px">
+          <div
+            style="
+              flex: none;
+              width: 68px;
+              height: 68px;
+              border-radius: 99px;
+              background: var(--ambre);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-family: Outfit, system-ui, sans-serif;
+              font-size: 14px;
+              font-weight: 600;
+              overflow: hidden;
+            "
+          >
+            Photo
+          </div>
+          <div>
+            <h1 style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 26px; line-height: 32px; font-weight: 600">Awa Diop</h1>
+            <p style="margin: 0; color: var(--texte-doux)">77 654 32 10</p>
+          </div>
+        </header>
+        <main style="padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px">
+          <!-- ===== Parrainage ===== -->
+          <section aria-label="Parrainage" style="padding: 18px 20px; border-radius: 26px; background: var(--vert-fadidi); color: var(--creme)">
+            <h2 style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 22px; line-height: 28px; font-weight: 600">
+              Invitez un ami à table
+            </h2>
+            <p style="margin: 4px 0 12px; font-size: 15px; line-height: 21px">Il s'abonne chez Fatou, vous gagnez un repas chacun.</p>
+            <button
+              type="button"
+              data-clic="inviter"
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                box-sizing: border-box;
+                padding: 0 24px;
+                border: 0;
+                border-radius: 18px;
+                font-family: Outfit, system-ui, sans-serif;
+                font-size: 17px;
+                font-weight: 600;
+                text-decoration: none;
+                cursor: pointer;
+                width: 100%;
+                min-height: 52px;
+                background: var(--ambre);
+                color: var(--vert-fadidi);
+              "
+            >
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                style="flex: none"
+              >
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"></path></svg
+              >{{ motInv }}
+            </button>
+          </section>
+
+          <!-- ===== En cuisine ===== -->
+          <section aria-labelledby="gout" style="padding: 14px 20px 16px; border-radius: 26px; background: var(--surface)">
+            <h2 id="gout" style="margin: 0 0 10px; font-family: Outfit, system-ui, sans-serif; font-size: 18px; font-weight: 600">En cuisine</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px">
+              <template data-pour="gouts" data-nom="g"
+                ><button
+                  type="button"
+                  data-clic="g.changer"
+                  aria-pressed="{{ g.on }}"
+                  style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 14px; font-family: Outfit, system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; background: {{ g.fond }}; color: {{ g.encre }}"
+                >
+                  {{ g.nom }}
+                </button></template
+              >
+            </div>
+          </section>
+
+          <!-- ===== Me prévenir ===== -->
+          <section aria-labelledby="notif" style="padding: 12px 20px 8px; border-radius: 26px; background: var(--surface)">
+            <h2 id="notif" style="margin: 0; font-family: Outfit, system-ui, sans-serif; font-size: 18px; line-height: 26px; font-weight: 600">
+              Me prévenir
+            </h2>
+            <button
+              type="button"
+              role="switch"
+              aria-checked="{{ n0.on }}"
+              data-clic="n0.changer"
+              style="
+                width: 100%;
+                min-height: 50px;
+                padding: 0;
+                border: 0;
+                background: none;
+                color: var(--vert-fadidi);
+                font: inherit;
+                text-align: left;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                cursor: pointer;
+              "
+            >
+              Menu du lendemain<span
+                aria-hidden="true"
+                style="flex: none; width: 54px; height: 32px; box-sizing: border-box; padding: 4px; border-radius: 99px; background: {{ n0.fond }}; display: flex; justify-content: {{ n0.cote }}"
+                ><span style="width: 24px; height: 24px; border-radius: 99px; background: var(--surface)"></span
+              ></span></button
+            ><button
+              type="button"
+              role="switch"
+              aria-checked="{{ n1.on }}"
+              data-clic="n1.changer"
+              style="
+                width: 100%;
+                min-height: 50px;
+                padding: 0;
+                border: 0;
+                background: none;
+                color: var(--vert-fadidi);
+                font: inherit;
+                text-align: left;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                cursor: pointer;
+              "
+            >
+              Moins de 3 repas<span
+                aria-hidden="true"
+                style="flex: none; width: 54px; height: 32px; box-sizing: border-box; padding: 4px; border-radius: 99px; background: {{ n1.fond }}; display: flex; justify-content: {{ n1.cote }}"
+                ><span style="width: 24px; height: 24px; border-radius: 99px; background: var(--surface)"></span
+              ></span></button
+            ><button
+              type="button"
+              role="switch"
+              aria-checked="{{ n2.on }}"
+              data-clic="n2.changer"
+              style="
+                width: 100%;
+                min-height: 50px;
+                padding: 0;
+                border: 0;
+                background: none;
+                color: var(--vert-fadidi);
+                font: inherit;
+                text-align: left;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                cursor: pointer;
+              "
+            >
+              Jours de fermeture<span
+                aria-hidden="true"
+                style="flex: none; width: 54px; height: 32px; box-sizing: border-box; padding: 4px; border-radius: 99px; background: {{ n2.fond }}; display: flex; justify-content: {{ n2.cote }}"
+                ><span style="width: 24px; height: 24px; border-radius: 99px; background: var(--surface)"></span
+              ></span>
+            </button>
+          </section>
+          <div role="group" aria-label="Langue" style="display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: var(--creme-foncee)">
+            <template data-pour="langues" data-nom="l"
+              ><button
+                type="button"
+                data-clic="l.choisir"
+                aria-pressed="{{ l.on }}"
+                style="flex: 1; min-height: 44px; border: 0; border-radius: 14px; font-family: Outfit, system-ui, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; padding: 0; background: {{ l.fond }}; color: {{ l.encre }}"
+              >
+                {{ l.nom }}
+              </button></template
+            >
+          </div>
+        </main>
+        <!-- ===== Navigation ===== -->
+        <nav
+          aria-label="Navigation"
+          style="flex: none; margin: auto 16px 14px; padding: 6px; border-radius: 24px; background: var(--surface); display: flex; gap: 4px"
+        >
+          <a
+            href="../client/01-accueil.html"
+            style="
+              flex: 1;
+              min-height: 56px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 2px;
+              border-radius: 18px;
+              text-decoration: none;
+              font-size: 13px;
+              line-height: 16px;
+              font-weight: 600;
+              background: var(--surface);
+              color: var(--texte-doux);
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path>
+              <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg
+            >Accueil</a
+          ><a
+            href="../client/02-mon-qr.html"
+            style="
+              flex: 1;
+              min-height: 56px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 2px;
+              border-radius: 18px;
+              text-decoration: none;
+              font-size: 13px;
+              line-height: 16px;
+              font-weight: 600;
+              background: var(--surface);
+              color: var(--texte-doux);
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <rect width="5" height="5" x="3" y="3" rx="1"></rect>
+              <rect width="5" height="5" x="16" y="3" rx="1"></rect>
+              <rect width="5" height="5" x="3" y="16" rx="1"></rect>
+              <path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"></path></svg
+            >Mon QR</a
+          ><a
+            href="../client/03-mes-repas.html"
+            style="
+              flex: 1;
+              min-height: 56px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 2px;
+              border-radius: 18px;
+              text-decoration: none;
+              font-size: 13px;
+              line-height: 16px;
+              font-weight: 600;
+              background: var(--surface);
+              color: var(--texte-doux);
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5M12 7v5l4 2"></path></svg
+            >Historique</a
+          ><a
+            href="../client/06-profil.html"
+            aria-current="page"
+            style="
+              flex: 1;
+              min-height: 56px;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              gap: 2px;
+              border-radius: 18px;
+              text-decoration: none;
+              font-size: 13px;
+              line-height: 16px;
+              font-weight: 600;
+              background: var(--vert-fadidi);
+              color: var(--creme);
+            "
+            ><svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="flex: none"
+            >
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle></svg
+            >Profil</a
+          >
+        </nav>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = { g: { 'Sans piment': true }, n: [true, true, true], l: 0, inv: false };
+        donnees() {
+          const st = this.state,
+            o = {};
+          st.n.forEach((on, i) => {
+            o['n' + i] = {
+              on,
+              fond: on ? 'var(--vert-fadidi)' : 'var(--vert-pale)',
+              cote: on ? 'flex-end' : 'flex-start',
+              changer: () => this.setState({ n: st.n.map((x, k) => (k === i ? !x : x)) }),
+            };
+          });
+          return {
+            ...o,
+            motInv: st.inv ? 'Lien copié' : 'Partager mon lien',
+            inviter: () => this.setState({ inv: true }),
+            gouts: ['Sans piment', 'Peu de sel', 'Sans oignon', 'Sauce à part'].map((nom) => {
+              const on = !!st.g[nom];
+              return {
+                nom,
+                on,
+                fond: on ? 'var(--vert-fadidi)' : 'var(--creme)',
+                encre: on ? 'var(--creme)' : 'var(--vert-fadidi)',
+                changer: () => this.setState({ g: { ...st.g, [nom]: !on } }),
+              };
+            }),
+            langues: ['Français', 'Wolof', 'English'].map((nom, i) => ({
+              nom,
+              on: i === st.l,
+              fond: i === st.l ? 'var(--vert-fadidi)' : 'var(--creme-foncee)',
+              encre: i === st.l ? 'var(--creme)' : 'var(--vert-fadidi)',
+              choisir: () => this.setState({ l: i }),
+            })),
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>

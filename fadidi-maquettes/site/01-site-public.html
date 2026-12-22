@@ -1,0 +1,650 @@
+<!doctype html>
+<!--
+  MAQUETTE FADIDI : Site public
+  Espace        : Site public
+  Route proposée: /
+  Version       : Hors versions du README
+  Contenu       : Page de vente de Fadidi : essai d'un scan, écrans par rôle, menu et cuisine, questions, demande de démo.
+  États         : Scan accepté, rôle choisi, question ouverte
+  Capture       : captures/site-01-site-public.png
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Site public · Site public · Fadidi</title>
+    <meta
+      name="description"
+      content="Page de vente de Fadidi : essai d&#x27;un scan, écrans par rôle, menu et cuisine, questions, demande de démo."
+    />
+    <link rel="stylesheet" href="../assets/tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        background: var(--creme);
+      }
+      a {
+        color: var(--vert-fadidi);
+      }
+      a:hover {
+        color: var(--texte-doux);
+      }
+      summary {
+        cursor: pointer;
+        list-style: none;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      @media (max-width: 760px) {
+        .liens {
+          display: none !important;
+        }
+        .heros {
+          padding: 20px !important;
+        }
+        .h1 {
+          font-size: 46px !important;
+          line-height: 48px !important;
+        }
+        .g {
+          font-size: 34px !important;
+          line-height: 38px !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <template id="ecran">
+      <div
+        style="
+          background: var(--creme);
+          color: var(--vert-fadidi);
+          font-family:
+            system-ui,
+            -apple-system,
+            'Segoe UI',
+            Roboto,
+            sans-serif;
+          font-size: 18px;
+          line-height: 28px;
+          display: flex;
+          flex-direction: column;
+          gap: 112px;
+          overflow: hidden;
+        "
+      >
+        <div style="padding: 16px 16px 0">
+          <div
+            class="heros"
+            style="
+              box-sizing: border-box;
+              max-width: 1408px;
+              margin: 0 auto;
+              border-radius: 40px;
+              background: var(--vert-fadidi);
+              color: var(--creme);
+              padding: 28px 48px 56px;
+            "
+          >
+            <header style="display: flex; align-items: center; gap: 32px">
+              <img src="../assets/logo/fadidi-logo-clair.png" alt="Fadidi" style="width: 130px; height: 36px; display: block" />
+              <!-- ===== Site ===== -->
+              <nav class="liens" aria-label="Site" style="margin-left: auto; display: flex; gap: 28px; font-size: 16px">
+                <a href="#roles" style="color: var(--creme); text-decoration: none">Pour qui</a
+                ><a href="#menu" style="color: var(--creme); text-decoration: none">Menu et cuisine</a
+                ><a href="#questions" style="color: var(--creme); text-decoration: none">Questions</a>
+              </nav>
+              <a
+                href="../gerant/01-tableau-de-bord.html"
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 10px;
+                  box-sizing: border-box;
+                  padding: 0 24px;
+                  border: 0;
+                  border-radius: 18px;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-weight: 600;
+                  text-decoration: none;
+                  cursor: pointer;
+                  margin-left: auto;
+                  min-height: 48px;
+                  font-size: 16px;
+                  background: var(--vert-moyen);
+                  color: var(--creme);
+                "
+                >Connexion</a
+              >
+            </header>
+            <div style="margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 48px 64px">
+              <div style="flex: 1 1 440px; min-width: 0">
+                <h1
+                  class="h1"
+                  style="
+                    margin: 0;
+                    font-family: Outfit, system-ui, sans-serif;
+                    font-size: 84px;
+                    line-height: 84px;
+                    font-weight: 600;
+                    letter-spacing: -3px;
+                  "
+                >
+                  Fermez le cahier. Servez.
+                </h1>
+                <p style="margin: 24px 0 32px; max-width: 480px; font-size: 20px; line-height: 31px">
+                  Fadidi gère les abonnements repas de votre restaurant. Le client montre son QR, le serveur scanne, le repas est décompté. Même sans
+                  réseau.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px">
+                  <a
+                    href="#contact"
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 10px;
+                      box-sizing: border-box;
+                      padding: 0 24px;
+                      border: 0;
+                      border-radius: 18px;
+                      font-family: Outfit, system-ui, sans-serif;
+                      font-weight: 600;
+                      text-decoration: none;
+                      cursor: pointer;
+                      min-height: 64px;
+                      font-size: 19px;
+                      background: var(--ambre);
+                      color: var(--vert-fadidi);
+                    "
+                    >Demander une démo</a
+                  >
+                </div>
+              </div>
+
+              <!-- ===== Essayer un scan ===== -->
+              <section aria-label="Essayer un scan" style="flex: 1 1 400px; min-width: 0; display: flex; justify-content: center">
+                <div style="position: relative; width: 100%; max-width: 470px">
+                  <div style="position: absolute; right: -70px; top: 0">
+                    <img src="../assets/plats/thieboudienne.svg" alt="" width="320" height="320" style="display: block; flex: none" />
+                  </div>
+                  <div
+                    style="
+                      position: relative;
+                      margin-top: 190px;
+                      margin-right: 60px;
+                      padding: 28px;
+                      border-radius: 34px;
+                      background: var(--creme);
+                      color: var(--vert-fadidi);
+                    "
+                  >
+                    <p style="margin: 0; font-size: 16px">Awa Diop, Chez Fatou</p>
+                    <div style="margin: 14px 0 18px; display: flex; align-items: flex-end; gap: 14px">
+                      <span
+                        aria-live="polite"
+                        style="
+                          font-family: Outfit, system-ui, sans-serif;
+                          font-size: 104px;
+                          line-height: 82px;
+                          font-weight: 600;
+                          letter-spacing: -4px;
+                        "
+                        >{{ n }}</span
+                      ><span style="font-family: Outfit, system-ui, sans-serif; font-size: 18px; line-height: 23px; font-weight: 500"
+                        >repas<br />restants</span
+                      >
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      style="display: grid; grid-template-columns: repeat(10, 22px); justify-content: space-between; row-gap: 10px"
+                    >
+                      <template data-pour="jetons" data-nom="j"
+                        ><span
+                          style="width: 22px; height: 22px; box-sizing: border-box; border-radius: 99px; background: {{ j.f }}; border: 2px solid {{ j.b }}"
+                        ></span
+                      ></template>
+                    </div>
+                    <button
+                      type="button"
+                      data-clic="scanner"
+                      style="display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; padding: 0 24px; border: 0; border-radius: 18px; font-family: Outfit, system-ui, sans-serif; font-size: 17px; font-weight: 600; text-decoration: none; cursor: pointer; margin-top: 22px; width: 100%; min-height: 62px; background: {{ fond }}; color: {{ encre }}"
+                    >
+                      {{ mot }}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Une seule application, chacun son écran ===== -->
+        <section id="roles" aria-labelledby="r1" style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px">
+          <h2
+            id="r1"
+            class="g"
+            style="
+              margin: 0;
+              font-family: Outfit, system-ui, sans-serif;
+              font-size: 52px;
+              line-height: 56px;
+              font-weight: 600;
+              letter-spacing: -1.5px;
+              text-wrap: balance;
+              max-width: 760px;
+            "
+          >
+            Une seule application, chacun son écran
+          </h2>
+          <div role="group" aria-label="Choisir un rôle" style="margin: 28px 0 24px; display: flex; flex-wrap: wrap; gap: 8px">
+            <template data-pour="roles" data-nom="r"
+              ><button
+                type="button"
+                data-clic="r.choisir"
+                aria-pressed="{{ r.on }}"
+                style="display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; padding: 0 24px; border: 0; border-radius: 18px; font-family: Outfit, system-ui, sans-serif; font-size: 17px; font-weight: 600; text-decoration: none; cursor: pointer; min-height: 52px; background: {{ r.fond }}; color: {{ r.encre }}"
+              >
+                {{ r.nom }}
+              </button></template
+            >
+          </div>
+          <div
+            style="
+              border-radius: 36px;
+              background: var(--ambre);
+              padding: 44px 48px;
+              box-sizing: border-box;
+              min-height: 300px;
+              display: flex;
+              flex-wrap: wrap;
+              gap: 24px 64px;
+              align-items: center;
+            "
+          >
+            <p
+              aria-live="polite"
+              style="
+                flex: 1 1 380px;
+                margin: 0;
+                font-family: Outfit, system-ui, sans-serif;
+                font-size: 38px;
+                line-height: 44px;
+                font-weight: 600;
+                letter-spacing: -0.5px;
+              "
+            >
+              {{ role.titre }}
+            </p>
+            <ul style="flex: 1 1 320px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+              <template data-pour="role.points" data-nom="p"
+                ><li style="display: flex; gap: 12px; align-items: flex-start">
+                  <span
+                    aria-hidden="true"
+                    style="flex: none; margin-top: 9px; width: 12px; height: 12px; border-radius: 99px; background: var(--vert-fadidi)"
+                  ></span
+                  >{{ p.t }}
+                </li></template
+              >
+            </ul>
+          </div>
+        </section>
+
+        <!-- ===== Sachez combien cuisiner avant d'allumer le feu ===== -->
+        <section id="menu" aria-labelledby="m1" style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px">
+          <h2
+            id="m1"
+            class="g"
+            style="
+              margin: 0;
+              font-family: Outfit, system-ui, sans-serif;
+              font-size: 52px;
+              line-height: 56px;
+              font-weight: 600;
+              letter-spacing: -1.5px;
+              text-wrap: balance;
+              max-width: 760px;
+            "
+          >
+            Sachez combien cuisiner avant d'allumer le feu
+          </h2>
+          <ol style="margin: 44px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 40px">
+            <li style="flex: 1 1 280px; min-width: 0">
+              <img src="../assets/plats/yassa-poulet.svg" alt="" width="160" height="160" style="display: block; flex: none" />
+              <h3 style="margin: 20px 0 6px; font-family: Outfit, system-ui, sans-serif; font-size: 26px; line-height: 32px; font-weight: 600">
+                Vous annoncez le plat
+              </h3>
+              <p style="margin: 0; max-width: 330px">Une affiche prête pour WhatsApp et une notification à vos abonnés.</p>
+            </li>
+            <li style="flex: 1 1 280px; min-width: 0">
+              <img src="../assets/plats/mafe.svg" alt="" width="160" height="160" style="display: block; flex: none" />
+              <h3 style="margin: 20px 0 6px; font-family: Outfit, system-ui, sans-serif; font-size: 26px; line-height: 32px; font-weight: 600">
+                Ils réservent
+              </h3>
+              <p style="margin: 0; max-width: 330px">Un geste la veille ou le matin, jusqu&#39;à l&#39;heure que vous fixez.</p>
+            </li>
+            <li style="flex: 1 1 280px; min-width: 0">
+              <img src="../assets/plats/domoda.svg" alt="" width="160" height="160" style="display: block; flex: none" />
+              <h3 style="margin: 20px 0 6px; font-family: Outfit, system-ui, sans-serif; font-size: 26px; line-height: 32px; font-weight: 600">
+                Vous préparez juste
+              </h3>
+              <p style="margin: 0; max-width: 330px">La cuisine voit le nombre de repas et les demandes de chacun.</p>
+            </li>
+          </ol>
+        </section>
+
+        <!-- ===== Coupure de réseau ? Le service continue. ===== -->
+        <section aria-labelledby="h1b" style="box-sizing: border-box; width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px">
+          <div
+            style="
+              border-radius: 36px;
+              background: var(--vert-nuit);
+              color: var(--creme);
+              padding: 52px 48px;
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              gap: 32px 64px;
+            "
+          >
+            <h2
+              id="h1b"
+              class="g"
+              style="
+                margin: 0;
+                font-family: Outfit, system-ui, sans-serif;
+                font-size: 52px;
+                line-height: 56px;
+                font-weight: 600;
+                letter-spacing: -1.5px;
+                text-wrap: balance;
+                flex: 1 1 380px;
+              "
+            >
+              Coupure de réseau ? Le service continue.
+            </h2>
+            <p style="flex: 1 1 320px; margin: 0; font-size: 20px; line-height: 31px">
+              Le QR du client et le scan du serveur marchent hors ligne. Les repas sont gardés sur le téléphone, puis envoyés dès que le réseau
+              revient.
+            </p>
+          </div>
+        </section>
+
+        <!-- ===== Vos questions ===== -->
+        <section
+          id="questions"
+          aria-labelledby="q1"
+          style="
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 32px 64px;
+          "
+        >
+          <h2
+            id="q1"
+            class="g"
+            style="
+              margin: 0;
+              font-family: Outfit, system-ui, sans-serif;
+              font-size: 52px;
+              line-height: 56px;
+              font-weight: 600;
+              letter-spacing: -1.5px;
+              text-wrap: balance;
+              flex: 1 1 300px;
+            "
+          >
+            Vos questions
+          </h2>
+          <div style="flex: 2 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+            <details style="border-radius: 24px; background: var(--surface); padding: 0 26px">
+              <summary
+                style="
+                  min-height: 72px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 16px;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-size: 20px;
+                  font-weight: 600;
+                "
+              >
+                Et si le client n'a pas son téléphone ?<span
+                  aria-hidden="true"
+                  style="font-family: Outfit, system-ui, sans-serif; font-size: 28px; font-weight: 400"
+                  >+</span
+                >
+              </summary>
+              <p style="margin: 0; padding: 0 0 24px; max-width: 640px">
+                Le serveur le retrouve par son nom ou son numéro et valide le repas. Chaque validation manuelle est notée.
+              </p>
+            </details>
+            <details style="border-radius: 24px; background: var(--surface); padding: 0 26px">
+              <summary
+                style="
+                  min-height: 72px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 16px;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-size: 20px;
+                  font-weight: 600;
+                "
+              >
+                Que se passe-t-il quand le restaurant ferme ?<span
+                  aria-hidden="true"
+                  style="font-family: Outfit, system-ui, sans-serif; font-size: 28px; font-weight: 400"
+                  >+</span
+                >
+              </summary>
+              <p style="margin: 0; padding: 0 0 24px; max-width: 640px">
+                Vous indiquez le jour dans le calendrier. Les abonnements sont prolongés et les clients prévenus.
+              </p>
+            </details>
+            <details style="border-radius: 24px; background: var(--surface); padding: 0 26px">
+              <summary
+                style="
+                  min-height: 72px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 16px;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-size: 20px;
+                  font-weight: 600;
+                "
+              >
+                Comment mes clients paient-ils ?<span
+                  aria-hidden="true"
+                  style="font-family: Outfit, system-ui, sans-serif; font-size: 28px; font-weight: 400"
+                  >+</span
+                >
+              </summary>
+              <p style="margin: 0; padding: 0 0 24px; max-width: 640px">
+                Comme aujourd'hui, en espèces, Wave ou Orange Money. Vous enregistrez le paiement et la carte est active.
+              </p>
+            </details>
+            <details style="border-radius: 24px; background: var(--surface); padding: 0 26px">
+              <summary
+                style="
+                  min-height: 72px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  gap: 16px;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-size: 20px;
+                  font-weight: 600;
+                "
+              >
+                Faut-il installer une application ?<span
+                  aria-hidden="true"
+                  style="font-family: Outfit, system-ui, sans-serif; font-size: 28px; font-weight: 400"
+                  >+</span
+                >
+              </summary>
+              <p style="margin: 0; padding: 0 0 24px; max-width: 640px">
+                Non. Fadidi s'ouvre dans le navigateur et peut s'ajouter à l'écran d'accueil.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <!-- ===== Fadidi veut dire bienvenue. ===== -->
+        <section id="contact" aria-labelledby="c1" style="padding: 0 16px 16px">
+          <div
+            class="heros"
+            style="
+              box-sizing: border-box;
+              max-width: 1408px;
+              margin: 0 auto;
+              border-radius: 40px;
+              background: var(--vert-fadidi);
+              color: var(--creme);
+              padding: 64px 48px 40px;
+            "
+          >
+            <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px">
+              <h2
+                id="c1"
+                class="g"
+                style="
+                  margin: 0;
+                  font-family: Outfit, system-ui, sans-serif;
+                  line-height: 66px;
+                  font-weight: 600;
+                  letter-spacing: -1.5px;
+                  text-wrap: balance;
+                  font-size: 64px;
+                  max-width: 700px;
+                "
+              >
+                Fadidi veut dire bienvenue.
+              </h2>
+              <a
+                href="#"
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 10px;
+                  box-sizing: border-box;
+                  padding: 0 24px;
+                  border: 0;
+                  border-radius: 18px;
+                  font-family: Outfit, system-ui, sans-serif;
+                  font-weight: 600;
+                  text-decoration: none;
+                  cursor: pointer;
+                  min-height: 64px;
+                  font-size: 19px;
+                  background: var(--ambre);
+                  color: var(--vert-fadidi);
+                "
+                >Demander une démo</a
+              >
+            </div>
+            <div
+              style="
+                margin-top: 56px;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                gap: 16px;
+                font-size: 16px;
+              "
+            >
+              <img src="../assets/logo/fadidi-logo-clair.png" alt="Fadidi" style="width: 104px; height: 29px; display: block" /><span
+                >Abonnements repas pour restaurants, au Sénégal</span
+              >
+            </div>
+          </div>
+        </section>
+      </div>
+    </template>
+    <script src="../assets/maquette.js"></script>
+    <script>
+      // Données d'exemple et état de l'écran
+      class Ecran extends Maquette {
+        state = { n: 12, ok: false, r: 0 };
+        componentWillUnmount() {
+          clearTimeout(this.t);
+        }
+        donnees() {
+          const st = this.state,
+            R = [
+              [
+                'Client',
+                'Il sait toujours combien de repas il lui reste.',
+                [
+                  'Un QR qui change toutes les 30 secondes',
+                  'Le plat de demain, à réserver',
+                  'Une pause quand il voyage',
+                  'Plusieurs restaurants, une seule application',
+                ],
+              ],
+              [
+                'Serveur',
+                'Un scan, une réponse, au suivant.',
+                ['Accepté ou refusé, lisible de loin', 'La raison en cas de refus', 'Le scan hors ligne', 'La recherche par nom ou numéro'],
+              ],
+              [
+                'Cuisine',
+                "Les repas à servir, dans l'ordre d'arrivée.",
+                ['Le nombre à préparer la veille', 'Les demandes de chaque client', "L'attente de chaque repas"],
+              ],
+              [
+                'Gérant',
+                'Tout le restaurant sur une page.',
+                [
+                  'Repas servis et argent encaissé',
+                  'Abonnés à relancer sur WhatsApp',
+                  'Fermetures et prolongations automatiques',
+                  'Réponses à vos questions sur vos chiffres',
+                ],
+              ],
+            ],
+            c = R[st.r];
+          return {
+            n: st.n,
+            jetons: Array.from({ length: 20 }, (_, i) =>
+              i < st.n ? { f: 'var(--ambre)', b: 'var(--ambre)' } : { f: 'transparent', b: 'var(--vert-pale)' },
+            ),
+            mot: st.ok ? 'Accepté' : st.n ? 'Scanner un repas' : 'Renouveler',
+            fond: st.ok ? 'var(--vert-validation)' : 'var(--vert-fadidi)',
+            encre: st.ok ? 'var(--surface)' : 'var(--creme)',
+            scanner: () => {
+              if (st.ok) return;
+              if (!st.n) {
+                this.setState({ n: 20 });
+                return;
+              }
+              this.setState({ n: st.n - 1, ok: true });
+              this.t = setTimeout(() => this.setState({ ok: false }), 900);
+            },
+            roles: R.map((x, i) => ({
+              nom: x[0],
+              on: i === st.r,
+              fond: i === st.r ? 'var(--vert-fadidi)' : 'var(--creme-foncee)',
+              encre: i === st.r ? 'var(--creme)' : 'var(--vert-fadidi)',
+              choisir: () => this.setState({ r: i }),
+            })),
+            role: { titre: c[1], points: c[2].map((t) => ({ t })) },
+          };
+        }
+      }
+      Maquette.lancer(Ecran);
+    </script>
+  </body>
+</html>
