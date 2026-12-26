@@ -19,7 +19,7 @@ type BadgeProps = {
 /** Pastille d'état en pilule. Le texte dit l'état : la couleur ne doit jamais être la seule information. */
 export function Badge({ ton = "neutre", icone, children }: BadgeProps) {
   return (
-    <span className={`inline-flex min-h-6 items-center gap-1 rounded-full px-2.5 text-mini font-semibold ${TONS[ton]}`}>
+    <span className={`inline-flex min-h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-mini font-semibold ${TONS[ton]}`}>
       {icone}
       {children}
     </span>

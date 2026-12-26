@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarOff, Download, IdCard, LayoutDashboard, Plus, Settings, Users, Utensils } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { Compte } from "@/components/nav/compte";
 import { MenuLateral } from "@/components/nav/menu-lateral";
@@ -9,6 +10,8 @@ import { MenuLateral } from "@/components/nav/menu-lateral";
 export default async function GerantLayout({ children }: { children: React.ReactNode }) {
   const { utilisateur, restaurant, role } = await exigerEquipe("gerant");
   const t = await getTranslations();
+  // Seuls les textes des formulaires du gérant partent dans le navigateur, pas tout le fichier.
+  const { formules, ui } = await getMessages();
   const icone = { "aria-hidden": true, size: 20 } as const;
   const liens = [
     { href: "/dashboard", label: t("navGerant.tableauDeBord"), icone: <LayoutDashboard {...icone} /> },
@@ -33,7 +36,7 @@ export default async function GerantLayout({ children }: { children: React.React
 
   return (
     <MenuLateral label={t("navGerant.label")} liens={liens} action={vendre} compte={compte}>
-      {children}
+      <NextIntlClientProvider messages={{ formules, ui }}>{children}</NextIntlClientProvider>
     </MenuLateral>
   );
 }

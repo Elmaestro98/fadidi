@@ -186,5 +186,64 @@
       "nombre": "Nombre",
       "date": "Date"
     }
+  },
+  "formules": {
+    "sousTitre": "{n, plural, =0 {Aucune formule en vente} one {# formule en vente} other {# formules en vente}}",
+    "nouvelle": "Nouvelle formule",
+    "vide": "Créez votre première formule, par exemple « 20 repas midi ».",
+    "types": {
+      "NOMBRE_REPAS": "Nombre de repas",
+      "DUREE": "Durée"
+    },
+    "typesAide": {
+      "NOMBRE_REPAS": "Un compteur de repas, valable un certain nombre de jours.",
+      "DUREE": "Repas à volonté jusqu'à une date de fin."
+    },
+    "creneaux": {
+      "MIDI": "Midi",
+      "SOIR": "Soir"
+    },
+    "resume": {
+      "repas": "{n} repas",
+      "illimite": "Illimité",
+      "validite": "valable {n} jours",
+      "maxParJour": "{n, plural, one {# repas par jour au plus} other {# repas par jour au plus}}",
+      "abonnes": "{n, plural, =0 {Aucun abonné actif} one {# abonné actif} other {# abonnés actifs}}",
+      "version": "Version {n}"
+    },
+    "modifier": "Modifier",
+    "retirer": "Retirer de la vente",
+    "retirerConfirmer": "Confirmer le retrait",
+    "retirerAide": "Elle ne sera plus proposée à la vente. Les abonnements en cours gardent leurs conditions.",
+    "archivees": "Retirées de la vente",
+    "archiveeLe": "Retirée le {date}",
+    "champs": {
+      "nom": "Nom de la formule",
+      "nomAide": "Ce que voient vos clients, par exemple « 20 repas midi ».",
+      "type": "Type",
+      "prix": "Prix en FCFA",
+      "nombreRepas": "Nombre de repas",
+      "duree": "Durée de validité (jours)",
+      "dureeAide": "Les jours de fermeture du restaurant s'ajoutent automatiquement.",
+      "maxParJour": "Repas par jour au plus",
+      "maxParJourAide": "Évite qu'un abonnement serve à plusieurs personnes.",
+      "creneaux": "Créneaux autorisés"
+    },
+    "enregistrer": "Enregistrer",
+    "annuler": "Annuler",
+    "titreNouvelle": "Nouvelle formule",
+    "titreModifier": "Modifier « {nom} »",
+    "versionAvertissement": "{n, plural, one {Cette formule a déjà été vendue à # abonnement : vos changements créeront une nouvelle version. L'abonnement existant garde ses conditions.} other {Cette formule a déjà été vendue à # abonnements : vos changements créeront une nouvelle version. Les abonnements existants gardent leurs conditions.}}",
+    "erreurs": {
+      "nom": "Donnez un nom de 2 à 60 caractères.",
+      "type": "Choisissez un type.",
+      "prix": "Indiquez un prix entier en FCFA, entre 0 et 5 000 000.",
+      "nombreRepas": "Indiquez un nombre de repas entre 1 et 500.",
+      "duree": "Indiquez une durée entre 1 et 366 jours.",
+      "maxParJour": "Indiquez 1, 2 ou 3 repas par jour.",
+      "creneaux": "Cochez au moins un créneau.",
+      "introuvable": "Cette formule n'existe plus ou a déjà été retirée de la vente.",
+      "general": "Enregistrement impossible. Vérifiez les champs en rouge."
+    }
   }
 }
