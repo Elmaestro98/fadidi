@@ -5,27 +5,39 @@ import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
-import { creerQrConnexion, verifierConnexion, type ResultatQr } from "../../actions";
+import type { ResultatQr } from "@/lib/qr/connexion";
+import { verifierConnexion } from "./subscriptions/actions";
 
 type Etat = { phase: "preparation" | "connecte" | "expire" | "erreur" | "equipe" } | { phase: "qr"; qr: Extract<ResultatQr, { ok: true }> };
 
 const INTERVALLE_MS = 3000;
 
-/** QR de connexion du client, puis confirmation dès qu'il l'a scanné (F-54). */
-export function QrConnexion({ abonnementId, nomClient, dejaConnecte }: { abonnementId: string; nomClient: string; dejaConnecte: boolean }) {
-  const t = useTranslations("vente.qr");
+type QrConnexionProps = {
+  /** Textes de la vente (client) ou de l'équipe. */
+  textes: "vente" | "personnel";
+  /** Server Action qui crée le code, déjà liée à la bonne personne. */
+  creer: () => Promise<ResultatQr>;
+  nom: string;
+  dejaConnecte: boolean;
+  /** Page suivante une fois la personne connectée. */
+  suite: string;
+};
+
+/** QR de connexion d'un client (F-54) ou d'un membre de l'équipe (F-46), puis confirmation dès qu'il est scanné. */
+export function QrConnexion({ textes: espace, creer, nom, dejaConnecte, suite }: QrConnexionProps) {
+  const t = useTranslations(`${espace}.qr`);
   const [etat, setEtat] = useState<Etat>({ phase: dejaConnecte ? "connecte" : "preparation" });
   const demarre = useRef(false);
 
   const demander = useCallback(async () => {
     setEtat({ phase: "preparation" });
     try {
-      const resultat = await creerQrConnexion(abonnementId);
+      const resultat = await creer();
       setEtat(resultat.ok ? { phase: "qr", qr: resultat } : { phase: resultat.raison });
     } catch {
       setEtat({ phase: "erreur" });
     }
-  }, [abonnementId]);
+  }, [creer]);
 
   useEffect(() => {
     // Un seul code au premier affichage, même si React monte le composant deux fois en développement.
@@ -57,12 +69,12 @@ export function QrConnexion({ abonnementId, nomClient, dejaConnecte }: { abonnem
   }, [qr]);
 
   const textes = {
-    preparation: { titre: t("titre"), aide: t("aide") },
-    qr: { titre: t("titre"), aide: t("aide") },
-    connecte: { titre: t("connecte", { nom: nomClient }), aide: t("connecteAide") },
+    preparation: { titre: t("titre", { nom }), aide: t("aide") },
+    qr: { titre: t("titre", { nom }), aide: t("aide") },
+    connecte: { titre: t("connecte", { nom }), aide: t("connecteAide") },
     expire: { titre: t("expire"), aide: t("expireAide") },
     erreur: { titre: t("erreur"), aide: t("erreurAide") },
-    equipe: { titre: t("equipe"), aide: t("equipeAide", { nom: nomClient }) },
+    equipe: { titre: t("equipe"), aide: t("equipeAide", { nom }) },
   }[etat.phase];
 
   return (
@@ -87,8 +99,8 @@ export function QrConnexion({ abonnementId, nomClient, dejaConnecte }: { abonnem
         </div>
         <div className="flex flex-col gap-3">
           {(etat.phase === "expire" || etat.phase === "erreur") && <Bouton onClick={() => void demander()}>{t("nouveau")}</Bouton>}
-          <Bouton href="/subscriptions/new" variante={etat.phase === "connecte" || etat.phase === "equipe" ? "principal" : "discret"}>
-            {t("nouvelleVente")}
+          <Bouton href={suite} variante={etat.phase === "connecte" || etat.phase === "equipe" ? "principal" : "discret"}>
+            {t("suite")}
           </Bouton>
           {etat.phase === "connecte" && (
             <Bouton variante="discret" onClick={() => void demander()}>

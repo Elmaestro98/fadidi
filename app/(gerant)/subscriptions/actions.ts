@@ -3,15 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { CanalConnexion, Role } from "@prisma/client";
+import { Role } from "@prisma/client";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { creerCompteClient } from "@/lib/auth/clients";
 import { exigerEquipe } from "@/lib/auth/espaces";
-import { creerJetonConnexion, peutRecevoirQrClient } from "@/lib/auth/jetons";
+import { peutRecevoirQrClient } from "@/lib/auth/jetons";
 import { memeNom, schemaVente } from "@/lib/abonnements/validation";
 import { enregistrerVente, lireRenouvellement, type Renouvellement } from "@/lib/abonnements/vente";
-import { dessinerQr, type ImageQr } from "@/lib/qr/image";
+import { remettreQr, type ResultatQr } from "@/lib/qr/connexion";
 
 export type EtatVente = {
   /** Message par champ, déjà traduit. */
@@ -95,8 +95,6 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
   redirect(`/subscriptions/${abonnementId}/connect`);
 }
 
-export type ResultatQr = { ok: true; jetonId: string; image: ImageQr; dureeSecondes: number } | { ok: false; raison: "equipe" | "erreur" };
-
 const identifiant = z.string().min(1).max(64);
 
 /** Crée un QR de connexion pour le client d'un abonnement du restaurant (F-54). Annule le précédent. */
@@ -109,22 +107,10 @@ export async function creerQrConnexion(abonnementId: string): Promise<ResultatQr
   if (!abonnement) return { ok: false, raison: "erreur" };
   if (!(await peutRecevoirQrClient(abonnement.clientId))) return { ok: false, raison: "equipe" };
 
-  try {
-    const jeton = await creerJetonConnexion({
-      utilisateurId: abonnement.clientId,
-      restaurantId: restaurant.id,
-      canal: CanalConnexion.QR_COMPTOIR,
-      creeParId: utilisateur.id,
-    });
-    return { ok: true, jetonId: jeton.id, image: dessinerQr(jeton.url), dureeSecondes: jeton.dureeSecondes };
-  } catch (erreur) {
-    // Jamais le jeton ni le lien dans les journaux.
-    console.error("QR de connexion impossible", erreur instanceof Error ? erreur.name : "inconnue");
-    return { ok: false, raison: "erreur" };
-  }
+  return remettreQr(abonnement.clientId, restaurant.id, utilisateur.id);
 }
 
-/** Le client a-t-il scanné ce code ? Interrogé par l'écran du gérant toutes les 3 secondes. */
+/** La personne a-t-elle scanné ce code ? Interrogé par l'écran du gérant toutes les 3 secondes. */
 export async function verifierConnexion(jetonId: string): Promise<boolean> {
   const { restaurant } = await exigerEquipe("gerant");
   const jeton = await db.jetonConnexion.findFirst({

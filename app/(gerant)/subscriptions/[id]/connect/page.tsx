@@ -7,7 +7,8 @@ import { aujourdhui } from "@/lib/dates";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { formaterDate, formaterFcfa } from "@/lib/format";
 import { Ambiance } from "@/components/ui/ambiance";
-import { QrConnexion } from "./qr-connexion";
+import { QrConnexion } from "../../../qr-connexion";
+import { creerQrConnexion } from "../../actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages");
@@ -50,7 +51,7 @@ export default async function ConnecterClientPage({ params }: { params: Promise<
         <p className="text-texte-doux">{t("etape2")}</p>
       </header>
       <div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr]">
-        <QrConnexion abonnementId={abonnement.id} nomClient={abonnement.client.nom} dejaConnecte={dejaConnecte > 0} />
+        <QrConnexion textes="vente" creer={creerQrConnexion.bind(null, abonnement.id)} nom={abonnement.client.nom} dejaConnecte={dejaConnecte > 0} suite="/subscriptions/new" />
         <Ambiance nom="marque" as="section" className="flex flex-col gap-6 rounded-bloc p-5 bureau:p-6">
           <div>
             <h2 className="text-petit font-normal">{t("qr.enregistree")}</h2>

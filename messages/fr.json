@@ -320,7 +320,7 @@
       "equipe": "Pas de code pour ce compte",
       "equipeAide": "La vente est bien enregistrée. {nom} fait partie d'une équipe et se connecte avec son compte habituel.",
       "nouveau": "Afficher un nouveau code",
-      "nouvelleVente": "Nouvelle vente"
+      "suite": "Nouvelle vente"
     },
     "aPartirDu": "À partir du",
     "debut": {
@@ -515,6 +515,116 @@
       "tropLong": "90 jours au plus. Vérifiez les dates.",
       "chevauche": "Le restaurant est déjà fermé sur une partie de cette période. Modifiez plutôt la fermeture existante.",
       "introuvable": "Cette fermeture n'existe plus ou est trop ancienne pour être changée."
+    }
+  },
+  "personnel": {
+    "sousTitre": "Les personnes qui scannent les repas ou servent en cuisine.",
+    "equipe": "Votre équipe",
+    "vous": "Vous",
+    "sansNumero": "Sans numéro",
+    "pasConnecte": "Pas encore connecté",
+    "connecter": "Connecter un téléphone",
+    "options": "Gérer l'accès",
+    "changer": {
+      "SERVEUR": "Passer en salle (serveur)",
+      "CUISINE": "Passer en cuisine"
+    },
+    "retirer": "Retirer l'accès",
+    "retirerAide": "{nom} ne pourra plus ouvrir l'espace de l'équipe, et ses téléphones seront déconnectés. Ses repas déjà scannés restent dans l'historique.",
+    "retirerConfirmer": "Confirmer le retrait",
+    "ajouter": "Ajouter une personne",
+    "role": "Rôle",
+    "roles": {
+      "SERVEUR": "Serveur",
+      "CUISINE": "Cuisine"
+    },
+    "rolesAide": {
+      "SERVEUR": "Scanne les repas et cherche un client. Ne voit pas l'argent.",
+      "CUISINE": "Prépare les commandes. L'écran de la cuisine arrive en V2."
+    },
+    "nom": "Nom",
+    "nomCuisine": "Nom de la personne ou de la tablette",
+    "telephone": "Téléphone, +221",
+    "telephoneFacultatif": "Téléphone, +221 (facultatif)",
+    "enregistrer": "Ajouter et afficher son QR",
+    "confirmation": {
+      "connu": "Ce numéro est déjà celui de {nom}. Le rôle sera ajouté à son compte.",
+      "autre": "Ce numéro a déjà un compte Fadidi sous un autre nom. Le rôle sera ajouté à ce compte.",
+      "case": "J'ai vérifié le numéro avec cette personne"
+    },
+    "erreurs": {
+      "nom": "Donnez un nom de 2 à 80 caractères.",
+      "telephone": "Indiquez un numéro sénégalais, par exemple 77 654 32 10.",
+      "role": "Choisissez un rôle.",
+      "general": "Personne non ajoutée. Vérifiez les champs en rouge.",
+      "confirmer": "Personne non ajoutée : vérifiez d'abord le numéro.",
+      "refuse": "Ce numéro ne peut pas être ajouté à votre équipe : son compte gère déjà un restaurant ou travaille pour un autre.",
+      "complet": "Votre équipe a atteint le nombre maximum de comptes de l'offre actuelle. Retirez d'abord un accès.",
+      "compte": "Personne non ajoutée : son compte n'a pas pu être créé. Vérifiez votre connexion et réessayez."
+    },
+    "qr": {
+      "page": "Connecter un téléphone",
+      "titre": "{nom} scanne ce code",
+      "aide": "Son espace s'ouvre sur son téléphone, sans mot de passe. Code valable 10 minutes, une seule fois.",
+      "image": "QR code de connexion",
+      "preparation": "Préparation du code…",
+      "attente": "En attente du scan…",
+      "connecte": "{nom} est connecté",
+      "connecteAide": "Son espace est ouvert sur son téléphone.",
+      "expire": "Ce code a expiré",
+      "expireAide": "Affichez un nouveau code quand la personne est prête.",
+      "erreur": "Le code n'a pas pu être créé",
+      "erreurAide": "Vérifiez votre connexion, puis réessayez.",
+      "equipe": "Pas de code pour ce compte",
+      "equipeAide": "{nom} se connecte avec son compte habituel.",
+      "nouveau": "Afficher un nouveau code",
+      "suite": "Retour à l'équipe"
+    }
+  },
+  "reglages": {
+    "sousTitre": "Le profil de votre restaurant.",
+    "identite": "Identité",
+    "nom": "Nom du restaurant",
+    "adresse": "Adresse (facultatif)",
+    "adresseAide": "Par exemple : Sicap Liberté 6, en face de la pharmacie.",
+    "horaires": "Horaires des repas",
+    "horairesAide": "Ils diront au scanner si l'on est à midi ou le soir.",
+    "nonEnregistres": "Horaires proposés : vérifiez-les, puis enregistrez.",
+    "services": {
+      "MIDI": "Midi",
+      "SOIR": "Soir"
+    },
+    "servi": "Nous servons ce repas",
+    "debut": "De",
+    "fin": "À",
+    "jours": "Jours servis",
+    "joursCourts": {
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mer",
+      "4": "Jeu",
+      "5": "Ven",
+      "6": "Sam",
+      "7": "Dim"
+    },
+    "couleurs": "Couleurs du restaurant",
+    "couleursAide": "Elles serviront à vos affiches du menu du jour. L'application garde les couleurs de Fadidi.",
+    "principale": "Couleur principale",
+    "secondaire": "Couleur secondaire",
+    "apercu": "Aperçu",
+    "apercuTexte": "Menu du jour",
+    "enregistrer": "Enregistrer",
+    "enregistre": "Profil enregistré.",
+    "erreurs": {
+      "general": "Profil non enregistré. Vérifiez les champs en rouge.",
+      "nom": "Donnez un nom de 2 à 80 caractères.",
+      "adresse": "160 caractères au plus.",
+      "heures": "Indiquez les deux heures.",
+      "jours": "Choisissez au moins un jour.",
+      "ordre": "La fin doit être après le début.",
+      "chevauche": "Le soir doit commencer après la fin du midi.",
+      "aucunService": "Choisissez au moins un repas servi.",
+      "couleurs": "Choisissez les deux couleurs."
     }
   }
 }

@@ -47,6 +47,26 @@ export async function peutRecevoirQrClient(utilisateurId: string): Promise<boole
 }
 
 /**
+ * Un gérant peut-il ajouter cette personne à son équipe et lui remettre un QR de connexion ?
+ * Non si elle est super-admin, gérante quelque part, ou dans l'équipe d'un AUTRE restaurant : le QR ouvre
+ * tout son compte, et donnerait donc accès à un espace qui n'est pas celui de ce gérant (règle absolue 1).
+ */
+export async function peutEtreDansEquipe(utilisateurId: string, restaurantId: string): Promise<boolean> {
+  const protege = await db.utilisateur.findFirst({
+    where: {
+      id: utilisateurId,
+      OR: [
+        { estSuperAdmin: true },
+        { membres: { some: { actif: true, role: Role.GERANT } } },
+        { membres: { some: { actif: true, role: { not: Role.CLIENT }, restaurantId: { not: restaurantId } } } },
+      ],
+    },
+    select: { id: true },
+  });
+  return protege === null;
+}
+
+/**
  * Crée un jeton de connexion à usage unique (sign-in token Clerk) pour un utilisateur.
  * Les jetons encore en attente de cet utilisateur sont annulés d'abord.
  * Si la personne fait partie de l'équipe du restaurant, son organisation est activée à la connexion.
