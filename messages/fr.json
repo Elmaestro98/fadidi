@@ -62,7 +62,8 @@
     "vueGlobale": "Vue globale",
     "restaurants": "Restaurants",
     "connexion": "Connexion",
-    "accesRefuse": "Accès refusé"
+    "accesRefuse": "Accès refusé",
+    "repasServis": "Repas servis"
   },
   "connexion": {
     "titre": "Connexion",
@@ -415,7 +416,8 @@
       "variation": "{n, plural, one {# repas} other {# repas}}",
       "par": "par {nom}",
       "debut": "Début",
-      "connexion": "Numéros et connexion"
+      "connexion": "Numéros et connexion",
+      "repasAnnule": "Annulé"
     },
     "commence": "Dès le {date}"
   },
@@ -779,6 +781,60 @@
     "essai": {
       "aide": "Essai sans caméra : copiez une capture du QR, puis faites Ctrl + V ici.",
       "illisible": "Aucun QR trouvé dans l'image collée. Reprenez la capture avec tout le carré blanc."
+    },
+    "annulerCeRepas": "Une erreur ? Annuler ce repas"
+  },
+  "rechercheServeur": {
+    "titre": "Chercher un client",
+    "retour": "Retour au scanner",
+    "champ": "Nom ou téléphone",
+    "chercher": "Chercher",
+    "recents": "Venus récemment",
+    "aucunRecent": "Cherchez un client par son nom ou son numéro.",
+    "trouves": "{n, plural, =0 {Aucun client trouvé. Essayez son numéro.} one {# client trouvé.} other {# clients trouvés.}}",
+    "precisez": "Les {n} premiers sont affichés : précisez le nom.",
+    "reste": "Reste {n} sur {total}",
+    "suivant": "Abonnement suivant déjà payé : {n} repas",
+    "illimite": "Repas illimités",
+    "expire": "Expiré le {date}, à renouveler",
+    "epuise": "Plus de repas, à renouveler",
+    "aucunAbonnement": "Aucun abonnement",
+    "valider": "Valider 1 repas",
+    "confirmer": "Confirmer",
+    "validerPour": "Valider 1 repas pour {nom}",
+    "confirmerDe": "Confirmer le repas de {nom}",
+    "retourListe": "Retour à la liste",
+    "trace": "Chaque repas validé ici est noté avec votre nom et l'heure."
+  },
+  "repasServis": {
+    "titre": "Repas servis",
+    "retour": "Retour au scanner",
+    "total": "{n, plural, =0 {Aucun repas validé aujourd'hui.} one {# repas validé par vous aujourd'hui.} other {# repas validés par vous aujourd'hui.}}",
+    "manuel": "Sans téléphone",
+    "annule": "Annulé",
+    "annuler": "Annuler ce repas",
+    "pourquoi": "Pourquoi annuler ?",
+    "motifs": {
+      "mauvaisClient": "Mauvais client",
+      "doublon": "Validé deux fois",
+      "nonServi": "Repas non servi",
+      "autre": "Autre raison"
+    },
+    "precision": "Précisez la raison",
+    "confirmer": "Confirmer l'annulation",
+    "motifEcrit": "Repas annulé : {motif}",
+    "aide": "Un repas peut être annulé pendant 5 minutes. Ensuite, demandez au gérant. Le gérant voit chaque annulation.",
+    "erreurs": {
+      "motif": "Choisissez une raison.",
+      "precision": "Précisez la raison en quelques mots.",
+      "tropTard": "Plus de 5 minutes ont passé. Demandez au gérant de corriger le compteur.",
+      "impossible": "Ce repas ne peut pas être annulé ici. Demandez au gérant."
     }
+  },
+  "confirmation": {
+    "reste": "{n, plural, =0 {C'était votre dernier repas} one {Reste # repas} other {Reste # repas}}",
+    "illimite": "Repas illimités",
+    "chez": "Bon appétit chez {restaurant}",
+    "fermer": "Fermer"
   }
 }

@@ -2,18 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Flashlight, FlashlightOff, Search } from "lucide-react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { ReponseScan } from "@/lib/scan/types";
 import { Bouton } from "@/components/ui/bouton";
 import { Message } from "@/components/ui/message";
-import { ResultatScan } from "@/components/ui/resultat-scan";
+import { envoyerScan, type Resultat } from "../envoyer-scan";
+import { ResultatPleinEcran } from "../resultat-plein-ecran";
 import { creerLecteur, type Lecteur } from "./lecteur";
 
-type Etat = { phase: "vise" } | { phase: "envoi" } | { phase: "resultat"; reponse: ReponseScan } | { phase: "erreur"; cle: "reseau" | "session" };
+type Etat = { phase: "vise" } | { phase: "envoi" } | { phase: "resultat"; resultat: Resultat };
 type ErreurCamera = "refusee" | "absente" | "nonSecurisee";
 
 const PAUSE_MS = 150;
-const DELAI_MS = 12_000;
 /** Sans webcam, en développement seulement : coller une capture du QR remplace la caméra. */
 const ESSAI_PAR_COLLAGE = process.env.NODE_ENV === "development";
 
@@ -36,19 +36,12 @@ export function Scanner({ restaurant, servis: servisAuDepart }: { restaurant: st
   const envoyer = useCallback(async (code: string) => {
     occupe.current = true;
     setEtat({ phase: "envoi" });
-    try {
-      const reponse = await fetch("/api/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }), signal: AbortSignal.timeout(DELAI_MS) });
-      if (reponse.status === 401) return setEtat({ phase: "erreur", cle: "session" });
-      if (!reponse.ok) return setEtat({ phase: "erreur", cle: "reseau" });
-      const resultat = (await reponse.json()) as ReponseScan;
-      if (resultat.ok) {
-        dernierAccepte.current = code;
-        setServis((n) => n + 1);
-      }
-      setEtat({ phase: "resultat", reponse: resultat });
-    } catch {
-      setEtat({ phase: "erreur", cle: "reseau" });
+    const resultat = await envoyerScan({ code });
+    if (resultat.ok) {
+      dernierAccepte.current = code;
+      setServis((n) => n + 1);
     }
+    setEtat({ phase: "resultat", resultat });
   }, []);
 
   useEffect(() => {
@@ -130,7 +123,6 @@ export function Scanner({ restaurant, servis: servisAuDepart }: { restaurant: st
     }
   }
 
-  const resultat = etat.phase === "resultat" ? etat.reponse : null;
   return (
     <div className="flex min-h-dvh flex-col gap-5 px-4 pt-6 pb-5">
       <header className="flex items-end justify-between gap-4 px-2">
@@ -138,10 +130,10 @@ export function Scanner({ restaurant, servis: servisAuDepart }: { restaurant: st
           <p className="truncate">{restaurant}</p>
           <h1 className="text-titre">{t("titre")}</h1>
         </div>
-        <p className="shrink-0 text-right font-titre">
+        <Link href="/today" className="shrink-0 text-right font-titre">
           <span className="block text-titre font-semibold text-accent tabular-nums">{servis}</span>
-          <span className="text-petit">{t("servis", { n: servis })}</span>
-        </p>
+          <span className="text-petit underline">{t("servis", { n: servis })}</span>
+        </Link>
       </header>
 
       <div className="flex flex-1 flex-col items-center justify-center gap-5">
@@ -187,38 +179,7 @@ export function Scanner({ restaurant, servis: servisAuDepart }: { restaurant: st
         )}
       </div>
 
-      {(resultat || etat.phase === "erreur") && (
-        <div className={`fixed inset-0 z-10 flex flex-col justify-between gap-4 overflow-y-auto p-4 ${resultat?.ok ? "bg-success text-success-content" : "bg-error text-error-content"}`}>
-          <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4">
-            {resultat?.ok ? (
-              <>
-                <ResultatScan statut="accepte" detail={resultat.nom} complement={t("verifiez")} />
-                <p className="text-center font-titre font-semibold">
-                  {resultat.restants === null ? (
-                    <span className="text-titre">{t("illimite")}</span>
-                  ) : (
-                    <>
-                      <span className="block text-geant tabular-nums">{resultat.restants}</span>
-                      <span className="text-sous-titre">{t("restants", { n: resultat.restants, total: resultat.total ?? 0 })}</span>
-                    </>
-                  )}
-                </p>
-              </>
-            ) : resultat ? (
-              <ResultatScan
-                statut="refuse"
-                detail={resultat.quand ? t(`refus.${resultat.motif}Quand` as "refus.expireQuand", { quand: resultat.quand }) : t(`refus.${resultat.motif}`)}
-                complement={[resultat.nom, t(`suite.${resultat.motif}`)].filter(Boolean).join(". ")}
-              />
-            ) : (
-              etat.phase === "erreur" && <ResultatScan statut="refuse" detail={t(`erreurs.${etat.cle}`)} complement={t(`erreurs.${etat.cle}Suite`)} />
-            )}
-          </div>
-          <button type="button" onClick={suivant} autoFocus className="btn mx-auto w-full max-w-md border-0 bg-success-content btn-lg font-titre text-base-content" data-theme="fadidi">
-            {t("suivant")}
-          </button>
-        </div>
-      )}
+      {etat.phase === "resultat" && <ResultatPleinEcran resultat={etat.resultat} suivant={t("suivant")} onSuivant={suivant} />}
     </div>
   );
 }

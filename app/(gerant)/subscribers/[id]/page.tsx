@@ -49,7 +49,7 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
       where: { restaurantId: restaurant.id, clientId: id },
       orderBy: { dateHeure: "desc" },
       take: NB_REPAS,
-      select: { id: true, dateHeure: true, creneau: true, mode: true, serveur: { select: { nom: true } } },
+      select: { id: true, dateHeure: true, creneau: true, mode: true, serveur: { select: { nom: true } }, corrections: { select: { id: true }, take: 1 } },
     }),
     db.paiement.findMany({ where: duClient, orderBy: { payeLe: "desc" }, include: { encaissePar: { select: { nom: true } }, abonnement: { select: { nomFormule: true } } } }),
     db.correction.findMany({ where: duClient, orderBy: { createdAt: "desc" }, include: { auteur: { select: { nom: true } }, abonnement: { select: { nomFormule: true } } } }),
@@ -169,7 +169,7 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
               <Ligne
                 key={x.id}
                 titre={formaterMoment(x.dateHeure)}
-                detail={t("fiche.repasLigne", { serveur: x.serveur.nom }) + (x.mode === "MANUEL" ? ` · ${t("fiche.manuel")}` : "")}
+                detail={t("fiche.repasLigne", { serveur: x.serveur.nom }) + (x.mode === "MANUEL" ? ` · ${t("fiche.manuel")}` : "") + (x.corrections.length > 0 ? ` · ${t("fiche.repasAnnule")}` : "")}
                 valeur={t(`fiche.creneaux.${x.creneau}`)}
               />
             ))}

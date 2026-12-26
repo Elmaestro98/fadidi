@@ -6,11 +6,11 @@ import { exigerEquipe } from "@/lib/auth/espaces";
 // Téléphone. Chaque écran choisit son fond (scanner en vert nuit, recherche en crème).
 export default async function ServeurLayout({ children }: { children: React.ReactNode }) {
   await exigerEquipe("serveur");
-  // Seuls les textes du scanner partent dans le téléphone, pas tout le fichier.
-  const { scan, ui } = await getMessages();
+  // Seuls les textes de cet espace partent dans le téléphone, pas tout le fichier.
+  const { rechercheServeur, repasServis, scan, ui } = await getMessages();
   return (
     <div className="mx-auto min-h-dvh max-w-md">
-      <NextIntlClientProvider messages={{ scan, ui }}>{children}</NextIntlClientProvider>
+      <NextIntlClientProvider messages={{ rechercheServeur, repasServis, scan, ui }}>{children}</NextIntlClientProvider>
     </div>
   );
 }

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
 import { lireAccueil } from "@/lib/abonnements/client";
 import { exigerClient } from "@/lib/auth/espaces";
 import { Ambiance } from "@/components/ui/ambiance";
 import { Bouton } from "@/components/ui/bouton";
 import { Pastille } from "@/components/ui/pastille";
 import { ChoixRestaurant } from "../choix-restaurant";
+import { ConfirmationRepas } from "./confirmation-repas";
 import { QrRepas } from "./qr-repas";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function MonQrPage({ searchParams }: { searchParams: Promise<{ restaurant?: string | string[] }> }) {
   const { utilisateur, restaurants } = await exigerClient();
   const t = await getTranslations("monQr");
+  const { confirmation, ui } = await getMessages();
   const { restaurant: slug } = await searchParams;
   const restaurant = restaurants.find((r) => r.slug === slug) ?? restaurants[0];
   // Ancien abonnement épuisé, suivant déjà payé : le scan le démarre tout de suite, il faut donc le QR.
@@ -26,6 +29,10 @@ export default async function MonQrPage({ searchParams }: { searchParams: Promis
   return (
     // Plein écran vert : on annule les marges du gabarit de l'espace client.
     <Ambiance nom="marque" className="-mx-4 -mt-6 -mb-28 flex min-h-dvh flex-col gap-5 px-4 pt-6 pb-32">
+      {/* Hors de la partie QR : après le dernier repas, le QR disparaît mais la confirmation doit rester. */}
+      <NextIntlClientProvider messages={{ confirmation, ui }}>
+        <ConfirmationRepas />
+      </NextIntlClientProvider>
       <header className="flex items-center gap-3 px-2">
         <Pastille nom={utilisateur.nom} ton="ambre" />
         <div className="min-w-0 flex-1">
