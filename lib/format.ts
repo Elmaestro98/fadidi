@@ -76,3 +76,10 @@ const jourCourt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", d
 export function formaterJourCourt(date: Date): string {
   return jourCourt.format(date);
 }
+
+const dateChiffres = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", day: "2-digit", month: "2-digit", year: "numeric" });
+
+/** Date en chiffres, pour les tableaux serrés des exports : « 26/12/2026 ». */
+export function formaterDateCourte(date: Date): string {
+  return dateChiffres.format(date);
+}

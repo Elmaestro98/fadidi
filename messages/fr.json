@@ -908,5 +908,97 @@
       "6": "sam.",
       "7": "dim."
     }
+  },
+  "exports": {
+    "titre": "Exports",
+    "aide": "Téléchargez vos chiffres pour votre comptabilité ou vos archives.",
+    "quoi": "Que voulez-vous exporter ?",
+    "types": {
+      "repas": {
+        "titre": "Repas servis",
+        "aide": "Chaque repas : client, heure, serveur"
+      },
+      "encaissements": {
+        "titre": "Encaissements",
+        "aide": "Chaque paiement et remboursement"
+      },
+      "abonnes": {
+        "titre": "Abonnés",
+        "aide": "La liste d'aujourd'hui, avec les repas restants"
+      }
+    },
+    "periode": "Période",
+    "periodes": {
+      "mois": "Ce mois-ci",
+      "moisDernier": "Le mois dernier",
+      "semaine": "7 derniers jours"
+    },
+    "debut": "Du",
+    "fin": "Au",
+    "telecharger": "Télécharger",
+    "formats": "Excel pour trier et calculer, PDF pour imprimer",
+    "excel": "Excel",
+    "pdf": "PDF",
+    "confidentiel": "Ces fichiers contiennent des noms et des numéros de clients : ne les partagez pas. Chaque export est noté au journal.",
+    "pret": "Fichier téléchargé : {nom}",
+    "duAu": "Du {debut} au {fin}",
+    "auJour": "Au {date}",
+    "creation": "Créé le {moment} par {nom}. Données confidentielles.",
+    "colonnes": {
+      "date": "Date",
+      "heure": "Heure",
+      "service": "Service",
+      "client": "Client",
+      "telephone": "Téléphone",
+      "telephone2": "2e numéro",
+      "formule": "Formule",
+      "serviPar": "Servi par",
+      "validation": "Validation",
+      "etat": "État",
+      "nature": "Nature",
+      "moyen": "Moyen",
+      "reference": "Référence",
+      "encaissePar": "Encaissé par",
+      "montant": "Montant (FCFA)",
+      "statut": "Statut",
+      "restants": "Repas restants",
+      "achetes": "Repas achetés",
+      "debut": "Début",
+      "fin": "Fin"
+    },
+    "creneaux": {
+      "MIDI": "Midi",
+      "SOIR": "Soir"
+    },
+    "modes": {
+      "SCAN": "QR",
+      "MANUEL": "Sans téléphone"
+    },
+    "natures": {
+      "ENCAISSEMENT": "Encaissement",
+      "REMBOURSEMENT": "Remboursement"
+    },
+    "valide": "Validé",
+    "annule": "Annulé",
+    "illimite": "Illimité",
+    "sansAbonnement": "Aucun",
+    "resume": {
+      "servis": "Repas servis",
+      "annules": "Repas annulés",
+      "manuels": "Validés sans téléphone",
+      "net": "Total net",
+      "rembourses": "Remboursé, déjà déduit",
+      "clients": "Clients",
+      "enCours": "Avec un abonnement en cours",
+      "sansEnCours": "Sans abonnement en cours"
+    },
+    "erreurs": {
+      "acces": "Vous n'êtes plus connecté. Reconnectez-vous, puis réessayez.",
+      "periode": "Vérifiez les dates : le début avant la fin, et un an au plus.",
+      "vide": "Il n'y a rien à exporter pour ce choix.",
+      "trop": "Il y a trop de lignes. Choisissez une période plus courte, ou Excel au lieu du PDF.",
+      "serveur": "Le fichier n'a pas pu être créé. Réessayez dans un instant.",
+      "reseau": "Pas de réponse. Vérifiez votre connexion, puis réessayez."
+    }
   }
 }

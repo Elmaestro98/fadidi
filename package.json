@@ -20,6 +20,8 @@
     "@prisma/client": "~6.5.0",
     "@upstash/redis": "^1.41.1",
     "barcode-detector": "^3.2.6",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "lucide-react": "^1.95.0",
     "next": "15.5.31",
     "next-intl": "^4.17.4",
@@ -28,6 +30,7 @@
     "react-dom": "~19.1",
     "recharts": "^3.11.3",
     "server-only": "^0.0.1",
+    "write-excel-file": "^4.1.23",
     "zod": "^4.6.7"
   },
   "devDependencies": {
