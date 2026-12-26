@@ -475,7 +475,7 @@
       "portee": "Fermé",
       "motif": "Motif",
       "precision": "Précision (facultatif)",
-      "precisionAide": "Par exemple : peinture de la salle."
+      "precisionAide": "Visible par vos clients. Par exemple : peinture de la salle."
     },
     "periode": "Du {debut} au {fin}",
     "apercu": "{n, plural, =0 {Aucun abonnement concerné pour l'instant.} one {# abonnement sera prolongé.} other {# abonnements seront prolongés.}}",
@@ -626,5 +626,51 @@
       "aucunService": "Choisissez au moins un repas servi.",
       "couleurs": "Choisissez les deux couleurs."
     }
+  },
+  "accueilClient": {
+    "bonjour": "Bonjour {prenom}",
+    "mesRestaurants": "Mes restaurants",
+    "jusquau": "Jusqu'au {date}",
+    "joursGagnes": "({n, plural, one {+# jour, fermeture} other {+# jours, fermeture}})",
+    "restants": "{n, plural, =0 {repas restant} one {repas restant} other {repas restants}} sur {total}",
+    "illimite": "Repas illimités",
+    "repasDuJour": "Aujourd'hui : {n, plural, =0 {aucun repas pris} one {# repas pris} other {# repas pris}} sur {max}",
+    "afficherQr": "Afficher mon QR",
+    "aVenir": "Ensuite",
+    "aVenirDates": "Du {debut} au {fin}",
+    "fermeture": {
+      "unJour": {
+        "JOURNEE": "Fermé le {date}",
+        "MIDI": "Fermé le {date} à midi",
+        "SOIR": "Fermé le {date} au soir"
+      },
+      "periode": {
+        "JOURNEE": "Fermé du {debut} au {fin}",
+        "MIDI": "Fermé à midi du {debut} au {fin}",
+        "SOIR": "Fermé le soir du {debut} au {fin}"
+      },
+      "nouvelleFin": "Votre abonnement est prolongé : il va jusqu'au {date}."
+    },
+    "termine": {
+      "EPUISE": "Vous avez pris tous vos repas",
+      "EXPIRE": "Votre abonnement est terminé",
+      "aucun": "Pas encore d'abonnement",
+      "detail": "{formule}, jusqu'au {date}",
+      "renouveler": "Pour continuer, passez au comptoir de {restaurant}."
+    }
+  },
+  "historique": {
+    "moisPrecedent": "Mois précédent",
+    "moisSuivant": "Mois suivant",
+    "pris": "{n, plural, =0 {Aucun repas pris} one {# repas pris} other {# repas pris}}",
+    "aucunRepas": "Aucun repas ce mois-ci.",
+    "creneaux": {
+      "MIDI": "Midi",
+      "SOIR": "Soir"
+    },
+    "annule": "Annulé",
+    "paiements": "Paiements",
+    "aucunPaiement": "Aucun paiement.",
+    "remboursement": "Remboursement : {formule}"
   }
 }

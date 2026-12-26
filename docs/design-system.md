@@ -69,6 +69,7 @@ Espacements sur la grille de 4 px de Tailwind : 4 (icône–texte), 8 (élément
 | `Champ` | libellé toujours visible, aide et erreur reliées au champ |
 | `Carte` | tons surface, marque, atténué ; `grande` pour le bloc vedette |
 | `Badge` | neutre, ambre, succès, erreur |
+| `JetonsRepas` | un rond par repas, plein s'il reste à prendre (accueil client) ; 40 au plus |
 | `Selection` | liste déroulante avec libellé, même forme que `Champ` |
 | `Pastille` | initiales d'une personne : neutre, ambre ; normale ou grande |
 | `CompteurRepas` | chiffre des repas restants et barre de progression |

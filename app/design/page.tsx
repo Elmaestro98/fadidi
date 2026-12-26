@@ -7,6 +7,7 @@ import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
 import { Champ } from "@/components/ui/champ";
 import { CompteurRepas } from "@/components/ui/compteur-repas";
+import { JetonsRepas } from "@/components/ui/jetons-repas";
 import { Message } from "@/components/ui/message";
 import { Pastille } from "@/components/ui/pastille";
 import { ResultatScan } from "@/components/ui/resultat-scan";
@@ -133,6 +134,7 @@ export default async function DesignPage() {
 
             <Section titre={t("sections.compteur")}>
               <CompteurRepas restants={3} total={20} taille="geant" />
+              <JetonsRepas restants={3} total={20} />
             </Section>
 
             <Section titre={t("sections.messages")}>

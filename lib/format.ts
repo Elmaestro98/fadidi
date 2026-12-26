@@ -32,6 +32,11 @@ export function formaterJour(date: Date): string {
 
 const heure = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", hour: "2-digit", minute: "2-digit" });
 
+/** Heure seule : « 13:22 ». */
+export function formaterHeure(date: Date): string {
+  return heure.format(date);
+}
+
 /** Jour et heure d'un repas ou d'un paiement : « 26 décembre, 13:22 ». */
 export function formaterMoment(date: Date): string {
   return `${jourMois.format(date)}, ${heure.format(date)}`;
