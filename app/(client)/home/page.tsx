@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CalendarOff, QrCode } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { lireAccueil } from "@/lib/abonnements/client";
@@ -11,6 +10,7 @@ import { Ambiance } from "@/components/ui/ambiance";
 import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
 import { JetonsRepas } from "@/components/ui/jetons-repas";
+import { ChoixRestaurant } from "../choix-restaurant";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages");
@@ -35,20 +35,7 @@ export default async function AccueilPage({ searchParams }: { searchParams: Prom
         <Logo variante="vert" largeur={88} priority />
       </header>
 
-      {restaurants.length > 1 && (
-        <nav aria-label={t("mesRestaurants")} className="flex flex-wrap gap-2">
-          {restaurants.map((r) => (
-            <Link
-              key={r.id}
-              href={`/home?restaurant=${encodeURIComponent(r.slug)}`}
-              aria-current={r.id === restaurant.id ? "page" : undefined}
-              className={`flex min-h-11 items-center rounded-full px-4 font-titre font-semibold ${r.id === restaurant.id ? "bg-accent text-accent-content" : "bg-base-200"}`}
-            >
-              {r.nom}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <ChoixRestaurant page="/home" restaurants={restaurants} choisi={restaurant} />
 
       {fermetures.map((f) => {
         const nom = f.precision ?? tMotifs(f.motif);
@@ -92,7 +79,7 @@ export default async function AccueilPage({ searchParams }: { searchParams: Prom
           )}
           <p>{t("repasDuJour", { n: a.repasDuJour, max: a.maxParJour })}</p>
           {i === 0 && (
-            <Bouton href="/my-qr" variante="secondaire" taille="grand" pleineLargeur>
+            <Bouton href={`/my-qr?restaurant=${encodeURIComponent(restaurant.slug)}`} variante="secondaire" taille="grand" pleineLargeur>
               <QrCode aria-hidden size={22} />
               {t("afficherQr")}
             </Bouton>

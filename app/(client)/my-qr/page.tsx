@@ -1,13 +1,67 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { EcranVide } from "@/components/ecran-vide";
+import { lireAccueil } from "@/lib/abonnements/client";
+import { exigerClient } from "@/lib/auth/espaces";
+import { formaterDate } from "@/lib/format";
+import { Ambiance } from "@/components/ui/ambiance";
+import { Bouton } from "@/components/ui/bouton";
+import { Pastille } from "@/components/ui/pastille";
+import { ChoixRestaurant } from "../choix-restaurant";
+import { QrRepas } from "./qr-repas";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages");
   return { title: t("monQr") };
 }
 
-export default async function Page() {
-  const t = await getTranslations();
-  return <EcranVide titre={t("pages.monQr")} message={t("commun.bientot", { lot: 5 })} />;
+/** « Mon QR code » : le code que le serveur scanne à chaque repas (F-03, maquette client/02). */
+export default async function MonQrPage({ searchParams }: { searchParams: Promise<{ restaurant?: string | string[] }> }) {
+  const { utilisateur, restaurants } = await exigerClient();
+  const t = await getTranslations("monQr");
+  const { restaurant: slug } = await searchParams;
+  const restaurant = restaurants.find((r) => r.slug === slug) ?? restaurants[0];
+  const { actifs, aVenir } = await lireAccueil(utilisateur.id, restaurant.id);
+  const courant = actifs.at(0);
+
+  return (
+    // Plein écran vert : on annule les marges du gabarit de l'espace client.
+    <Ambiance nom="marque" className="-mx-4 -mt-6 -mb-28 flex min-h-dvh flex-col gap-5 px-4 pt-6 pb-32">
+      <header className="flex items-center gap-3 px-2">
+        <Pastille nom={utilisateur.nom} ton="ambre" />
+        <div className="min-w-0 flex-1">
+          <h1 className="font-titre text-sous-titre font-semibold break-words">{utilisateur.nom}</h1>
+          <p>{restaurant.nom}</p>
+        </div>
+        {courant && courant.repasRestants !== null && (
+          <p className="text-right font-titre">
+            <span className="block text-titre font-semibold text-accent tabular-nums">{courant.repasRestants}</span>
+            <span className="text-petit">{t("repas", { n: courant.repasRestants })}</span>
+          </p>
+        )}
+      </header>
+
+      <ChoixRestaurant page="/my-qr" restaurants={restaurants} choisi={restaurant} />
+
+      {courant ? (
+        <>
+          <Ambiance nom="claire" as="section" className="rounded-bloc bg-surface p-4">
+            <QrRepas
+              restaurantId={restaurant.id}
+              textes={{ image: t("image"), preparation: t("preparation"), nouveau: String(t.raw("nouveau")), erreur: t("erreur"), reessayer: t("reessayer") }}
+            />
+          </Ambiance>
+          <div className="text-center">
+            <p className="font-titre text-sous-titre font-semibold">{t("montrez")}</p>
+            <p>{t("horsLigne")}</p>
+          </div>
+        </>
+      ) : (
+        <section className="flex flex-col items-center gap-4 pt-10 text-center">
+          <h2 className="text-titre">{t("aucun")}</h2>
+          <p>{aVenir.length > 0 ? t("commence", { date: formaterDate(aVenir[0].dateDebut) }) : t("renouveler", { restaurant: restaurant.nom })}</p>
+          <Bouton href={`/home?restaurant=${encodeURIComponent(restaurant.slug)}`}>{t("accueil")}</Bouton>
+        </section>
+      )}
+    </Ambiance>
+  );
 }

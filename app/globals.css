@@ -187,6 +187,13 @@
  * Les jetons de l'ambiance claire, réglés pour les ambiances sombres : les composants qui écrivent
  * text-texte-doux ou bg-surface restent lisibles partout sans rien changer.
  */
+/* Zone claire posée dans une zone sombre (QR sur fond vert) : sans ceci, elle hériterait des jetons sombres. */
+[data-theme="fadidi"] {
+  --color-surface: #ffffff;
+  --color-texte-doux: #4b6359;
+  --color-ligne: #e3d8c6;
+  --color-marque: #12392e;
+}
 [data-theme="fadidi-marque"] {
   --color-surface: #1d4b3e; /* carte sur vert ; crème dessus 9,0:1 */
   --color-texte-doux: #b8c9c1; /* 7,4:1 sur vert, 5,7:1 sur carte */

@@ -672,5 +672,19 @@
     "paiements": "Paiements",
     "aucunPaiement": "Aucun paiement.",
     "remboursement": "Remboursement : {formule}"
+  },
+  "monQr": {
+    "repas": "{n, plural, =0 {repas} one {repas} other {repas}}",
+    "image": "QR code de votre repas",
+    "preparation": "Préparation du code…",
+    "nouveau": "Nouveau code dans {n} s",
+    "erreur": "Le code n'a pas pu s'afficher. Vérifiez votre connexion.",
+    "reessayer": "Réessayer",
+    "montrez": "Montrez ce code au serveur",
+    "horsLigne": "Gardez cette page ouverte : le code marche même sans connexion.",
+    "aucun": "Pas de repas à prendre",
+    "commence": "Votre abonnement commence le {date}. Votre code s'affichera ce jour-là.",
+    "renouveler": "Pour prendre un abonnement, passez au comptoir de {restaurant}.",
+    "accueil": "Retour à l'accueil"
   }
 }

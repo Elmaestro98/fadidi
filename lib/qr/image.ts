@@ -1,4 +1,3 @@
-import "server-only";
 import QRCode from "qrcode";
 
 export type ImageQr = {
@@ -12,8 +11,8 @@ export type ImageQr = {
 const MARGE = 4;
 
 /**
- * Dessine un QR code sur le serveur, sous forme de tracé SVG : le navigateur ne charge aucune
- * bibliothèque. Correction « L » : l'écran n'est jamais abîmé, et les carrés sont plus gros à scanner.
+ * Dessine un QR code sous forme de tracé SVG. Sur le serveur pour les QR de connexion ; dans le téléphone
+ * seulement pour le QR repas, qui doit se redessiner sans réseau. Correction « L » : l'écran n'est jamais abîmé, et les carrés sont plus gros à scanner.
  */
 export function dessinerQr(texte: string): ImageQr {
   const { modules } = QRCode.create(texte, { errorCorrectionLevel: "L" });
