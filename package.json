@@ -9,7 +9,7 @@
     "lint": "eslint",
     "prisma": "node --env-file=.env.local node_modules/prisma/build/index.js",
     "db:test": "node --env-file=.env.local node_modules/prisma/build/index.js db execute --schema prisma/schema.prisma --file prisma/test-connexion.sql",
-    "postinstall": "prisma generate",
+    "postinstall": "prisma generate && node scripts/copier-lecteur-qr.mjs",
     "acces": "tsx --env-file=.env.local --tsconfig scripts/tsconfig.json scripts/acces.ts",
     "test": "tsx --tsconfig scripts/tsconfig.json --test \"lib/**/*.test.ts\""
   },
@@ -19,6 +19,7 @@
     "@clerk/nextjs": "^7.15.3",
     "@prisma/client": "~6.5.0",
     "@upstash/redis": "^1.41.1",
+    "barcode-detector": "^3.2.6",
     "lucide-react": "^1.95.0",
     "next": "15.5.31",
     "next-intl": "^4.17.4",

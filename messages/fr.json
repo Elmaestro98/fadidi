@@ -658,7 +658,8 @@
       "aucun": "Pas encore d'abonnement",
       "detail": "{formule}, jusqu'au {date}",
       "renouveler": "Pour continuer, passez au comptoir de {restaurant}."
-    }
+    },
+    "demarreAuRepas": "Il démarre dès votre prochain repas."
   },
   "historique": {
     "moisPrecedent": "Mois précédent",
@@ -684,7 +685,6 @@
     "montrez": "Montrez ce code au serveur",
     "horsLigne": "Gardez cette page ouverte : le code marche même sans connexion.",
     "aucun": "Pas de repas à prendre",
-    "commence": "Votre abonnement commence le {date}. Votre code s'affichera ce jour-là.",
     "renouveler": "Pour prendre un abonnement, passez au comptoir de {restaurant}.",
     "accueil": "Retour à l'accueil"
   },
@@ -721,5 +721,64 @@
     "deconnexion": "Se déconnecter",
     "deconnexionAide": "Pour vous reconnecter, il faudra passer au comptoir et scanner un nouveau code.",
     "deconnexionConfirmer": "Me déconnecter quand même"
+  },
+  "scan": {
+    "titre": "Scanner",
+    "servis": "{n, plural, =0 {repas servi} one {repas servi} other {repas servis}}",
+    "visez": "Visez le QR du client",
+    "envoi": "Vérification…",
+    "chercher": "Chercher un client",
+    "lampe": "Lampe",
+    "suivant": "Scanner le suivant",
+    "verifiez": "Vérifiez que c'est bien la personne",
+    "illimite": "Repas illimités",
+    "restants": "{n, plural, =0 {repas restant} one {repas restant} other {repas restants}} sur {total}",
+    "camera": {
+      "image": "Image de la caméra",
+      "refusee": "La caméra est bloquée. Autorisez-la dans les réglages du navigateur, puis réessayez.",
+      "absente": "La caméra ne démarre pas. Fermez les autres applications qui l'utilisent, puis réessayez.",
+      "nonSecurisee": "La caméra ne marche que sur une adresse sécurisée (https).",
+      "reessayer": "Réessayer"
+    },
+    "refus": {
+      "codeInvalide": "Ce n'est pas un QR repas Fadidi",
+      "codePerime": "Code trop ancien",
+      "codeUtilise": "Code déjà utilisé",
+      "codeUtiliseQuand": "Repas déjà validé à {quand}",
+      "telephoneBloque": "Téléphone bloqué",
+      "autreRestaurant": "QR d'un autre restaurant",
+      "aucun": "Aucun abonnement",
+      "expire": "Abonnement expiré",
+      "expireQuand": "Abonnement expiré le {quand}",
+      "ferme": "Restaurant fermé sur ce créneau",
+      "creneau": "Formule non valable pour ce service",
+      "maxParJour": "Maximum du jour déjà atteint",
+      "epuise": "Plus aucun repas",
+      "tropVite": "Trop de scans en une minute"
+    },
+    "suite": {
+      "codeInvalide": "Demandez au client d'ouvrir « Mon QR ».",
+      "codePerime": "Demandez au client d'afficher son code en direct, pas une photo.",
+      "codeUtilise": "Aucun nouveau repas décompté.",
+      "telephoneBloque": "Aucun repas décompté. Le client doit voir le gérant.",
+      "autreRestaurant": "Le client doit choisir votre restaurant dans « Mon QR ».",
+      "aucun": "Aucun repas décompté. Le client peut s'abonner à la caisse.",
+      "expire": "Aucun repas décompté. Le client peut renouveler à la caisse.",
+      "ferme": "Aucun repas décompté. Si vous êtes ouverts, le gérant peut annuler la fermeture.",
+      "creneau": "Aucun repas décompté.",
+      "maxParJour": "Aucun repas décompté.",
+      "epuise": "Aucun repas décompté. Le client peut renouveler à la caisse.",
+      "tropVite": "Attendez une minute, puis réessayez."
+    },
+    "erreurs": {
+      "reseau": "Pas de réponse",
+      "reseauSuite": "Vérifiez le réseau, puis scannez de nouveau. Un repas n'est jamais compté deux fois pour le même code.",
+      "session": "Vous n'êtes plus connecté",
+      "sessionSuite": "Demandez un nouveau QR de connexion au gérant."
+    },
+    "essai": {
+      "aide": "Essai sans caméra : copiez une capture du QR, puis faites Ctrl + V ici.",
+      "illisible": "Aucun QR trouvé dans l'image collée. Reprenez la capture avec tout le carré blanc."
+    }
   }
 }

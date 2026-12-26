@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { lireAccueil } from "@/lib/abonnements/client";
 import { exigerClient } from "@/lib/auth/espaces";
-import { formaterDate } from "@/lib/format";
 import { Ambiance } from "@/components/ui/ambiance";
 import { Bouton } from "@/components/ui/bouton";
 import { Pastille } from "@/components/ui/pastille";
@@ -20,8 +19,9 @@ export default async function MonQrPage({ searchParams }: { searchParams: Promis
   const t = await getTranslations("monQr");
   const { restaurant: slug } = await searchParams;
   const restaurant = restaurants.find((r) => r.slug === slug) ?? restaurants[0];
+  // Ancien abonnement épuisé, suivant déjà payé : le scan le démarre tout de suite, il faut donc le QR.
   const { actifs, aVenir } = await lireAccueil(utilisateur.id, restaurant.id);
-  const courant = actifs.at(0);
+  const courant = actifs.at(0) ?? aVenir.at(0);
 
   return (
     // Plein écran vert : on annule les marges du gabarit de l'espace client.
@@ -58,7 +58,7 @@ export default async function MonQrPage({ searchParams }: { searchParams: Promis
       ) : (
         <section className="flex flex-col items-center gap-4 pt-10 text-center">
           <h2 className="text-titre">{t("aucun")}</h2>
-          <p>{aVenir.length > 0 ? t("commence", { date: formaterDate(aVenir[0].dateDebut) }) : t("renouveler", { restaurant: restaurant.nom })}</p>
+          <p>{t("renouveler", { restaurant: restaurant.nom })}</p>
           <Bouton href={`/home?restaurant=${encodeURIComponent(restaurant.slug)}`}>{t("accueil")}</Bouton>
         </section>
       )}

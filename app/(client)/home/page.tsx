@@ -95,11 +95,20 @@ export default async function AccueilPage({ searchParams }: { searchParams: Prom
         </Carte>
       )}
 
-      {aVenir.map((a) => (
+      {aVenir.map((a, i) => (
         <Carte key={a.id} as="section">
           <h2 className="text-petit font-normal text-texte-doux">{t("aVenir")}</h2>
           <p className="font-titre font-semibold break-words">{a.nomFormule}</p>
           <p>{t("aVenirDates", { debut: formaterJour(a.dateDebut), fin: formaterJour(a.dateFin) })}</p>
+          {actifs.length === 0 && i === 0 && (
+            <div className="mt-3 flex flex-col gap-3">
+              <p>{t("demarreAuRepas")}</p>
+              <Bouton href={`/my-qr?restaurant=${encodeURIComponent(restaurant.slug)}`} taille="grand" pleineLargeur>
+                <QrCode aria-hidden size={22} />
+                {t("afficherQr")}
+              </Bouton>
+            </div>
+          )}
         </Carte>
       ))}
     </div>

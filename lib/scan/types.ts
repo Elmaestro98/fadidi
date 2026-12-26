@@ -1,0 +1,18 @@
+/** Réponse de /api/scan, partagée entre le serveur et l'écran du scanner. */
+export type MotifRefus =
+  | "codeInvalide"
+  | "codePerime"
+  | "codeUtilise"
+  | "telephoneBloque"
+  | "autreRestaurant"
+  | "aucun"
+  | "expire"
+  | "ferme"
+  | "creneau"
+  | "maxParJour"
+  | "epuise"
+  | "tropVite";
+
+export type ReponseScan =
+  | { ok: true; repasId: string; nom: string; formule: string; /** Null : repas illimités. */ restants: number | null; total: number | null }
+  | { ok: false; motif: MotifRefus; nom?: string; /** Date ou heure utile au motif, déjà mise en forme. */ quand?: string };

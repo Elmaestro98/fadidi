@@ -43,3 +43,6 @@ next-env.d.ts
 
 # dossier temporaire de l'installation, à supprimer
 /tmp-init/
+
+# Lecteur de QR copié par scripts/copier-lecteur-qr.mjs
+/public/lecteur-qr/
