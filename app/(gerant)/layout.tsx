@@ -11,7 +11,7 @@ export default async function GerantLayout({ children }: { children: React.React
   const { utilisateur, restaurant, role } = await exigerEquipe("gerant");
   const t = await getTranslations();
   // Seuls les textes des formulaires du gérant partent dans le navigateur, pas tout le fichier.
-  const { formules, ui } = await getMessages();
+  const { formules, ui, vente } = await getMessages();
   const icone = { "aria-hidden": true, size: 20 } as const;
   const liens = [
     { href: "/dashboard", label: t("navGerant.tableauDeBord"), icone: <LayoutDashboard {...icone} /> },
@@ -36,7 +36,7 @@ export default async function GerantLayout({ children }: { children: React.React
 
   return (
     <MenuLateral label={t("navGerant.label")} liens={liens} action={vendre} compte={compte}>
-      <NextIntlClientProvider messages={{ formules, ui }}>{children}</NextIntlClientProvider>
+      <NextIntlClientProvider messages={{ formules, ui, vente }}>{children}</NextIntlClientProvider>
     </MenuLateral>
   );
 }

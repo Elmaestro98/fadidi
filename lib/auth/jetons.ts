@@ -22,10 +22,29 @@ const parametres = z.object({
 });
 
 export type JetonCree = {
+  /** Identifiant de la ligne JetonConnexion, pour suivre sa consommation. Ne permet pas de se connecter. */
+  id: string;
   /** Lien à mettre dans le QR ou le message. Contient le jeton : ne jamais le journaliser. */
   url: string;
   expireLe: Date;
+  dureeSecondes: number;
 };
+
+/**
+ * Un gérant peut-il remettre un QR de connexion à cette personne depuis l'écran de vente ?
+ * Non si elle fait partie d'une équipe (n'importe quel restaurant) ou si elle est super-admin : le QR
+ * ouvre le compte lié au numéro saisi, et donnerait donc accès à un espace de gestion.
+ */
+export async function peutRecevoirQrClient(utilisateurId: string): Promise<boolean> {
+  const protege = await db.utilisateur.findFirst({
+    where: {
+      id: utilisateurId,
+      OR: [{ estSuperAdmin: true }, { membres: { some: { actif: true, role: { not: Role.CLIENT } } } }],
+    },
+    select: { id: true },
+  });
+  return protege === null;
+}
 
 /**
  * Crée un jeton de connexion à usage unique (sign-in token Clerk) pour un utilisateur.
@@ -64,7 +83,7 @@ export async function creerJetonConnexion(entree: z.input<typeof parametres>): P
   });
 
   const expireLe = new Date(maintenant.getTime() + duree * 1000);
-  await db.$transaction(async (tx) => {
+  const id = await db.$transaction(async (tx) => {
     const jeton = await tx.jetonConnexion.create({
       data: { restaurantId, utilisateurId, canal, clerkTokenId: jetonClerk.id, creeParId, expireLe },
     });
@@ -72,11 +91,12 @@ export async function creerJetonConnexion(entree: z.input<typeof parametres>): P
       { restaurantId, auteurId: creeParId, action: "jeton.cree", cible: `JetonConnexion:${jeton.id}`, apres: { canal, utilisateurId, expireLe: expireLe.toISOString() } },
       tx,
     );
+    return jeton.id;
   });
 
   const url = new URL("/token", getEnv().APP_URL);
   url.searchParams.set("t", jetonClerk.token);
-  return { url: url.toString(), expireLe };
+  return { id, url: url.toString(), expireLe, dureeSecondes: duree };
 }
 
 /**

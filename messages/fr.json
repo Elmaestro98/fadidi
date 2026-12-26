@@ -245,5 +245,75 @@
       "introuvable": "Cette formule n'existe plus ou a déjà été retirée de la vente.",
       "general": "Enregistrement impossible. Vérifiez les champs en rouge."
     }
+  },
+  "vente": {
+    "etape1": "Étape 1 sur 2 : la vente",
+    "etape2": "Étape 2 sur 2 : connecter le client",
+    "client": "Client",
+    "nom": "Nom",
+    "telephone": "Téléphone, +221",
+    "formule": "Formule",
+    "aucuneFormule": "Aucune formule en vente. Créez d'abord une formule.",
+    "creerFormule": "Créer une formule",
+    "validite": "À prendre en {n} jours",
+    "validiteDuree": "Pendant {n} jours",
+    "creneaux": {
+      "MIDI": "midi",
+      "SOIR": "soir",
+      "MIDI_SOIR": "midi et soir"
+    },
+    "paiement": "Paiement reçu",
+    "moyens": {
+      "ESPECES": "Espèces",
+      "WAVE": "Wave",
+      "ORANGE_MONEY": "Orange Money",
+      "AUTRE": "Autre"
+    },
+    "paiementAide": "Encaissez d'abord, puis enregistrez : Fadidi ne prélève rien ici.",
+    "reference": "Référence du paiement (facultatif)",
+    "referenceAide": "Le numéro de transaction Wave ou Orange Money, pour le retrouver plus tard.",
+    "recapitulatif": "Récapitulatif",
+    "nouveauClient": "Nouveau client",
+    "repas": "{n, plural, one {repas} other {repas}}",
+    "illimite": "Illimité",
+    "jusquau": "Valable jusqu'au",
+    "moyen": "Paiement",
+    "total": "Total",
+    "choisir": "Choisissez une formule",
+    "enregistrer": "Enregistrer la vente",
+    "confirmation": {
+      "connu": "Ce numéro est déjà celui de {nom}. L'abonnement sera ajouté à son compte.",
+      "autre": "Ce numéro a déjà un compte Fadidi sous un autre nom. Vérifiez-le avec le client : l'abonnement sera ajouté à ce compte.",
+      "case": "J'ai vérifié le numéro avec le client"
+    },
+    "erreurs": {
+      "nom": "Donnez un nom de 2 à 80 caractères.",
+      "telephone": "Indiquez un numéro sénégalais, par exemple 77 654 32 10.",
+      "formuleId": "Choisissez une formule.",
+      "moyen": "Choisissez le moyen de paiement.",
+      "reference": "80 caractères au plus.",
+      "general": "Vente non enregistrée. Vérifiez les champs en rouge.",
+      "confirmer": "Vente non enregistrée : vérifiez d'abord le numéro.",
+      "formuleRetiree": "Vente non enregistrée : cette formule n'est plus en vente. Rechargez la page pour voir les formules à jour.",
+      "compte": "Vente non enregistrée : le compte du client n'a pas pu être créé. Vérifiez votre connexion et réessayez."
+    },
+    "qr": {
+      "enregistree": "Vente enregistrée",
+      "titre": "Le client scanne ce code",
+      "aide": "Son abonnement s'ouvre sur son téléphone, sans mot de passe. Code valable 10 minutes, une seule fois.",
+      "image": "QR code de connexion du client",
+      "preparation": "Préparation du code…",
+      "attente": "En attente du scan…",
+      "connecte": "Connecté sur le téléphone de {nom}",
+      "connecteAide": "Le client voit maintenant son abonnement. Vous pouvez passer à la vente suivante.",
+      "expire": "Ce code a expiré",
+      "expireAide": "La vente est bien enregistrée. Affichez un nouveau code quand le client est prêt.",
+      "erreur": "Le code n'a pas pu être créé",
+      "erreurAide": "La vente est bien enregistrée. Vérifiez votre connexion, puis réessayez.",
+      "equipe": "Pas de code pour ce compte",
+      "equipeAide": "La vente est bien enregistrée. {nom} fait partie d'une équipe et se connecte avec son compte habituel.",
+      "nouveau": "Afficher un nouveau code",
+      "nouvelleVente": "Nouvelle vente"
+    }
   }
 }

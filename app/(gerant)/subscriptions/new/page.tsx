@@ -1,13 +1,57 @@
 import type { Metadata } from "next";
+import { randomUUID } from "node:crypto";
 import { getTranslations } from "next-intl/server";
-import { EcranVide } from "@/components/ecran-vide";
+import { db } from "@/lib/db";
+import { exigerEquipe } from "@/lib/auth/espaces";
+import { dateFinSiVendue, lireFermeturesAVenir } from "@/lib/abonnements/vente";
+import { formaterDate, formaterFcfa } from "@/lib/format";
+import { Bouton } from "@/components/ui/bouton";
+import { Carte } from "@/components/ui/carte";
+import { FormulaireVente, type FormuleEnVente } from "./formulaire-vente";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("pages");
   return { title: t("vendre") };
 }
 
-export default async function Page() {
-  const t = await getTranslations();
-  return <EcranVide titre={t("pages.vendre")} message={t("commun.bientot", { lot: 4 })} />;
+/** Vendre un abonnement, étape 1 (F-42, maquette gerant/02). */
+export default async function VendrePage() {
+  const { restaurant } = await exigerEquipe("gerant");
+  const t = await getTranslations("vente");
+  const tPages = await getTranslations("pages");
+
+  const [formules, fermetures] = await Promise.all([
+    db.formule.findMany({ where: { restaurantId: restaurant.id, archiveeLe: null }, orderBy: { prixFcfa: "asc" } }),
+    lireFermeturesAVenir(restaurant.id),
+  ]);
+
+  const enVente: FormuleEnVente[] = formules.map((f) => {
+    const creneaux = t(`creneaux.${f.creneaux.length === 2 ? "MIDI_SOIR" : f.creneaux[0]}`);
+    const validite = t(f.nombreRepas === null ? "validiteDuree" : "validite", { n: f.dureeJours });
+    return {
+      id: f.id,
+      nom: f.nom,
+      detail: `${validite}, ${creneaux}`,
+      prix: formaterFcfa(f.prixFcfa),
+      nombreRepas: f.nombreRepas,
+      dateFin: formaterDate(dateFinSiVendue(f, fermetures).dateFin),
+    };
+  });
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header>
+        <h1 className="text-titre">{tPages("vendre")}</h1>
+        <p className="text-texte-doux">{t("etape1")}</p>
+      </header>
+      {enVente.length === 0 ? (
+        <Carte className="flex flex-col items-start gap-4">
+          <p>{t("aucuneFormule")}</p>
+          <Bouton href="/plans/new">{t("creerFormule")}</Bouton>
+        </Carte>
+      ) : (
+        <FormulaireVente cle={randomUUID()} restaurant={restaurant.nom} formules={enVente} />
+      )}
+    </div>
+  );
 }
