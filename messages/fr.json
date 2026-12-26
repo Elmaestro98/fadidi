@@ -119,7 +119,8 @@
       "compteur": "Compteur de repas",
       "messages": "Messages",
       "scan": "Résultat du scan",
-      "formats": "Formats"
+      "formats": "Formats",
+      "pastilles": "Pastilles"
     },
     "couleurs": {
       "fond": "Fond",
@@ -185,6 +186,9 @@
       "montant": "Montant",
       "nombre": "Nombre",
       "date": "Date"
+    },
+    "pastilles": {
+      "exemple": "Awa Diop"
     }
   },
   "formules": {
@@ -314,6 +318,107 @@
       "equipeAide": "La vente est bien enregistrée. {nom} fait partie d'une équipe et se connecte avec son compte habituel.",
       "nouveau": "Afficher un nouveau code",
       "nouvelleVente": "Nouvelle vente"
+    }
+  },
+  "abonnes": {
+    "actifs": "{n, plural, =0 {Aucun abonné actif} one {# abonné actif} other {# abonnés actifs}}",
+    "recherche": "Nom ou téléphone",
+    "rechercher": "Rechercher",
+    "effacer": "Effacer la recherche",
+    "filtres": {
+      "label": "Filtrer les abonnés",
+      "all": "Tous",
+      "active": "Actifs",
+      "expiring": "Expirent bientôt",
+      "inactive": "Inactifs",
+      "ended": "Terminés"
+    },
+    "aides": {
+      "all": "",
+      "active": "",
+      "expiring": "Leur abonnement se termine dans les 7 jours.",
+      "inactive": "Abonnés qui n'ont pris aucun repas depuis 10 jours.",
+      "ended": "Clients sans abonnement en cours."
+    },
+    "colonnes": {
+      "client": "Client",
+      "formule": "Formule",
+      "restants": "Repas restants",
+      "fin": "Fin"
+    },
+    "illimite": "Illimité",
+    "sansAbonnement": "Aucun abonnement",
+    "aucun": "Aucun client ne correspond.",
+    "statuts": {
+      "ACTIF": "Actif",
+      "EPUISE": "Épuisé",
+      "EXPIRE": "Expiré",
+      "ANNULE": "Annulé"
+    },
+    "pagination": {
+      "label": "Pages",
+      "precedente": "Page précédente",
+      "suivante": "Page suivante",
+      "position": "Page {page} sur {total}"
+    },
+    "fiche": {
+      "retour": "Abonnés",
+      "clientDepuis": "Client depuis le {date}",
+      "renouveler": "Renouveler",
+      "vendre": "Vendre un abonnement",
+      "connecter": "Connecter son téléphone",
+      "abonnements": "Abonnements",
+      "aucunAbonnement": "Aucun abonnement pour l'instant.",
+      "du": "Du {debut} au {fin}",
+      "prix": "Prix",
+      "vendu": "Vendu par",
+      "annulation": "Annulé le {date} : {motif}",
+      "dernierRepas": "Dernier repas",
+      "jamais": "Jamais",
+      "statut": "Statut",
+      "fin": "Fin",
+      "illimite": "Repas illimités",
+      "repas": "Derniers repas",
+      "aucunRepas": "Aucun repas pris.",
+      "repasLigne": "servi par {serveur}",
+      "manuel": "Saisie manuelle",
+      "creneaux": {
+        "MIDI": "Midi",
+        "SOIR": "Soir"
+      },
+      "limite": "Les {n} plus récents.",
+      "paiements": "Paiements",
+      "aucunPaiement": "Aucun paiement.",
+      "remboursement": "Remboursement",
+      "moyens": {
+        "ESPECES": "Espèces",
+        "WAVE": "Wave",
+        "ORANGE_MONEY": "Orange Money",
+        "AUTRE": "Autre"
+      },
+      "corrections": "Corrections",
+      "aucuneCorrection": "Aucune correction.",
+      "variation": "{n, plural, one {# repas} other {# repas}}",
+      "par": "par {nom}"
+    }
+  },
+  "correction": {
+    "ouvrir": "Corriger le compteur",
+    "aide": "Chaque correction est gardée dans l'historique, avec votre nom et le motif.",
+    "sens": "Que voulez-vous faire ?",
+    "rendre": "Rendre des repas",
+    "retirer": "Retirer des repas",
+    "nombre": "Nombre de repas",
+    "motif": "Motif",
+    "motifAide": "Par exemple : scanné deux fois par erreur.",
+    "enregistrer": "Enregistrer la correction",
+    "succes": "Compteur corrigé : {n, plural, =0 {plus aucun repas} one {# repas restant} other {# repas restants}}.",
+    "erreurs": {
+      "sens": "Choisissez rendre ou retirer.",
+      "nombre": "Indiquez un nombre entier de 1 à 30.",
+      "motif": "Indiquez un motif de 3 à 200 caractères.",
+      "general": "Correction non enregistrée. Vérifiez les champs en rouge.",
+      "impossible": "Correction impossible : il ne reste pas assez de repas, ou l'abonnement n'est plus en cours."
     }
   }
 }

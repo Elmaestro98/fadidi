@@ -1,0 +1,195 @@
+import type { Metadata } from "next";
+import { randomUUID } from "node:crypto";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import { Role } from "@prisma/client";
+import { db } from "@/lib/db";
+import { abonnementCourant, estCorrigeable, statutReel } from "@/lib/abonnements/statut";
+import { exigerEquipe } from "@/lib/auth/espaces";
+import { formaterDate, formaterFcfa, formaterMoment } from "@/lib/format";
+import { formaterTelephone } from "@/lib/telephone";
+import { Ambiance } from "@/components/ui/ambiance";
+import { Badge } from "@/components/ui/badge";
+import { Bouton } from "@/components/ui/bouton";
+import { Carte } from "@/components/ui/carte";
+import { CompteurRepas } from "@/components/ui/compteur-repas";
+import { Pastille } from "@/components/ui/pastille";
+import { FormulaireCorrection } from "./formulaire-correction";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("pages");
+  return { title: t("abonnes") };
+}
+
+const NB_REPAS = 30;
+const TONS = { ACTIF: "succes", EPUISE: "ambre", EXPIRE: "erreur", ANNULE: "neutre" } as const;
+
+/** Fiche client : abonnements, repas, paiements, corrections (F-44), et correction de compteur (F-45). */
+export default async function FicheClientPage({ params }: { params: Promise<{ id: string }> }) {
+  const { restaurant } = await exigerEquipe("gerant");
+  const { id } = await params;
+  const t = await getTranslations("abonnes");
+
+  // Le client doit appartenir au restaurant de la session, et chaque liste est filtrée par ce restaurant :
+  // une personne cliente de deux restaurants ne montre à chacun que ce qui le concerne (règle absolue 1).
+  const membre = await db.membre.findFirst({
+    where: { utilisateurId: id, restaurantId: restaurant.id, role: Role.CLIENT },
+    select: { createdAt: true, utilisateur: { select: { nom: true, telephone: true, telephone2: true } } },
+  });
+  if (!membre) notFound();
+  const client = membre.utilisateur;
+  const duClient = { restaurantId: restaurant.id, abonnement: { clientId: id } };
+
+  const [abonnements, repas, paiements, corrections] = await Promise.all([
+    db.abonnement.findMany({ where: { restaurantId: restaurant.id, clientId: id }, orderBy: { createdAt: "desc" }, include: { venduPar: { select: { nom: true } } } }),
+    db.repas.findMany({
+      where: { restaurantId: restaurant.id, clientId: id },
+      orderBy: { dateHeure: "desc" },
+      take: NB_REPAS,
+      select: { id: true, dateHeure: true, creneau: true, mode: true, serveur: { select: { nom: true } } },
+    }),
+    db.paiement.findMany({ where: duClient, orderBy: { payeLe: "desc" }, include: { encaissePar: { select: { nom: true } }, abonnement: { select: { nomFormule: true } } } }),
+    db.correction.findMany({ where: duClient, orderBy: { createdAt: "desc" }, include: { auteur: { select: { nom: true } }, abonnement: { select: { nomFormule: true } } } }),
+  ]);
+  const courant = abonnementCourant(abonnements);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Link href="/subscribers" className="flex min-h-11 items-center gap-2 self-start font-semibold">
+        <ArrowLeft aria-hidden size={20} />
+        {t("fiche.retour")}
+      </Link>
+
+      <div className="grid items-start gap-5 xl:grid-cols-[1fr_2fr]">
+        <Ambiance nom="marque" as="section" className="flex flex-col gap-6 rounded-bloc p-5 bureau:p-6">
+          <div className="flex items-center gap-4">
+            <Pastille nom={client.nom} ton="ambre" grande />
+            <div className="min-w-0">
+              <h1 className="text-titre break-words">{client.nom}</h1>
+              {[client.telephone, client.telephone2].filter((n) => n !== null).map((n) => (
+                <p key={n}>{formaterTelephone(n)}</p>
+              ))}
+            </div>
+          </div>
+          {courant && (
+            <>
+              {courant.repasRestants !== null && courant.nombreRepas !== null ? (
+                <CompteurRepas restants={courant.repasRestants} total={courant.nombreRepas} />
+              ) : (
+                <p className="font-titre text-sous-titre font-semibold text-accent">{t("fiche.illimite")}</p>
+              )}
+              <dl className="flex flex-col gap-2.5">
+                {[
+                  [t("fiche.statut"), t(`statuts.${statutReel(courant)}`)],
+                  [t("fiche.fin"), formaterDate(courant.dateFin)],
+                  [t("fiche.dernierRepas"), repas.length > 0 ? formaterMoment(repas[0].dateHeure) : t("fiche.jamais")],
+                ].map(([libelle, valeur]) => (
+                  <div key={libelle} className="flex justify-between gap-4">
+                    <dt>{libelle}</dt>
+                    <dd className="text-right font-semibold">{valeur}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+          <div className="flex flex-col gap-2">
+            <Bouton href={`/subscriptions/new?client=${id}`}>{t(courant ? "fiche.renouveler" : "fiche.vendre")}</Bouton>
+            {courant && (
+              <Bouton href={`/subscriptions/${courant.id}/connect`} variante="discret">
+                {t("fiche.connecter")}
+              </Bouton>
+            )}
+          </div>
+          <p className="text-petit">{t("fiche.clientDepuis", { date: formaterDate(membre.createdAt) })}</p>
+        </Ambiance>
+
+        <div className="flex min-w-0 flex-col gap-5">
+          <Section titre={t("fiche.abonnements")} vide={abonnements.length === 0 ? t("fiche.aucunAbonnement") : null}>
+            {abonnements.map((a) => {
+              const statut = statutReel(a);
+              return (
+                <li key={a.id} className="flex flex-col gap-2 py-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sous-titre">{a.nomFormule}</h3>
+                    <Badge ton={TONS[statut]}>{t(`statuts.${statut}`)}</Badge>
+                  </div>
+                  <p className="text-texte-doux">{t("fiche.du", { debut: formaterDate(a.dateDebut), fin: formaterDate(a.dateFin) })}</p>
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-petit">
+                    <dt className="text-texte-doux">{t("colonnes.restants")}</dt>
+                    <dd className="font-semibold tabular-nums">{a.repasRestants === null ? t("illimite") : `${a.repasRestants} / ${a.nombreRepas}`}</dd>
+                    <dt className="text-texte-doux">{t("fiche.prix")}</dt>
+                    <dd className="font-semibold tabular-nums">{formaterFcfa(a.prixFcfa)}</dd>
+                    <dt className="text-texte-doux">{t("fiche.vendu")}</dt>
+                    <dd>{a.venduPar.nom}</dd>
+                  </dl>
+                  {a.annuleLe && a.motifAnnulation && <p className="text-petit">{t("fiche.annulation", { date: formaterDate(a.annuleLe), motif: a.motifAnnulation })}</p>}
+                  {estCorrigeable(a) && <FormulaireCorrection abonnementId={a.id} cle={randomUUID()} />}
+                </li>
+              );
+            })}
+          </Section>
+
+          <Section titre={t("fiche.corrections")} vide={corrections.length === 0 ? t("fiche.aucuneCorrection") : null}>
+            {corrections.map((c) => (
+              <Ligne
+                key={c.id}
+                titre={c.motif}
+                detail={`${c.abonnement.nomFormule} · ${formaterMoment(c.createdAt)} · ${t("fiche.par", { nom: c.auteur.nom })}`}
+                valeur={`${c.variation > 0 ? "+" : "−"} ${t("fiche.variation", { n: Math.abs(c.variation) })}`}
+              />
+            ))}
+          </Section>
+
+          <Section titre={t("fiche.paiements")} vide={paiements.length === 0 ? t("fiche.aucunPaiement") : null}>
+            {paiements.map((p) => {
+              const rembourse = p.nature === "REMBOURSEMENT";
+              return (
+                <Ligne
+                  key={p.id}
+                  titre={rembourse ? `${t("fiche.remboursement")} · ${p.abonnement.nomFormule}` : p.abonnement.nomFormule}
+                  detail={[t(`fiche.moyens.${p.moyen}`), p.reference, formaterMoment(p.payeLe), t("fiche.par", { nom: p.encaissePar.nom })].filter(Boolean).join(" · ")}
+                  valeur={`${rembourse ? "− " : ""}${formaterFcfa(p.montantFcfa)}`}
+                />
+              );
+            })}
+          </Section>
+
+          <Section titre={t("fiche.repas")} vide={repas.length === 0 ? t("fiche.aucunRepas") : null} aide={repas.length === NB_REPAS ? t("fiche.limite", { n: NB_REPAS }) : undefined}>
+            {repas.map((x) => (
+              <Ligne
+                key={x.id}
+                titre={formaterMoment(x.dateHeure)}
+                detail={t("fiche.repasLigne", { serveur: x.serveur.nom }) + (x.mode === "MANUEL" ? ` · ${t("fiche.manuel")}` : "")}
+                valeur={t(`fiche.creneaux.${x.creneau}`)}
+              />
+            ))}
+          </Section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Section({ titre, vide, aide, children }: { titre: string; vide: string | null; aide?: string; children: React.ReactNode }) {
+  return (
+    <Carte grande as="section">
+      <h2 className="text-sous-titre">{titre}</h2>
+      {aide && <p className="text-petit text-texte-doux">{aide}</p>}
+      {vide ? <p className="mt-2 text-texte-doux">{vide}</p> : <ul className="flex flex-col divide-y divide-ligne">{children}</ul>}
+    </Carte>
+  );
+}
+
+function Ligne({ titre, detail, valeur }: { titre: string; detail: string; valeur: string }) {
+  return (
+    <li className="flex items-center justify-between gap-4 py-3">
+      <span className="min-w-0">
+        <span className="block font-semibold break-words">{titre}</span>
+        <span className="block text-petit text-texte-doux">{detail}</span>
+      </span>
+      <span className="shrink-0 font-semibold tabular-nums">{valeur}</span>
+    </li>
+  );
+}

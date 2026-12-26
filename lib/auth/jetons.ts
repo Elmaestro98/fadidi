@@ -67,20 +67,24 @@ export async function creerJetonConnexion(entree: z.input<typeof parametres>): P
     where: { utilisateurId, utiliseLe: null, annuleLe: null },
     select: { id: true, clerkTokenId: true },
   });
-  for (const jeton of enAttente) {
-    await clerk.signInTokens.revokeSignInToken(jeton.clerkTokenId).catch(() => {
-      // Déjà utilisé ou expiré chez Clerk : rien à révoquer.
-    });
-    await db.jetonConnexion.update({ where: { id: jeton.id }, data: { annuleLe: maintenant } });
-  }
 
+  // En parallèle, pour ne pas faire attendre le client au comptoir : le nouveau jeton n'est renvoyé
+  // qu'une fois les anciens révoqués et annulés.
   const duree = DUREE_SECONDES[canal];
-  const jetonClerk = await clerk.signInTokens.createSignInToken({
-    userId: utilisateur.clerkUserId,
-    expiresInSeconds: duree,
-    // Activer le restaurant à la connexion pour l'équipe (les clients ne sont pas dans l'organisation).
-    orgId: roleEquipe ? restaurant.clerkOrgId : undefined,
-  });
+  const [jetonClerk] = await Promise.all([
+    clerk.signInTokens.createSignInToken({
+      userId: utilisateur.clerkUserId,
+      expiresInSeconds: duree,
+      // Activer le restaurant à la connexion pour l'équipe (les clients ne sont pas dans l'organisation).
+      orgId: roleEquipe ? restaurant.clerkOrgId : undefined,
+    }),
+    db.jetonConnexion.updateMany({ where: { id: { in: enAttente.map((j) => j.id) }, utiliseLe: null }, data: { annuleLe: maintenant } }),
+    ...enAttente.map((j) =>
+      clerk.signInTokens.revokeSignInToken(j.clerkTokenId).catch(() => {
+        // Déjà utilisé ou expiré chez Clerk : rien à révoquer.
+      }),
+    ),
+  ]);
 
   const expireLe = new Date(maintenant.getTime() + duree * 1000);
   const id = await db.$transaction(async (tx) => {

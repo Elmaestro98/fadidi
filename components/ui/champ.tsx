@@ -1,7 +1,7 @@
 import { CircleAlert } from "lucide-react";
 
-type ChampProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "id" | "name"> & {
-  /** Nom du champ (envoyé au serveur) ; sert aussi d'identifiant. */
+type ChampProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "name"> & {
+  /** Nom du champ (envoyé au serveur) ; sert aussi d'identifiant, sauf si `id` est donné (plusieurs formulaires sur une page). */
   nom: string;
   label: string;
   /** Aide sous le champ (format attendu…). */
@@ -14,17 +14,17 @@ type ChampProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "id" | "name
  * Champ de formulaire : libellé toujours visible (jamais seulement un placeholder),
  * aide et erreur reliées au champ pour les lecteurs d'écran. 48 px de haut, coins de 12 px.
  */
-export function Champ({ nom, label, aide, erreur, className, ...reste }: ChampProps) {
-  const idAide = aide ? `${nom}-aide` : undefined;
-  const idErreur = erreur ? `${nom}-erreur` : undefined;
+export function Champ({ nom, label, aide, erreur, id = nom, className, ...reste }: ChampProps) {
+  const idAide = aide ? `${id}-aide` : undefined;
+  const idErreur = erreur ? `${id}-erreur` : undefined;
   return (
     <div className={["flex flex-col gap-1.5", className].filter(Boolean).join(" ")}>
-      <label htmlFor={nom} className="text-petit font-semibold">
+      <label htmlFor={id} className="text-petit font-semibold">
         {label}
       </label>
       <input
         {...reste}
-        id={nom}
+        id={id}
         name={nom}
         aria-invalid={erreur ? true : undefined}
         aria-describedby={[idErreur, idAide].filter(Boolean).join(" ") || undefined}

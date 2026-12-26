@@ -27,10 +27,21 @@ const CHOIX =
   "cursor-pointer rounded-box bg-base-200 has-checked:bg-primary has-checked:text-primary-content has-focus-visible:outline-3 has-focus-visible:outline-offset-2";
 
 /** Formulaire de vente et récapitulatif en direct (F-42). */
-export function FormulaireVente({ cle, restaurant, formules }: { cle: string; restaurant: string; formules: FormuleEnVente[] }) {
+export function FormulaireVente({
+  cle,
+  restaurant,
+  formules,
+  client,
+}: {
+  cle: string;
+  restaurant: string;
+  formules: FormuleEnVente[];
+  /** Vide pour un nouveau client, rempli pour un renouvellement. */
+  client: { nom: string; telephone: string };
+}) {
   const t = useTranslations("vente");
   const [etat, envoyer, enCours] = useActionState<EtatVente, FormData>(vendre.bind(null, cle), null);
-  const [nom, setNom] = useState("");
+  const [nom, setNom] = useState(client.nom);
   const [formuleId, setFormuleId] = useState(formules[0].id);
   const [moyen, setMoyen] = useState<(typeof MOYENS)[number]>("ESPECES");
   const formule = formules.find((f) => f.id === formuleId);
@@ -54,7 +65,7 @@ export function FormulaireVente({ cle, restaurant, formules }: { cle: string; re
           <h2 className="text-sous-titre">{t("client")}</h2>
           <div className="grid gap-4 bureau:grid-cols-2">
             <Champ nom="nom" label={t("nom")} value={nom} onChange={(e) => setNom(e.target.value)} erreur={erreur("nom")} autoComplete="off" maxLength={80} required />
-            <Champ nom="telephone" label={t("telephone")} type="tel" inputMode="tel" erreur={erreur("telephone")} autoComplete="off" maxLength={20} required />
+            <Champ nom="telephone" label={t("telephone")} type="tel" inputMode="tel" defaultValue={client.telephone} erreur={erreur("telephone")} autoComplete="off" maxLength={20} required />
           </div>
           {etat?.confirmation && (
             <div className="flex flex-col gap-2 rounded-box bg-base-200 p-4">

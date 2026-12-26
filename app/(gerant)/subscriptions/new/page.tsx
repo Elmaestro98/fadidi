@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
 import { getTranslations } from "next-intl/server";
+import { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { dateFinSiVendue, lireFermeturesAVenir } from "@/lib/abonnements/vente";
 import { formaterDate, formaterFcfa } from "@/lib/format";
+import { formaterTelephone } from "@/lib/telephone";
 import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
 import { FormulaireVente, type FormuleEnVente } from "./formulaire-vente";
@@ -15,14 +17,23 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Vendre un abonnement, étape 1 (F-42, maquette gerant/02). */
-export default async function VendrePage() {
+export default async function VendrePage({ searchParams }: { searchParams: Promise<{ client?: string | string[] }> }) {
   const { restaurant } = await exigerEquipe("gerant");
   const t = await getTranslations("vente");
   const tPages = await getTranslations("pages");
 
-  const [formules, fermetures] = await Promise.all([
+  // « Renouveler » depuis une fiche : on préremplit, seulement si c'est un client de CE restaurant.
+  const { client: clientId } = await searchParams;
+
+  const [formules, fermetures, client] = await Promise.all([
     db.formule.findMany({ where: { restaurantId: restaurant.id, archiveeLe: null }, orderBy: { prixFcfa: "asc" } }),
     lireFermeturesAVenir(restaurant.id),
+    typeof clientId === "string"
+      ? db.utilisateur.findFirst({
+          where: { id: clientId, membres: { some: { restaurantId: restaurant.id, role: Role.CLIENT } } },
+          select: { nom: true, telephone: true },
+        })
+      : null,
   ]);
 
   const enVente: FormuleEnVente[] = formules.map((f) => {
@@ -50,7 +61,7 @@ export default async function VendrePage() {
           <Bouton href="/plans/new">{t("creerFormule")}</Bouton>
         </Carte>
       ) : (
-        <FormulaireVente cle={randomUUID()} restaurant={restaurant.nom} formules={enVente} />
+        <FormulaireVente cle={randomUUID()} restaurant={restaurant.nom} formules={enVente} client={{ nom: client?.nom ?? "", telephone: client?.telephone ? formaterTelephone(client.telephone) : "" }} />
       )}
     </div>
   );

@@ -8,6 +8,7 @@ import { Carte } from "@/components/ui/carte";
 import { Champ } from "@/components/ui/champ";
 import { CompteurRepas } from "@/components/ui/compteur-repas";
 import { Message } from "@/components/ui/message";
+import { Pastille } from "@/components/ui/pastille";
 import { ResultatScan } from "@/components/ui/resultat-scan";
 import { formaterDate, formaterFcfa, formaterNombre } from "@/lib/format";
 
@@ -117,6 +118,14 @@ export default async function DesignPage() {
                 <Badge ton="ambre">{t("badges.ambre")}</Badge>
                 <Badge ton="succes">{t("badges.succes")}</Badge>
                 <Badge ton="erreur">{t("badges.erreur")}</Badge>
+              </div>
+            </Section>
+
+            <Section titre={t("sections.pastilles")}>
+              <div className="flex items-center gap-2">
+                <Pastille nom={t("pastilles.exemple")} />
+                <Pastille nom={t("pastilles.exemple")} ton="ambre" />
+                <Pastille nom={t("pastilles.exemple")} ton="ambre" grande />
               </div>
             </Section>
 

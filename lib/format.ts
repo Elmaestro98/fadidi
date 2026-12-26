@@ -22,3 +22,17 @@ const dateCourte = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", 
 export function formaterDate(date: Date): string {
   return dateCourte.format(date);
 }
+
+const jourMois = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", day: "numeric", month: "long" });
+
+/** Date sans l'année, pour les listes : « 16 janvier ». */
+export function formaterJour(date: Date): string {
+  return jourMois.format(date);
+}
+
+const heure = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", hour: "2-digit", minute: "2-digit" });
+
+/** Jour et heure d'un repas ou d'un paiement : « 26 décembre, 13:22 ». */
+export function formaterMoment(date: Date): string {
+  return `${jourMois.format(date)}, ${heure.format(date)}`;
+}

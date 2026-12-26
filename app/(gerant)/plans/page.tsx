@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Plus } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { StatutAbonnement, type Formule } from "@prisma/client";
+import type { Formule } from "@prisma/client";
 import { db } from "@/lib/db";
+import { enCours } from "@/lib/abonnements/liste";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { formaterDate, formaterFcfa } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
@@ -28,7 +29,7 @@ export default async function FormulesPage() {
   // Abonnés actifs par famille : une nouvelle version garde les clients des versions précédentes.
   const actifsParFamille = new Map(
     (
-      await db.abonnement.groupBy({ by: ["formuleId"], where: { restaurantId: restaurant.id, statut: StatutAbonnement.ACTIF }, _count: true })
+      await db.abonnement.groupBy({ by: ["formuleId"], where: enCours(restaurant.id), _count: true })
     ).map((g) => [g.formuleId, g._count]),
   );
   const actifs = (familleId: string) =>
