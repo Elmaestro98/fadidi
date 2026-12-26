@@ -1,9 +1,10 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { Prisma, StatutFermeture, type Formule, type MoyenPaiement } from "@prisma/client";
+import { Prisma, StatutAbonnement, StatutFermeture, type Formule, type MoyenPaiement } from "@prisma/client";
 import { db } from "@/lib/db";
 import { journaliser } from "@/lib/audit";
 import { aujourdhui, ajouterJours } from "@/lib/dates";
+import { formaterDate } from "@/lib/format";
 import { calculerDateFin, type FermetureCalcul } from "@/lib/fermetures/calcul";
 
 /** Fermetures confirmées qui peuvent encore prolonger un abonnement vendu aujourd'hui. */
@@ -15,9 +16,49 @@ export async function lireFermeturesAVenir(restaurantId: string, client: Prisma.
   });
 }
 
-/** Date de fin si la formule est vendue aujourd'hui. */
-export function dateFinSiVendue(formule: Pick<Formule, "dureeJours" | "creneaux">, fermetures: FermetureCalcul[]) {
-  return calculerDateFin({ dateDebut: aujourdhui(), dureeJours: formule.dureeJours, creneaux: formule.creneaux, fermetures });
+/** Date de fin si la formule est vendue maintenant et commence à cette date. */
+export function dateFinSiVendue(formule: Pick<Formule, "dureeJours" | "creneaux">, fermetures: FermetureCalcul[], dateDebut: Date = aujourdhui()) {
+  return calculerDateFin({ dateDebut, dureeJours: formule.dureeJours, creneaux: formule.creneaux, fermetures });
+}
+
+/** Dernier abonnement en cours (ou déjà renouvelé) du client dans ce restaurant : le suivant s'enchaîne après lui. */
+async function dernierEnCours(restaurantId: string, clientId: string, client: Prisma.TransactionClient = db) {
+  return client.abonnement.findFirst({
+    where: { restaurantId, clientId, statut: StatutAbonnement.ACTIF, dateFin: { gte: aujourdhui() } },
+    orderBy: { dateFin: "desc" },
+    select: { nomFormule: true, repasRestants: true, dateFin: true },
+  });
+}
+
+/** Ce que l'écran de vente montre quand le client a déjà un abonnement en cours. */
+export type Renouvellement = {
+  telephone: string;
+  formule: string;
+  repasRestants: number | null;
+  fin: string;
+  /** Lendemain de la fin, déjà mis en forme. */
+  debut: string;
+  /** Date de fin de chaque formule en vente si elle commence ce lendemain. */
+  dateFinParFormule: Record<string, string>;
+};
+
+/** Prépare le choix de la date de début, ou null si le client n'a rien en cours. */
+export async function lireRenouvellement(restaurantId: string, clientId: string, telephone: string): Promise<Renouvellement | null> {
+  const [enCours, formules, fermetures] = await Promise.all([
+    dernierEnCours(restaurantId, clientId),
+    db.formule.findMany({ where: { restaurantId, archiveeLe: null }, select: { id: true, dureeJours: true, creneaux: true } }),
+    lireFermeturesAVenir(restaurantId),
+  ]);
+  if (!enCours) return null;
+  const debut = ajouterJours(enCours.dateFin, 1);
+  return {
+    telephone,
+    formule: enCours.nomFormule,
+    repasRestants: enCours.repasRestants,
+    fin: formaterDate(enCours.dateFin),
+    debut: formaterDate(debut),
+    dateFinParFormule: Object.fromEntries(formules.map((f) => [f.id, formaterDate(dateFinSiVendue(f, fermetures, debut).dateFin)])),
+  };
 }
 
 type Vente = {
@@ -29,6 +70,8 @@ type Vente = {
   formuleId: string;
   moyen: MoyenPaiement;
   reference: string | null;
+  /** « lendemain » : après la fin de l'abonnement en cours ; sans abonnement en cours, aujourd'hui. */
+  debut: "lendemain" | "aujourdhui";
 };
 
 /**
@@ -54,8 +97,10 @@ export async function enregistrerVente(vente: Vente): Promise<string | null> {
       const formule = await tx.formule.findFirst({ where: { id: formuleId, restaurantId, archiveeLe: null } });
       if (!formule) return null;
 
-      const debut = aujourdhui();
-      const { dateFin, joursParFermeture } = dateFinSiVendue(formule, await lireFermeturesAVenir(restaurantId, tx));
+      // Relu ici, dans la transaction : la date affichée à l'écran n'est jamais reprise telle quelle.
+      const enCours = vente.debut === "lendemain" ? await dernierEnCours(restaurantId, clientId, tx) : null;
+      const debut = enCours ? ajouterJours(enCours.dateFin, 1) : aujourdhui();
+      const { dateFin, joursParFermeture } = dateFinSiVendue(formule, await lireFermeturesAVenir(restaurantId, tx), debut);
 
       await tx.abonnement.create({
         data: {
@@ -100,7 +145,7 @@ export async function enregistrerVente(vente: Vente): Promise<string | null> {
           auteurId: vendeurId,
           action: "abonnement.vendu",
           cible: `Abonnement:${id}`,
-          apres: { clientId, formuleId, formule: formule.nom, version: formule.version, prixFcfa: formule.prixFcfa, moyen, dateFin: dateFin.toISOString().slice(0, 10) },
+          apres: { clientId, formuleId, formule: formule.nom, version: formule.version, prixFcfa: formule.prixFcfa, moyen, dateDebut: debut.toISOString().slice(0, 10), dateFin: dateFin.toISOString().slice(0, 10) },
         },
         tx,
       );

@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const NB_REPAS = 30;
-const TONS = { ACTIF: "succes", EPUISE: "ambre", EXPIRE: "erreur", ANNULE: "neutre" } as const;
+const TONS = { ACTIF: "succes", EPUISE: "ambre", EXPIRE: "erreur", ANNULE: "neutre", A_VENIR: "neutre" } as const;
 
 /** Fiche client : abonnements, repas, paiements, corrections (F-44), et correction de compteur (F-45). */
 export default async function FicheClientPage({ params }: { params: Promise<{ id: string }> }) {
@@ -83,6 +83,7 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
               <dl className="flex flex-col gap-2.5">
                 {[
                   [t("fiche.statut"), t(`statuts.${statutReel(courant)}`)],
+                  ...(statutReel(courant) === "A_VENIR" ? [[t("fiche.debut"), formaterDate(courant.dateDebut)]] : []),
                   [t("fiche.fin"), formaterDate(courant.dateFin)],
                   [t("fiche.dernierRepas"), repas.length > 0 ? formaterMoment(repas[0].dateHeure) : t("fiche.jamais")],
                 ].map(([libelle, valeur]) => (

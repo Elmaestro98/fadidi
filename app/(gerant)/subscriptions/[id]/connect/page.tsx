@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { NaturePaiement } from "@prisma/client";
 import { db } from "@/lib/db";
+import { aujourdhui } from "@/lib/dates";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { formaterDate, formaterFcfa } from "@/lib/format";
 import { Ambiance } from "@/components/ui/ambiance";
@@ -36,6 +37,7 @@ export default async function ConnecterClientPage({ params }: { params: Promise<
   const paiement = abonnement.paiements.at(0);
 
   const lignes = [
+    ...(abonnement.dateDebut > aujourdhui() ? [[t("aPartirDu"), formaterDate(abonnement.dateDebut)]] : []),
     [t("jusquau"), formaterDate(abonnement.dateFin)],
     ...(paiement ? [[t("moyen"), t(`moyens.${paiement.moyen}`)]] : []),
     [t("total"), formaterFcfa(abonnement.prixFcfa)],

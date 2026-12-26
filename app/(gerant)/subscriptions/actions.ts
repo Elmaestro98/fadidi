@@ -10,7 +10,7 @@ import { creerCompteClient } from "@/lib/auth/clients";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { creerJetonConnexion, peutRecevoirQrClient } from "@/lib/auth/jetons";
 import { memeNom, schemaVente } from "@/lib/abonnements/validation";
-import { enregistrerVente } from "@/lib/abonnements/vente";
+import { enregistrerVente, lireRenouvellement, type Renouvellement } from "@/lib/abonnements/vente";
 import { dessinerQr, type ImageQr } from "@/lib/qr/image";
 
 export type EtatVente = {
@@ -19,6 +19,8 @@ export type EtatVente = {
   message?: string;
   /** Le numéro existe sous un autre nom : le gérant doit confirmer ce numéro précis. */
   confirmation?: { telephone: string; message: string };
+  /** Le client a un abonnement en cours : le gérant doit voir quand le nouveau commence. */
+  renouvellement?: Renouvellement;
 } | null;
 
 /** Vend une formule à un client : compte, abonnement et paiement (F-42, F-54), puis page du QR. */
@@ -47,12 +49,25 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
   // Numéro déjà connu sous un autre nom : sans doute une faute de frappe, le gérant doit confirmer.
   const existant = await db.utilisateur.findFirst({
     where: { OR: [{ telephone: vente.telephone }, { telephone2: vente.telephone }] },
-    select: { nom: true, membres: { where: { restaurantId: restaurant.id, role: Role.CLIENT }, select: { id: true } } },
+    select: { id: true, nom: true, membres: { where: { restaurantId: restaurant.id, role: Role.CLIENT }, select: { id: true } } },
   });
-  if (existant && !memeNom(existant.nom, vente.nom) && vente.numeroConfirme !== vente.telephone) {
-    // Le nom n'est montré que s'il s'agit déjà d'un client de CE restaurant (isolation, règle absolue 1).
-    const message = existant.membres.length > 0 ? t("confirmation.connu", { nom: existant.nom }) : t("confirmation.autre");
-    return { message: t("erreurs.confirmer"), confirmation: { telephone: vente.telephone, message } };
+  if (existant) {
+    const autreNom = !memeNom(existant.nom, vente.nom);
+    const numeroAVerifier = autreNom && vente.numeroConfirme !== vente.telephone;
+    // Abonnement en cours : le gérant doit avoir vu la date de début du nouveau, une fois par client.
+    const renouvellement = await lireRenouvellement(restaurant.id, existant.id, vente.telephone);
+    const debutAVerifier = renouvellement !== null && vente.debutPour !== vente.telephone;
+
+    if (numeroAVerifier || debutAVerifier) {
+      // Les deux vérifications s'affichent toujours ensemble : l'une ne doit jamais effacer l'autre.
+      // Le nom n'est montré que s'il s'agit déjà d'un client de CE restaurant (isolation, règle absolue 1).
+      const texte = existant.membres.length > 0 ? t("confirmation.connu", { nom: existant.nom }) : t("confirmation.autre");
+      return {
+        message: t(numeroAVerifier ? "erreurs.confirmer" : "erreurs.debutAVerifier"),
+        confirmation: autreNom ? { telephone: vente.telephone, message: texte } : undefined,
+        renouvellement: renouvellement ?? undefined,
+      };
+    }
   }
 
   let clientId: string;
@@ -71,6 +86,7 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
     clientId,
     formuleId: vente.formuleId,
     moyen: vente.moyen,
+    debut: vente.debut,
     reference: vente.moyen === "ESPECES" ? null : vente.reference,
   });
   if (!abonnementId) return { message: t("erreurs.formuleRetiree") };

@@ -133,6 +133,8 @@ export default async function AbonnesPage({ searchParams }: { searchParams: Prom
                         )}
                         {a.statut === "ACTIF" ? (
                           <span className={a.expireBientot ? "font-semibold" : ""}>{formaterJour(a.dateFin)}</span>
+                        ) : a.statut === "A_VENIR" ? (
+                          <span className="font-semibold">{t("commence", { date: formaterJour(a.dateDebut) })}</span>
                         ) : (
                           <span className="font-semibold text-error">{t(`statuts.${a.statut}`)}</span>
                         )}

@@ -19,6 +19,10 @@ export const schemaVente = z.object({
     .transform((v) => v || null),
   /** Numéro que le gérant confirme quand il existe déjà sous un autre nom. */
   numeroConfirme: z.string().max(20).nullish(),
+  /** Début d'un renouvellement ; ne compte que si le client a déjà un abonnement en cours. */
+  debut: z.enum(["lendemain", "aujourdhui"], { error: "debut" }).default("lendemain"),
+  /** Numéro pour lequel le gérant a vu ce choix : changer de client le redemande. */
+  debutPour: z.string().max(20).nullish(),
 });
 
 export type VenteValidee = z.output<typeof schemaVente>;

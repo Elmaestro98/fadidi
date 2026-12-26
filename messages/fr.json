@@ -299,7 +299,8 @@
       "general": "Vente non enregistrée. Vérifiez les champs en rouge.",
       "confirmer": "Vente non enregistrée : vérifiez d'abord le numéro.",
       "formuleRetiree": "Vente non enregistrée : cette formule n'est plus en vente. Rechargez la page pour voir les formules à jour.",
-      "compte": "Vente non enregistrée : le compte du client n'a pas pu être créé. Vérifiez votre connexion et réessayez."
+      "compte": "Vente non enregistrée : le compte du client n'a pas pu être créé. Vérifiez votre connexion et réessayez.",
+      "debutAVerifier": "Ce client a déjà un abonnement en cours. Vérifiez la date de début du nouveau, puis enregistrez."
     },
     "qr": {
       "enregistree": "Vente enregistrée",
@@ -318,6 +319,16 @@
       "equipeAide": "La vente est bien enregistrée. {nom} fait partie d'une équipe et se connecte avec son compte habituel.",
       "nouveau": "Afficher un nouveau code",
       "nouvelleVente": "Nouvelle vente"
+    },
+    "aPartirDu": "À partir du",
+    "debut": {
+      "titre": "Début du nouvel abonnement",
+      "enCours": "En cours : {formule}, {n, plural, =0 {plus aucun repas} one {# repas restant} other {# repas restants}}, valable jusqu'au {fin}.",
+      "enCoursIllimite": "En cours : {formule}, valable jusqu'au {fin}.",
+      "lendemain": "Le {date}",
+      "lendemainAide": "À la suite de l'abonnement en cours : aucun jour perdu.",
+      "aujourdhui": "Aujourd'hui",
+      "aujourdhuiAide": "Utile s'il ne reste presque plus de repas."
     }
   },
   "abonnes": {
@@ -353,7 +364,8 @@
       "ACTIF": "Actif",
       "EPUISE": "Épuisé",
       "EXPIRE": "Expiré",
-      "ANNULE": "Annulé"
+      "ANNULE": "Annulé",
+      "A_VENIR": "À venir"
     },
     "pagination": {
       "label": "Pages",
@@ -399,8 +411,10 @@
       "corrections": "Corrections",
       "aucuneCorrection": "Aucune correction.",
       "variation": "{n, plural, one {# repas} other {# repas}}",
-      "par": "par {nom}"
-    }
+      "par": "par {nom}",
+      "debut": "Début"
+    },
+    "commence": "Dès le {date}"
   },
   "correction": {
     "ouvrir": "Corriger le compteur",

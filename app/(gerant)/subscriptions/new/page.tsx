@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { exigerEquipe } from "@/lib/auth/espaces";
-import { dateFinSiVendue, lireFermeturesAVenir } from "@/lib/abonnements/vente";
+import { dateFinSiVendue, lireFermeturesAVenir, lireRenouvellement } from "@/lib/abonnements/vente";
 import { formaterDate, formaterFcfa } from "@/lib/format";
 import { formaterTelephone } from "@/lib/telephone";
 import { Bouton } from "@/components/ui/bouton";
@@ -31,10 +31,12 @@ export default async function VendrePage({ searchParams }: { searchParams: Promi
     typeof clientId === "string"
       ? db.utilisateur.findFirst({
           where: { id: clientId, membres: { some: { restaurantId: restaurant.id, role: Role.CLIENT } } },
-          select: { nom: true, telephone: true },
+          select: { id: true, nom: true, telephone: true },
         })
       : null,
   ]);
+
+  const renouvellement = client?.telephone ? await lireRenouvellement(restaurant.id, client.id, client.telephone) : null;
 
   const enVente: FormuleEnVente[] = formules.map((f) => {
     const creneaux = t(`creneaux.${f.creneaux.length === 2 ? "MIDI_SOIR" : f.creneaux[0]}`);
@@ -61,7 +63,13 @@ export default async function VendrePage({ searchParams }: { searchParams: Promi
           <Bouton href="/plans/new">{t("creerFormule")}</Bouton>
         </Carte>
       ) : (
-        <FormulaireVente cle={randomUUID()} restaurant={restaurant.nom} formules={enVente} client={{ nom: client?.nom ?? "", telephone: client?.telephone ? formaterTelephone(client.telephone) : "" }} />
+        <FormulaireVente
+          cle={randomUUID()}
+          restaurant={restaurant.nom}
+          formules={enVente}
+          client={{ nom: client?.nom ?? "", telephone: client?.telephone ? formaterTelephone(client.telephone) : "" }}
+          renouvellementInitial={renouvellement}
+        />
       )}
     </div>
   );

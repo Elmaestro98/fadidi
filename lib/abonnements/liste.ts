@@ -57,7 +57,7 @@ export async function listerAbonnes(restaurantId: string, { filtre, recherche, p
 
   const abonnements = await db.abonnement.findMany({
     where: { restaurantId, clientId: { in: visibles.map((c) => c.id) } },
-    select: { id: true, clientId: true, nomFormule: true, nombreRepas: true, repasRestants: true, statut: true, dateFin: true },
+    select: { id: true, clientId: true, nomFormule: true, nombreRepas: true, repasRestants: true, statut: true, dateDebut: true, dateFin: true },
   });
 
   return {
