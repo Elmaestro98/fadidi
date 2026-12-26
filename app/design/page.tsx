@@ -10,6 +10,7 @@ import { CompteurRepas } from "@/components/ui/compteur-repas";
 import { Message } from "@/components/ui/message";
 import { Pastille } from "@/components/ui/pastille";
 import { ResultatScan } from "@/components/ui/resultat-scan";
+import { Selection } from "@/components/ui/selection";
 import { formaterDate, formaterFcfa, formaterNombre } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
@@ -95,6 +96,7 @@ export default async function DesignPage() {
                 defaultValue="69 123 45 67"
                 erreur={t("champs.telephoneErreur")}
               />
+              <Selection nom={`motif-${nom}`} label={t("champs.motif")} options={[{ valeur: "travaux", texte: t("champs.motifExemple") }]} />
             </Section>
 
             <Section titre={t("sections.cartes")}>

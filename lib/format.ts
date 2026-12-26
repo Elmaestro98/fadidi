@@ -36,3 +36,17 @@ const heure = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", hour:
 export function formaterMoment(date: Date): string {
   return `${jourMois.format(date)}, ${heure.format(date)}`;
 }
+
+const jourSemaine = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", weekday: "long", day: "numeric", month: "long" });
+
+/** « jeudi 31 décembre ». */
+export function formaterJourSemaine(date: Date): string {
+  return jourSemaine.format(date);
+}
+
+const moisAnnee = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", month: "long", year: "numeric" });
+
+/** « décembre 2026 ». */
+export function formaterMois(date: Date): string {
+  return moisAnnee.format(date);
+}

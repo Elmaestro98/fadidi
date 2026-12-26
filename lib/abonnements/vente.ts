@@ -6,6 +6,7 @@ import { journaliser } from "@/lib/audit";
 import { aujourdhui, ajouterJours } from "@/lib/dates";
 import { formaterDate } from "@/lib/format";
 import { calculerDateFin, type FermetureCalcul } from "@/lib/fermetures/calcul";
+import { verrouillerDates } from "@/lib/fermetures/verrou";
 
 /** Fermetures confirmées qui peuvent encore prolonger un abonnement vendu aujourd'hui. */
 export async function lireFermeturesAVenir(restaurantId: string, client: Prisma.TransactionClient = db): Promise<FermetureCalcul[]> {
@@ -94,6 +95,8 @@ export async function enregistrerVente(vente: Vente): Promise<string | null> {
 
   try {
     return await db.$transaction(async (tx) => {
+      // Une fermeture déclarée au même instant est soit déjà visible ici, soit appliquée juste après la vente.
+      await verrouillerDates(tx, restaurantId);
       const formule = await tx.formule.findFirst({ where: { id: formuleId, restaurantId, archiveeLe: null } });
       if (!formule) return null;
 

@@ -154,7 +154,9 @@
       "nom": "Nom du client",
       "nomAide": "Prénom et nom, comme sur la carte d'identité.",
       "telephone": "Téléphone",
-      "telephoneErreur": "Ce numéro n'est pas un numéro sénégalais valide."
+      "telephoneErreur": "Ce numéro n'est pas un numéro sénégalais valide.",
+      "motif": "Motif",
+      "motifExemple": "Travaux"
     },
     "cartes": {
       "surface": "Carte surface",
@@ -433,6 +435,86 @@
       "motif": "Indiquez un motif de 3 à 200 caractères.",
       "general": "Correction non enregistrée. Vérifiez les champs en rouge.",
       "impossible": "Correction impossible : il ne reste pas assez de repas, ou l'abonnement n'est plus en cours."
+    }
+  },
+  "fermetures": {
+    "sousTitre": "Un jour fermé prolonge les abonnements en cours.",
+    "moisPrecedent": "Mois précédent",
+    "moisSuivant": "Mois suivant",
+    "jours": {
+      "lun": "Lun",
+      "mar": "Mar",
+      "mer": "Mer",
+      "jeu": "Jeu",
+      "ven": "Ven",
+      "sam": "Sam",
+      "dim": "Dim"
+    },
+    "cases": {
+      "JOURNEE": "Fermé",
+      "MIDI": "Midi",
+      "SOIR": "Soir",
+      "aujourdhui": "Auj."
+    },
+    "portees": {
+      "JOURNEE": "Journée",
+      "MIDI": "Midi",
+      "SOIR": "Soir"
+    },
+    "motifs": {
+      "FETE_RELIGIEUSE": "Fête religieuse",
+      "FETE_NATIONALE": "Fête nationale",
+      "TRAVAUX": "Travaux",
+      "COUPURE": "Coupure d'eau ou d'électricité",
+      "EVENEMENT_FAMILIAL": "Événement familial",
+      "AUTRE": "Autre"
+    },
+    "champs": {
+      "debut": "Du",
+      "fin": "Au (inclus)",
+      "portee": "Fermé",
+      "motif": "Motif",
+      "precision": "Précision (facultatif)",
+      "precisionAide": "Par exemple : peinture de la salle."
+    },
+    "periode": "Du {debut} au {fin}",
+    "apercu": "{n, plural, =0 {Aucun abonnement concerné pour l'instant.} one {# abonnement sera prolongé.} other {# abonnements seront prolongés.}}",
+    "apercuModification": "{n, plural, =0 {Aucune date de fin ne changera.} one {La date de fin de # abonnement changera.} other {La date de fin de # abonnements changera.}}",
+    "fermer": "Fermer le restaurant",
+    "enregistrer": "Enregistrer les changements",
+    "fermeePour": "Fermé : {nom}",
+    "prolonges": "{n, plural, =0 {Aucun abonnement prolongé.} one {# abonnement prolongé.} other {# abonnements prolongés.}}",
+    "modifier": "Modifier",
+    "rouvrir": "Rouvrir",
+    "rouvrirAide": "La fermeture sera annulée, et les abonnements reprendront leur date de fin d'avant.",
+    "rouvrirConfirmer": "Confirmer la réouverture",
+    "rouvrirEnCours": "Le restaurant rouvre dès aujourd'hui. Les jours déjà fermés restent comptés pour les abonnés.",
+    "rouvrirAujourdhui": "Rouvrir dès aujourd'hui",
+    "tropAncien": "Une fermeture se déclare jusqu'à 7 jours après coup. Choisissez un jour plus récent.",
+    "prevues": "Prévues",
+    "aucunePrevue": "Aucune fermeture prévue.",
+    "fetes": {
+      "titre": "Fermez-vous pour ces fêtes ?",
+      "fixe": "{date}",
+      "approchee": "Vers le {date}, à confirmer selon la lune",
+      "oui": "Oui",
+      "non": "Non",
+      "ouiPour": "fermer pour {nom}",
+      "nonPour": "rester ouvert pour {nom}"
+    },
+    "erreurs": {
+      "general": "Fermeture non enregistrée. Vérifiez les champs en rouge.",
+      "dateDebut": "Indiquez une date valide.",
+      "dateFin": "Indiquez une date valide.",
+      "portee": "Choisissez journée, midi ou soir.",
+      "motif": "Choisissez un motif.",
+      "precision": "80 caractères au plus.",
+      "tropTard": "Une fermeture se déclare au plus tard 7 jours après.",
+      "tropLoin": "Choisissez une date dans les 12 prochains mois.",
+      "ordre": "La fin doit être après le début.",
+      "tropLong": "90 jours au plus. Vérifiez les dates.",
+      "chevauche": "Le restaurant est déjà fermé sur une partie de cette période. Modifiez plutôt la fermeture existante.",
+      "introuvable": "Cette fermeture n'existe plus ou est trop ancienne pour être changée."
     }
   }
 }
