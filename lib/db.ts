@@ -10,12 +10,19 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 /**
  * Neon s'endort après 5 minutes sans activité et met parfois plusieurs secondes à se réveiller, surtout avec
- * une connexion lente. Prisma abandonne après 5 s par défaut : on lui en laisse 15, sauf réglage dans l'URL.
+ * une connexion lente. Délais par défaut de Prisma : 5 s pour ouvrir une connexion, 10 s pour en attendre une
+ * libre. Le second doit rester plus long que le premier, sinon les requêtes en file abandonnent pendant que
+ * les connexions s'ouvrent encore. Un réglage déjà présent dans l'URL est respecté.
  */
+const DELAIS = { connect_timeout: 15, pool_timeout: 30 };
+
 function adresseBase(): string | undefined {
-  const adresse = process.env.DATABASE_URL;
-  if (!adresse || /[?&]connect_timeout=/.test(adresse)) return adresse;
-  return `${adresse}${adresse.includes("?") ? "&" : "?"}connect_timeout=15`;
+  let adresse = process.env.DATABASE_URL;
+  if (!adresse) return undefined;
+  for (const [nom, secondes] of Object.entries(DELAIS)) {
+    if (!new RegExp(`[?&]${nom}=`).test(adresse)) adresse += `${adresse.includes("?") ? "&" : "?"}${nom}=${secondes}`;
+  }
+  return adresse;
 }
 
 export const db = globalForPrisma.prisma ?? new PrismaClient({ datasourceUrl: adresseBase() });

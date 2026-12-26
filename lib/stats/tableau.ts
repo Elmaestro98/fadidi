@@ -30,13 +30,16 @@ export async function lireTableau(restaurantId: string) {
       .groupBy({ by: ["moyen", "nature"], where: { restaurantId, payeLe: { gte: depuis, lt: demain } }, _sum: { montantFcfa: true } })
       .then((lignes) => resumerPaiements(lignes.map((p) => ({ moyen: p.moyen, nature: p.nature, montant: p._sum.montantFcfa ?? 0 }))));
 
-  const [stats, heuresJour, heuresPassees, paiements, paiementsJour, ventesJour, abonnes, expirant, derniers, surveillance] = await Promise.all([
+  // En deux vagues : tout lancer d'un coup demanderait plus de connexions que la réserve n'en contient.
+  const [stats, heuresJour, heuresPassees, paiements, paiementsJour, ventesJour] = await Promise.all([
     lireStatsJournalieres(restaurantId, debut, auj),
     repasParHeure(restaurantId, auj, demain),
     repasParHeure(restaurantId, debut, auj),
     paiementsDepuis(debutMois),
     paiementsDepuis(auj),
     db.abonnement.count({ where: { restaurantId, createdAt: { gte: auj, lt: demain } } }),
+  ]);
+  const [abonnes, expirant, derniers, surveillance] = await Promise.all([
     compterAbonnes(restaurantId),
     listerExpirant(restaurantId, 4),
     db.repas.findMany({
