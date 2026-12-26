@@ -414,7 +414,8 @@
       "aucuneCorrection": "Aucune correction.",
       "variation": "{n, plural, one {# repas} other {# repas}}",
       "par": "par {nom}",
-      "debut": "Début"
+      "debut": "Début",
+      "connexion": "Numéros et connexion"
     },
     "commence": "Dès le {date}"
   },
@@ -686,5 +687,39 @@
     "commence": "Votre abonnement commence le {date}. Votre code s'affichera ce jour-là.",
     "renouveler": "Pour prendre un abonnement, passez au comptoir de {restaurant}.",
     "accueil": "Retour à l'accueil"
+  },
+  "connexionClient": {
+    "changerNumeros": "Changer les numéros",
+    "verifier": "Vérifiez d'abord que la personne est bien ce client. Le changement est noté au journal.",
+    "principal": "Numéro principal, +221",
+    "second": "Deuxième numéro, +221 (facultatif)",
+    "secondAide": "Pour un client qui a deux cartes SIM. Videz le champ pour l'enlever.",
+    "enregistrer": "Enregistrer les numéros",
+    "enregistre": "Numéros enregistrés.",
+    "perdu": "Téléphone perdu ou volé",
+    "perduAide": "Les QR repas de {nom} seront bloqués et tous ses téléphones déconnectés. Ses abonnements ne changent pas : reconnectez-le ensuite avec « Connecter son téléphone ».",
+    "bloquer": "Bloquer ses téléphones",
+    "bloque": "Téléphones bloqués. Le client peut se reconnecter avec un nouveau QR de connexion.",
+    "erreurs": {
+      "general": "Numéros non enregistrés. Vérifiez les champs en rouge.",
+      "numero": "Indiquez un numéro sénégalais, par exemple 77 654 32 10.",
+      "identiques": "Les deux numéros doivent être différents.",
+      "pris": "Un de ces numéros est déjà utilisé par un autre compte.",
+      "protege": "Ce compte ne peut pas être changé d'ici : il gère un restaurant ou travaille pour un autre.",
+      "incomplet": "Les QR repas sont bloqués, mais les téléphones n'ont pas tous pu être déconnectés. Réessayez dans un instant."
+    }
+  },
+  "profilClient": {
+    "numeros": "Mes numéros",
+    "numerosAide": "Pour changer ou ajouter un numéro, passez au comptoir de votre restaurant.",
+    "restaurants": "Mes restaurants",
+    "telephones": "Mes téléphones",
+    "aucunTelephone": "Aucun téléphone enregistré. Il le sera quand vous ouvrirez votre QR.",
+    "vuLe": "Utilisé le {date}",
+    "celuiCi": "Celui-ci",
+    "perdu": "Téléphone perdu ou volé ? Prévenez vite votre restaurant : il bloquera votre QR.",
+    "deconnexion": "Se déconnecter",
+    "deconnexionAide": "Pour vous reconnecter, il faudra passer au comptoir et scanner un nouveau code.",
+    "deconnexionConfirmer": "Me déconnecter quand même"
   }
 }

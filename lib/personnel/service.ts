@@ -3,6 +3,7 @@ import { Role, type Restaurant } from "@prisma/client";
 import { getClerk } from "@/lib/clerk";
 import { db } from "@/lib/db";
 import { journaliser } from "@/lib/audit";
+import { fermerSessions } from "@/lib/auth/sessions";
 import type { RoleEquipe } from "@/lib/personnel/validation";
 
 type Equipe = { restaurant: Pick<Restaurant, "id" | "clerkOrgId">; auteurId: string };
@@ -11,13 +12,6 @@ const EQUIPE: Role[] = [Role.SERVEUR, Role.CUISINE];
 
 /** Code d'erreur de l'API Clerk, ou chaîne vide. */
 const codeClerk = (erreur: unknown) => String((erreur as { errors?: { code?: string }[] } | null)?.errors?.[0]?.code ?? "");
-
-/** Ferme toutes les sessions d'un compte : ses téléphones devront se reconnecter avec un nouveau QR. */
-async function fermerSessions(clerkUserId: string) {
-  const clerk = getClerk();
-  const { data } = await clerk.sessions.getSessionList({ userId: clerkUserId, status: "active", limit: 100 });
-  await Promise.all(data.map((s) => clerk.sessions.revokeSession(s.id)));
-}
 
 /**
  * Donne un rôle à une personne dans l'équipe (F-46). Une personne n'a qu'un rôle de salle ou de cuisine à la

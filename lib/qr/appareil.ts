@@ -22,11 +22,29 @@ function decrire(agent: string): string {
 export async function retrouverAppareil(utilisateurId: string, agent: string): Promise<AppareilClient> {
   const pot = await cookies();
   const id = pot.get(COOKIE)?.value;
-  const connu = id ? await db.appareilClient.findFirst({ where: { id, utilisateurId, revoqueLe: null } }) : null;
+  const trouve = id ? await db.appareilClient.findFirst({ where: { id, utilisateurId } }) : null;
+  if (trouve?.revoqueLe) {
+    // Téléphone bloqué (F-55) : une session Clerk reste valable jusqu'à une minute après sa fermeture. Sans
+    // une nouvelle connexion au comptoir depuis le blocage, ce téléphone n'obtient pas de nouvelle graine.
+    const reconnecte = await db.jetonConnexion.count({ where: { utilisateurId, utiliseLe: { gt: trouve.revoqueLe } } });
+    if (reconnecte === 0) throw new Error("Appareil révoqué");
+  }
+  const connu = trouve?.revoqueLe ? null : trouve;
   const libelle = decrire(agent);
   const appareil = connu
     ? await db.appareilClient.update({ where: { id: connu.id }, data: { derniereActiviteLe: new Date(), libelle } })
     : await db.appareilClient.create({ data: { utilisateurId, libelle } });
   pot.set(COOKIE, appareil.id, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: DUREE_COOKIE_S });
   return appareil;
+}
+
+/** Téléphones du client encore autorisés, du plus récent au plus ancien, et celui qui ouvre la page. */
+export async function lireAppareils(utilisateurId: string) {
+  const appareils = await db.appareilClient.findMany({
+    where: { utilisateurId, revoqueLe: null },
+    orderBy: { derniereActiviteLe: "desc" },
+    take: 5,
+    select: { id: true, libelle: true, derniereActiviteLe: true },
+  });
+  return { appareils, actuelId: (await cookies()).get(COOKIE)?.value };
 }

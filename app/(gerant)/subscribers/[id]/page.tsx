@@ -16,6 +16,7 @@ import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
 import { CompteurRepas } from "@/components/ui/compteur-repas";
 import { Pastille } from "@/components/ui/pastille";
+import { FormulaireNumeros, TelephonePerdu } from "./connexion-client";
 import { FormulaireCorrection } from "./formulaire-correction";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -131,6 +132,12 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
               );
             })}
           </Section>
+
+          <Carte grande as="section" className="flex flex-col gap-2">
+            <h2 className="text-sous-titre">{t("fiche.connexion")}</h2>
+            <FormulaireNumeros clientId={id} telephone={client.telephone ? formaterTelephone(client.telephone) : ""} telephone2={client.telephone2 ? formaterTelephone(client.telephone2) : ""} />
+            <TelephonePerdu clientId={id} nom={client.nom} />
+          </Carte>
 
           <Section titre={t("fiche.corrections")} vide={corrections.length === 0 ? t("fiche.aucuneCorrection") : null}>
             {corrections.map((c) => (
