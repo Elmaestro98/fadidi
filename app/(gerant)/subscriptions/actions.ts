@@ -12,6 +12,7 @@ import { peutRecevoirQrClient } from "@/lib/auth/jetons";
 import { memeNom, schemaVente } from "@/lib/abonnements/validation";
 import { enregistrerVente, lireRenouvellement, type Renouvellement } from "@/lib/abonnements/vente";
 import { remettreQr, type ResultatQr } from "@/lib/qr/connexion";
+import { signalerChangement } from "@/lib/stats/direct";
 
 export type EtatVente = {
   /** Message par champ, déjà traduit. */
@@ -91,6 +92,7 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
   });
   if (!abonnementId) return { message: t("erreurs.formuleRetiree") };
 
+  signalerChangement(restaurant.clerkOrgId);
   revalidatePath("/plans");
   redirect(`/subscriptions/${abonnementId}/connect`);
 }

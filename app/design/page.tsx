@@ -1,8 +1,13 @@
+import { ChartColumn } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Ambiance, type NomAmbiance } from "@/components/ui/ambiance";
 import { Badge } from "@/components/ui/badge";
+import { CarteChiffre } from "@/components/ui/carte-chiffre";
+import { Anneau, Barres, CourbeJours } from "@/components/ui/graphiques";
+import { ChiffreAnime } from "@/components/ui/chiffre-anime";
+import { TitreSection } from "@/components/ui/titre-section";
 import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
 import { Champ } from "@/components/ui/champ";
@@ -135,6 +140,25 @@ export default async function DesignPage() {
             <Section titre={t("sections.compteur")}>
               <CompteurRepas restants={3} total={20} taille="geant" />
               <JetonsRepas restants={3} total={20} />
+              <TitreSection icone={<ChartColumn aria-hidden size={20} />} titre={t("section.titre")} aide={t("section.aide")} />
+              <p className="font-titre text-titre font-semibold">
+                <ChiffreAnime valeur={1240} />
+              </p>
+              <CarteChiffre icone={<ChartColumn aria-hidden size={20} />} libelle={t("section.titre")} valeur={46} detail={t("section.aide")} courbe={[6, 9, 4, 8, 7, 11]} />
+              <div aria-hidden className="h-40">
+                <CourbeJours moyenne={7} points={[6, 9, 4, 0, 8, 7, 5].map((n, i) => ({ cle: String(i), court: String(i + 1), titre: t("barres.jour", { n: i + 1 }), detail: String(n), valeur: n }))} />
+              </div>
+              <div aria-hidden className="h-40">
+                <Barres points={[6, 9, 4].map((n, i) => ({ libelle: t("barres.jour", { n: i + 1 }), principal: n, repere: 7 - i }))} noms={{ principal: "A", repere: "B" }} />
+              </div>
+              <div aria-hidden className="size-32">
+                <Anneau
+                  parts={[
+                    { cle: "a", nom: "A", detail: "60", valeur: 60, fill: "var(--color-base-content)" },
+                    { cle: "b", nom: "B", detail: "40", valeur: 40, fill: "var(--color-accent)" },
+                  ]}
+                />
+              </div>
             </Section>
 
             <Section titre={t("sections.messages")}>

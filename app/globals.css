@@ -179,6 +179,15 @@
   --text-geant: 5.25rem;
   --text-geant--line-height: 1;
 
+  /* Animations : courtes, jouées une fois, pour guider l'œil. */
+  --animate-apparaitre: apparaitre 0.4s ease-out both;
+  @keyframes apparaitre {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
   /* Le menu du gérant passe en haut sous 900 px (maquettes). */
   --breakpoint-bureau: 56.25rem;
 }
@@ -244,6 +253,8 @@
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

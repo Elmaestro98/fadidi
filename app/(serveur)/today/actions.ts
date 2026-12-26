@@ -6,6 +6,7 @@ import { z } from "zod";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { annulerRepas } from "@/lib/scan/annulation";
 import { schemaAnnulation } from "@/lib/scan/annulation-validation";
+import { signalerChangement } from "@/lib/stats/direct";
 
 export type EtatAnnulation = { message: string } | null;
 
@@ -19,6 +20,7 @@ export async function annuler(repasId: string, _etat: EtatAnnulation, donnees: F
   const { motif, precision } = lecture.data;
   const texte = t("motifEcrit", { motif: motif === "autre" ? precision : t(`motifs.${motif}`) });
   const resultat = await annulerRepas({ restaurantId: restaurant.id, serveurId: utilisateur.id, repasId: z.string().min(1).max(64).parse(repasId), motif: texte });
+  if (resultat === "ok") signalerChangement(restaurant.clerkOrgId);
   revalidatePath("/today");
   return resultat === "ok" ? null : { message: t(`erreurs.${resultat}`) };
 }

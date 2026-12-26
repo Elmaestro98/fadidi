@@ -11,6 +11,7 @@ import { deposerConfirmation } from "@/lib/scan/confirmation";
 import { refuserCodeUtilise, validerRepas } from "@/lib/scan/decompte";
 import { surveillerRythme } from "@/lib/scan/rythme";
 import type { ReponseScan } from "@/lib/scan/types";
+import { signalerChangement } from "@/lib/stats/direct";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,7 @@ async function valider({ utilisateur, restaurant }: SessionEquipe, { client, jet
   try {
     const reponse = await validerRepas({ restaurant, serveurId: utilisateur.id, client, mode, appareilClientId, jetonQr });
     if (reponse.ok) {
+      signalerChangement(restaurant.clerkOrgId);
       // Après la réponse, pour ne pas ralentir le scan : un échec ici ne change rien au repas.
       after(async () => {
         const suites = await Promise.allSettled([

@@ -10,6 +10,7 @@ import { aujourdhui } from "@/lib/dates";
 import { fetesAVenir } from "@/lib/fermetures/fetes";
 import { declarerFermeture, modifierFermeture, refuserFete, rouvrir, simulerFermeture } from "@/lib/fermetures/service";
 import { ecrireJour, schemaFermeture } from "@/lib/fermetures/validation";
+import { signalerChangement } from "@/lib/stats/direct";
 
 export type EtatFermeture = { erreurs?: Partial<Record<string, string>>; message?: string } | null;
 
@@ -45,6 +46,7 @@ export async function enregistrerFermeture(id: string | null, feteId: string | n
   const resultat = id === null ? await declarerFermeture(auteur, saisie, fete ? "FETE_PROPOSEE" : "SAISIE") : await modifierFermeture(auteur, id, saisie);
   if (!resultat.ok) return { message: t(resultat.raison) };
 
+  signalerChangement(restaurant.clerkOrgId);
   revalidatePath("/", "layout");
   redirect(`/closures?day=${ecrireJour(saisie.dateDebut)}`);
 }
@@ -60,6 +62,7 @@ export async function apercuFermeture(id: string | null, donnees: FormData): Pro
 export async function rouvrirRestaurant(id: string): Promise<void> {
   const { utilisateur, restaurant } = await exigerEquipe("gerant");
   await rouvrir({ restaurantId: restaurant.id, auteurId: utilisateur.id }, identifiant.parse(id));
+  signalerChangement(restaurant.clerkOrgId);
   revalidatePath("/", "layout");
 }
 

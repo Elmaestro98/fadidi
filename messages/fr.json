@@ -192,6 +192,13 @@
     },
     "pastilles": {
       "exemple": "Awa Diop"
+    },
+    "barres": {
+      "jour": "Jour {n}"
+    },
+    "section": {
+      "titre": "Titre de carte",
+      "aide": "Avec icône et aide"
     }
   },
   "formules": {
@@ -836,5 +843,70 @@
     "illimite": "Repas illimités",
     "chez": "Bon appétit chez {restaurant}",
     "fermer": "Fermer"
+  },
+  "tableau": {
+    "bonjour": "Bonjour {prenom}",
+    "servisAujourdhui": "Repas servis aujourd'hui",
+    "plusQueMoyenne": "Déjà plus que la moyenne, {n} repas",
+    "moyenneHabituelle": "En moyenne, {n} repas par jour",
+    "aucunAujourdhui": "Aucun repas servi pour l'instant.",
+    "heure": "{h} h",
+    "encaisse": "Encaissé en {mois}",
+    "rembourse": "{montant} remboursés, déjà déduits",
+    "aucunPaiement": "Aucun paiement ce mois-ci.",
+    "moyenne": "Moyenne de {n} par jour de service",
+    "periode": "Période",
+    "jours": "{n} jours",
+    "aujourdhui": "Aujourd'hui",
+    "repas": "{n, plural, =0 {Aucun repas} one {# repas} other {# repas}}",
+    "voirTableau": "Voir les chiffres",
+    "jour": "Jour",
+    "affluence": "Heures d'affluence",
+    "affluenceAide": "Aujourd'hui, comparé à un jour habituel",
+    "aucunRepas": "Aucun repas sur les 30 derniers jours.",
+    "actifs": "Abonnés actifs",
+    "expirent": "Expirent sous 7 jours",
+    "relancer": "À relancer",
+    "personneARelancer": "Aucun abonnement n'expire dans les 7 jours.",
+    "expireLe": "Expire le {date}",
+    "resteExpireLe": "{n, plural, =0 {0 repas} one {# repas} other {# repas}}, expire le {date}",
+    "derniers": "Derniers repas",
+    "serviPar": "{heure}, par {nom}",
+    "annule": "Annulé",
+    "manuel": "Sans téléphone",
+    "surveiller": "À surveiller",
+    "surveillerAide": "Votre équipe, sur 7 jours",
+    "rienASurveiller": "Rien à signaler.",
+    "rythmes": "{n, plural, one {# alerte : trop de repas en 5 minutes} other {# alertes : trop de repas en 5 minutes}}",
+    "manuels": "{n, plural, one {# repas validé sans téléphone} other {# repas validés sans téléphone}}",
+    "annulations": "{n, plural, one {# repas annulé} other {# repas annulés}}",
+    "devise": "FCFA",
+    "activite": "Activité",
+    "activiteAide": "Les {n} derniers jours",
+    "tendance": "{variation} % sur une semaine",
+    "ventes": "{n, plural, =0 {Aucune vente} one {# vente} other {# ventes}} en 7 jours",
+    "aRelancer": "À relancer cette semaine",
+    "mesure": "Chiffre affiché",
+    "mesures": {
+      "repas": "Repas",
+      "encaisse": "Encaissé"
+    },
+    "meilleur": "Meilleur jour : {jour}, {valeur}",
+    "moyensPaiement": "Moyens de paiement",
+    "habitude": "Habitude",
+    "heureLue": "{heure} : {n} repas aujourd'hui, {habitude} d'habitude",
+    "semaine": "Jours de la semaine",
+    "semaineAide": "Repas en moyenne, sur 30 jours",
+    "enMoyenne": "En moyenne",
+    "jourLu": "{jour} : {n} repas en moyenne",
+    "joursCourts": {
+      "1": "lun.",
+      "2": "mar.",
+      "3": "mer.",
+      "4": "jeu.",
+      "5": "ven.",
+      "6": "sam.",
+      "7": "dim."
+    }
   }
 }

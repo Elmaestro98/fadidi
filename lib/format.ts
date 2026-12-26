@@ -55,3 +55,24 @@ const moisAnnee = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", m
 export function formaterMois(date: Date): string {
   return moisAnnee.format(date);
 }
+
+const compact = new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 });
+
+/** Graduations d'un graphique : 25000 donne « 25 k ». Jamais pour un montant à lire précisément. */
+export function formaterCompact(valeur: number): string {
+  return compact.format(valeur);
+}
+
+const decimal = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+
+/** Moyenne : 2.5 donne « 2,5 ». Jamais pour de l'argent. */
+export function formaterDecimal(valeur: number): string {
+  return decimal.format(valeur);
+}
+
+const jourCourt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", day: "numeric", month: "short" });
+
+/** Graduations d'un graphique : « 26 déc. ». */
+export function formaterJourCourt(date: Date): string {
+  return jourCourt.format(date);
+}

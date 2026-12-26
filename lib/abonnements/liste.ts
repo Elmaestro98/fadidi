@@ -71,3 +71,24 @@ export async function listerAbonnes(restaurantId: string, { filtre, recherche, p
     }),
   };
 }
+
+const clientsDe = (restaurantId: string) => ({ some: { restaurantId, role: Role.CLIENT, actif: true } });
+
+/** Chiffres du tableau de bord : mêmes règles que les filtres de la liste, donc mêmes nombres. */
+export async function compterAbonnes(restaurantId: string) {
+  const compter = (filtre: Filtre) => db.utilisateur.count({ where: { membres: clientsDe(restaurantId), ...condition(restaurantId, filtre) } });
+  const [actifs, expirant] = await Promise.all([compter("active"), compter("expiring")]);
+  return { actifs, expirant };
+}
+
+/** Les abonnements qui expirent en premier, sans ceux qui ont déjà renouvelé. */
+export async function listerExpirant(restaurantId: string, nombre: number) {
+  const lignes = await db.abonnement.findMany({
+    where: { ...enCours(restaurantId), client: { membres: clientsDe(restaurantId), ...condition(restaurantId, "expiring") } },
+    orderBy: { dateFin: "asc" },
+    // Un client peut avoir deux abonnements en cours : on en lit plus, puis un seul par client.
+    take: nombre * 3,
+    select: { id: true, repasRestants: true, dateFin: true, client: { select: { id: true, nom: true } } },
+  });
+  return [...new Map(lignes.toReversed().map((a) => [a.client.id, a])).values()].reverse().slice(0, nombre);
+}

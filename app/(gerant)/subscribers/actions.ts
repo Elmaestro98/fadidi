@@ -8,6 +8,7 @@ import { corrigerCompteur } from "@/lib/abonnements/correction";
 import { schemaCorrection } from "@/lib/abonnements/correction-validation";
 import { bloquerTelephones, changerNumeros } from "@/lib/abonnements/compte-client";
 import { schemaNumeros } from "@/lib/abonnements/numeros-validation";
+import { signalerChangement } from "@/lib/stats/direct";
 
 export type EtatCorrection = {
   erreurs?: { sens?: string; nombre?: string; motif?: string };
@@ -42,6 +43,7 @@ export async function enregistrerCorrection(abonnementId: string, cle: string, _
   });
   if (restants === null) return { message: t("erreurs.impossible") };
 
+  signalerChangement(restaurant.clerkOrgId);
   revalidatePath("/subscribers", "layout");
   return { succes: t("succes", { n: restants }) };
 }
