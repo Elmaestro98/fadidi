@@ -19,6 +19,7 @@ npm run db:test             # vérifie la connexion à la base Neon
 npm run prisma -- migrate dev --name <nom>   # nouvelle migration
 npm run prisma -- db seed   # remplit le restaurant « chez-fatou » (SEED_RESTAURANT, SEED_CLIENTS)
 npm test                    # tests (node:test) des calculs métier
+npm run test:isolation      # un restaurant ne lit ni ne modifie un autre (vraie base, tout est annulé à la fin)
 npm run prisma -- studio
 ```
 

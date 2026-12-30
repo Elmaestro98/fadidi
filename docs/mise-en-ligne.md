@@ -8,6 +8,7 @@ Serveur arrêté :
 
 ```bash
 npm test
+npm run test:isolation
 npm run build
 npm start
 ```
