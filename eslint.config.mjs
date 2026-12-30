@@ -34,6 +34,7 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "public/sw.js", // fabriqué par npm run build
       "tmp-init/**",
       "fadidi-maquettes/**",
     ],

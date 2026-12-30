@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma, StatutAbonnement, StatutFermeture, type Formule, type MoyenPaiement } from "@prisma/client";
 import { db } from "@/lib/db";
 import { journaliser } from "@/lib/audit";
+import { offrePermetVente } from "@/lib/abonnements/limite";
 import { aujourdhui, ajouterJours } from "@/lib/dates";
 import { formaterDate } from "@/lib/format";
 import { calculerDateFin, type FermetureCalcul } from "@/lib/fermetures/calcul";
@@ -75,11 +76,13 @@ type Vente = {
   debut: "lendemain" | "aujourdhui";
 };
 
+export type ResultatVente = { ok: true; id: string } | { ok: false; raison: "formuleRetiree" | "offre" };
+
 /**
  * Enregistre un abonnement et son paiement en une seule transaction (F-42). Renvoie l'identifiant de
- * l'abonnement, ou null si la formule n'est plus en vente. Le prix et les conditions viennent de la base.
+ * l'abonnement, ou la raison du refus. Le prix et les conditions viennent de la base.
  */
-export async function enregistrerVente(vente: Vente): Promise<string | null> {
+export async function enregistrerVente(vente: Vente): Promise<ResultatVente> {
   const { restaurantId, vendeurId, clientId, formuleId, moyen, reference } = vente;
 
   const dejaVendu = async () => {
@@ -89,16 +92,18 @@ export async function enregistrerVente(vente: Vente): Promise<string | null> {
   };
 
   const deja = await dejaVendu();
-  if (deja === "meme") return vente.cle;
+  if (deja === "meme") return { ok: true, id: vente.cle };
   // Même formulaire réutilisé pour une autre vente (bouton Précédent) : c'est bien une nouvelle vente.
   const id = deja === "autre" ? randomUUID() : vente.cle;
 
   try {
-    return await db.$transaction(async (tx) => {
+    return await db.$transaction(async (tx): Promise<ResultatVente> => {
       // Une fermeture déclarée au même instant est soit déjà visible ici, soit appliquée juste après la vente.
       await verrouillerDates(tx, restaurantId);
       const formule = await tx.formule.findFirst({ where: { id: formuleId, restaurantId, archiveeLe: null } });
-      if (!formule) return null;
+      if (!formule) return { ok: false, raison: "formuleRetiree" };
+      // Dans la transaction : deux ventes au même instant ne dépassent pas la limite de l'offre.
+      if (!(await offrePermetVente(restaurantId, clientId, tx))) return { ok: false, raison: "offre" };
 
       // Relu ici, dans la transaction : la date affichée à l'écran n'est jamais reprise telle quelle.
       const enCours = vente.debut === "lendemain" ? await dernierEnCours(restaurantId, clientId, tx) : null;
@@ -152,11 +157,11 @@ export async function enregistrerVente(vente: Vente): Promise<string | null> {
         },
         tx,
       );
-      return id;
+      return { ok: true, id };
     });
   } catch (erreur) {
     // Deux envois au même instant : le second trouve la vente déjà faite par le premier.
-    if (erreur instanceof Prisma.PrismaClientKnownRequestError && erreur.code === "P2002" && (await dejaVendu()) === "meme") return id;
+    if (erreur instanceof Prisma.PrismaClientKnownRequestError && erreur.code === "P2002" && (await dejaVendu()) === "meme") return { ok: true, id };
     throw erreur;
   }
 }

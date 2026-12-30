@@ -6,11 +6,13 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Bouton } from "@/components/ui/bouton";
 import { Message } from "@/components/ui/message";
-import { envoyerScan, type Resultat } from "../envoyer-scan";
+import type { ResultatScanner } from "../envoyer-scan";
+import { useFileScans } from "../file-scans";
 import { ResultatPleinEcran } from "../resultat-plein-ecran";
 import { creerLecteur, type Lecteur } from "./lecteur";
+import { ScansGardes } from "./scans-gardes";
 
-type Etat = { phase: "vise" } | { phase: "envoi" } | { phase: "resultat"; resultat: Resultat };
+type Etat = { phase: "vise" } | { phase: "envoi" } | { phase: "resultat"; resultat: ResultatScanner };
 type ErreurCamera = "refusee" | "absente" | "nonSecurisee";
 
 const PAUSE_MS = 150;
@@ -20,6 +22,7 @@ const ESSAI_PAR_COLLAGE = process.env.NODE_ENV === "development";
 /** Scanner plein écran : la caméra lit le QR toute seule, le serveur valide, le résultat couvre l'écran (F-20, F-21). */
 export function Scanner({ restaurant, servis: servisAuDepart }: { restaurant: string; servis: number }) {
   const t = useTranslations("scan");
+  const { scans, scanner } = useFileScans();
   const [etat, setEtat] = useState<Etat>({ phase: "vise" });
   const [camera, setCamera] = useState<ErreurCamera | null>(null);
   const [essai, setEssai] = useState(0);
@@ -36,13 +39,13 @@ export function Scanner({ restaurant, servis: servisAuDepart }: { restaurant: st
   const envoyer = useCallback(async (code: string) => {
     occupe.current = true;
     setEtat({ phase: "envoi" });
-    const resultat = await envoyerScan({ code });
+    const resultat = await scanner(code);
     if (resultat.ok) {
       dernierAccepte.current = code;
-      setServis((n) => n + 1);
+      if (resultat.ok === true) setServis((n) => n + 1);
     }
     setEtat({ phase: "resultat", resultat });
-  }, []);
+  }, [scanner]);
 
   useEffect(() => {
     let actif = true;
@@ -108,6 +111,16 @@ export function Scanner({ restaurant, servis: servisAuDepart }: { restaurant: st
     return () => document.removeEventListener("paste", ecouter);
   }, [envoyer]);
 
+  // Repas validés après coup, au retour du réseau, sans recharger la page.
+  const [envoyes, setEnvoyes] = useState<ReadonlySet<string>>(new Set());
+  const attendus = useRef(new Set<string>());
+  useEffect(() => {
+    for (const s of scans) if (s.etat === "attente") attendus.current.add(s.cle);
+    const nouveaux = scans.filter((s) => s.etat === "valide" && attendus.current.has(s.cle)).map((s) => s.cle);
+    if (nouveaux.length > 0) setEnvoyes((avant) => (nouveaux.every((c) => avant.has(c)) ? avant : new Set([...avant, ...nouveaux])));
+  }, [scans]);
+  const total = servis + envoyes.size;
+
   function suivant() {
     occupe.current = false;
     setEtat({ phase: "vise" });
@@ -131,10 +144,12 @@ export function Scanner({ restaurant, servis: servisAuDepart }: { restaurant: st
           <h1 className="text-titre">{t("titre")}</h1>
         </div>
         <Link href="/today" className="shrink-0 text-right font-titre">
-          <span className="block text-titre font-semibold text-accent tabular-nums">{servis}</span>
-          <span className="text-petit underline">{t("servis", { n: servis })}</span>
+          <span className="block text-titre font-semibold text-accent tabular-nums">{total}</span>
+          <span className="text-petit underline">{t("servis", { n: total })}</span>
         </Link>
       </header>
+
+      <ScansGardes />
 
       <div className="flex flex-1 flex-col items-center justify-center gap-5">
         {camera ? (

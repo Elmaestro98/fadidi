@@ -175,6 +175,7 @@ export default async function DesignPage() {
               <Section titre={t("sections.scan")}>
                 <ResultatScan statut="accepte" detail={t("scan.client")} complement={t("scan.complement")} vibrer={false} />
                 <ResultatScan statut="refuse" detail={t("scan.motif")} complement={t("scan.motifComplement")} vibrer={false} />
+                <ResultatScan statut="attente" detail={t("scan.attente")} complement={t("scan.attenteComplement")} vibrer={false} />
               </Section>
             )}
 

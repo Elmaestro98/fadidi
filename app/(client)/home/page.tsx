@@ -6,6 +6,7 @@ import { exigerClient } from "@/lib/auth/espaces";
 import { memeJour } from "@/lib/dates";
 import { formaterDate, formaterJour } from "@/lib/format";
 import { Logo } from "@/components/logo";
+import { Installation } from "@/components/pwa/installation";
 import { Ambiance } from "@/components/ui/ambiance";
 import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
@@ -36,6 +37,8 @@ export default async function AccueilPage({ searchParams }: { searchParams: Prom
       </header>
 
       <ChoixRestaurant page="/home" restaurants={restaurants} choisi={restaurant} />
+
+      <Installation />
 
       {fermetures.map((f) => {
         const nom = f.precision ?? tMotifs(f.motif);

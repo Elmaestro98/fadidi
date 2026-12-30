@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, useClerk, useSignIn } from "@clerk/nextjs";
+import { effacerHorsLigne } from "@/lib/hors-ligne/effacer";
 
 type Textes = { enCours: string; invalide: string; invalideAide: string; absent: string };
 
@@ -26,6 +27,7 @@ export function ConnexionParJeton({ textes }: { textes: Textes }) {
     (async () => {
       // Un autre compte est déjà connecté sur ce téléphone : on le ferme, puis on revient sur ce lien.
       if (isSignedIn) {
+        await effacerHorsLigne();
         await clerk.signOut({ redirectUrl: window.location.href });
         // La page n'est pas rechargée : on autorise une nouvelle tentative, qui partira dès que
         // la session sera fermée (isSignedIn passe à false et relance l'effet).

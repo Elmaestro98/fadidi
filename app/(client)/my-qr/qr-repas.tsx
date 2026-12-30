@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { garderCle, lireCle } from "@/lib/hors-ligne/cle-qr";
 import { dessinerQr, type ImageQr } from "@/lib/qr/image";
 import { DUREE_FENETRE_MS, fabriquerJeton, fenetreDe, importerGraine } from "@/lib/qr/jeton";
 import { preparerQr } from "./actions";
@@ -14,9 +15,9 @@ const TRAITS = 10;
 
 /**
  * QR repas renouvelé toutes les 30 secondes (F-03). Une fois la graine reçue, tout se passe dans le
- * téléphone : les codes continuent de changer sans réseau tant que la page reste ouverte.
+ * téléphone : les codes continuent de changer sans réseau, même si la page est fermée puis rouverte.
  */
-export function QrRepas({ restaurantId, textes }: { restaurantId: string; textes: Textes }) {
+export function QrRepas({ utilisateurId, restaurantId, textes }: { utilisateurId: string; restaurantId: string; textes: Textes }) {
   const [cle, setCle] = useState<Cle | null>(null);
   const [echec, setEchec] = useState(false);
   const [image, setImage] = useState<ImageQr | null>(null);
@@ -25,17 +26,22 @@ export function QrRepas({ restaurantId, textes }: { restaurantId: string; textes
 
   const preparer = useCallback(async () => {
     setEchec(false);
+    // La clé gardée affiche le QR tout de suite ; celle du serveur la remplace dès qu'elle arrive.
+    const gardee = await lireCle(utilisateurId).catch(() => undefined);
+    if (gardee) setCle(gardee);
     try {
       const depart = Date.now();
       const { appareilId, graine, maintenant } = await preparerQr();
       const arrivee = Date.now();
       // Beaucoup de téléphones ne sont pas à l'heure : on se cale sur l'heure du serveur.
       const decalage = maintenant - (depart + arrivee) / 2 - PRUDENCE_MS;
-      setCle({ cle: await importerGraine(graine), appareilId, decalage });
+      const nouvelle = { cle: await importerGraine(graine), appareilId, decalage };
+      setCle(nouvelle);
+      await garderCle({ utilisateurId, ...nouvelle }).catch(() => {});
     } catch {
-      setEchec(true);
+      if (!gardee) setEchec(true);
     }
-  }, []);
+  }, [utilisateurId]);
 
   useEffect(() => {
     // Un seul enregistrement d'appareil, même si React monte le composant deux fois en développement.

@@ -67,6 +67,21 @@ export async function peutEtreDansEquipe(utilisateurId: string, restaurantId: st
 }
 
 /**
+ * Ce compte a-t-il été ouvert par un AUTRE restaurant ? Un QR de connexion ouvre tout le compte : sans cette
+ * règle, un gérant pourrait vendre une formule à un client d'ailleurs, scanner le code lui-même et voir ses
+ * abonnements chez l'autre (règle absolue 1). Un accès d'équipe retiré ou un restaurant suspendu ne compte
+ * plus : la personne n'est jamais bloquée par un restaurant qu'elle a quitté.
+ */
+export async function compteOuvertAilleurs(utilisateurId: string, restaurantId: string): Promise<boolean> {
+  const premier = await db.membre.findFirst({
+    where: { utilisateurId, actif: true, restaurant: { statut: "ACTIF" } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { restaurantId: true },
+  });
+  return premier !== null && premier.restaurantId !== restaurantId;
+}
+
+/**
  * Crée un jeton de connexion à usage unique (sign-in token Clerk) pour un utilisateur.
  * Les jetons encore en attente de cet utilisateur sont annulés d'abord.
  * Si la personne fait partie de l'équipe du restaurant, son organisation est activée à la connexion.

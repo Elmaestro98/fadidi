@@ -34,6 +34,11 @@ const schema = z
     APP_URL: z.url({ protocol: /^https?$/, error: "doit commencer par http:// ou https://" }).default("http://localhost:3000"),
   })
   .superRefine((env, ctx) => {
+    // Oubliée en production, elle enverrait les clients vers « localhost » depuis leur QR de connexion.
+    if (process.env.VERCEL_ENV === "production" && !env.APP_URL.startsWith("https://")) {
+      ctx.addIssue({ code: "custom", path: ["APP_URL"], message: "doit être l'adresse publique, en https://" });
+    }
+
     // Les deux adresses Neon se ressemblent : on vérifie qu'elles ne sont pas inversées.
     const poolee = new URL(env.DATABASE_URL);
     const directe = new URL(env.DIRECT_URL);

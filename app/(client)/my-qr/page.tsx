@@ -53,6 +53,7 @@ export default async function MonQrPage({ searchParams }: { searchParams: Promis
         <>
           <Ambiance nom="claire" as="section" className="rounded-bloc bg-surface p-4">
             <QrRepas
+              utilisateurId={utilisateur.id}
               restaurantId={restaurant.id}
               textes={{ image: t("image"), preparation: t("preparation"), nouveau: String(t.raw("nouveau")), erreur: t("erreur"), reessayer: t("reessayer") }}
             />

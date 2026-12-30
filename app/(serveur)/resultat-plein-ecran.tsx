@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ResultatScan } from "@/components/ui/resultat-scan";
-import type { Resultat } from "./envoyer-scan";
+import type { ResultatScanner } from "./envoyer-scan";
 
 /** Résultat d'un repas, en vert ou rouge sur tout l'écran (F-21). Commun au scanner et à la recherche. */
-export function ResultatPleinEcran({ resultat, suivant, onSuivant }: { resultat: Resultat; suivant: string; onSuivant: () => void }) {
+export function ResultatPleinEcran({ resultat, suivant, onSuivant }: { resultat: ResultatScanner; suivant: string; onSuivant: () => void }) {
   const t = useTranslations("scan");
+  const fond = resultat.ok === "attente" ? "bg-accent text-accent-content" : resultat.ok ? "bg-success text-success-content" : "bg-error text-error-content";
   return (
-    <div className={`fixed inset-0 z-10 flex flex-col justify-between gap-4 overflow-y-auto p-4 ${resultat.ok ? "bg-success text-success-content" : "bg-error text-error-content"}`}>
+    <div className={`fixed inset-0 z-10 flex flex-col justify-between gap-4 overflow-y-auto p-4 ${fond}`}>
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-4">
-        {resultat.ok ? (
+        {resultat.ok === "attente" ? (
+          <ResultatScan statut="attente" detail={t("file.garde")} complement={resultat.dejaVuA ? t("file.dejaVu", { heure: resultat.dejaVuA }) : t("file.gardeSuite")} />
+        ) : resultat.ok ? (
           <>
             <ResultatScan statut="accepte" detail={resultat.nom} complement={t("verifiez")} />
             <p className="text-center font-titre font-semibold">
@@ -39,7 +42,7 @@ export function ResultatPleinEcran({ resultat, suivant, onSuivant }: { resultat:
         <button type="button" onClick={onSuivant} autoFocus className="btn w-full border-0 bg-success-content btn-lg font-titre text-base-content" data-theme="fadidi">
           {suivant}
         </button>
-        {resultat.ok && (
+        {resultat.ok === true && (
           <Link href="/today" className="flex min-h-12 items-center justify-center font-semibold underline">
             {t("annulerCeRepas")}
           </Link>

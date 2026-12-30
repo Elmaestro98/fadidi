@@ -1,7 +1,7 @@
 import "server-only";
 import { Role } from "@prisma/client";
 import { journaliser } from "@/lib/audit";
-import { peutEtreDansEquipe } from "@/lib/auth/jetons";
+import { compteOuvertAilleurs, peutEtreDansEquipe } from "@/lib/auth/jetons";
 import { fermerSessions } from "@/lib/auth/sessions";
 import { getClerk } from "@/lib/clerk";
 import { db } from "@/lib/db";
@@ -10,7 +10,7 @@ type Demande = { restaurantId: string; auteurId: string; clientId: string };
 
 /**
  * Le client, s'il l'est bien dans CE restaurant et si ce gérant a le droit de toucher à son compte.
- * Le compte d'un gérant, d'un super-admin ou de l'équipe d'un autre restaurant est protégé : changer son
+ * Le compte d'un gérant, d'un super-admin, de l'équipe d'un autre restaurant ou ouvert ailleurs est protégé : changer son
  * numéro ou fermer ses sessions depuis ici toucherait un espace qui n'est pas celui de ce gérant.
  */
 async function lireClient({ restaurantId, clientId }: Demande) {
@@ -18,7 +18,7 @@ async function lireClient({ restaurantId, clientId }: Demande) {
     where: { utilisateurId: clientId, restaurantId, role: Role.CLIENT },
     select: { utilisateur: { select: { id: true, clerkUserId: true } } },
   });
-  if (!membre) return null;
+  if (!membre || (await compteOuvertAilleurs(clientId, restaurantId))) return null;
   return (await peutEtreDansEquipe(clientId, restaurantId)) ? membre.utilisateur : null;
 }
 

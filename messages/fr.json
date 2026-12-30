@@ -41,7 +41,8 @@
   "navAdmin": {
     "label": "Menu du super-admin",
     "vueGlobale": "Vue globale",
-    "restaurants": "Restaurants"
+    "restaurants": "Restaurants",
+    "journal": "Journal"
   },
   "pages": {
     "accueilClient": "Accueil",
@@ -63,7 +64,8 @@
     "restaurants": "Restaurants",
     "connexion": "Connexion",
     "accesRefuse": "Accès refusé",
-    "repasServis": "Repas servis"
+    "repasServis": "Repas servis",
+    "journal": "Journal des actions"
   },
   "connexion": {
     "titre": "Connexion",
@@ -78,7 +80,8 @@
   "accesRefuse": {
     "titre": "Accès refusé",
     "message": "Ce compte n'a pas accès à cet espace.",
-    "retour": "Retour à l'accueil"
+    "retour": "Retour à l'accueil",
+    "suspendu": "L'accès de {nom} est suspendu pour le moment. Rien n'est effacé. Le gérant peut contacter Fadidi."
   },
   "compte": {
     "deconnexion": "Se déconnecter",
@@ -99,7 +102,8 @@
     },
     "scan": {
       "accepte": "Repas validé",
-      "refuse": "Refusé"
+      "refuse": "Refusé",
+      "attente": "Scan enregistré"
     }
   },
   "catalogue": {
@@ -183,7 +187,9 @@
       "client": "Fatou Sarr",
       "complement": "11 repas restants",
       "motif": "Maximum du jour atteint",
-      "motifComplement": "1 repas par jour pour cette formule"
+      "motifComplement": "1 repas par jour pour cette formule",
+      "attente": "Pas de réseau",
+      "attenteComplement": "Vérifié au retour de la connexion"
     },
     "formats": {
       "montant": "Montant",
@@ -310,7 +316,8 @@
       "confirmer": "Vente non enregistrée : vérifiez d'abord le numéro.",
       "formuleRetiree": "Vente non enregistrée : cette formule n'est plus en vente. Rechargez la page pour voir les formules à jour.",
       "compte": "Vente non enregistrée : le compte du client n'a pas pu être créé. Vérifiez votre connexion et réessayez.",
-      "debutAVerifier": "Ce client a déjà un abonnement en cours. Vérifiez la date de début du nouveau, puis enregistrez."
+      "debutAVerifier": "Ce client a déjà un abonnement en cours. Vérifiez la date de début du nouveau, puis enregistrez.",
+      "offre": "Vente non enregistrée : votre offre Fadidi a atteint son nombre maximum d'abonnés. Les clients en cours peuvent renouveler. Contactez Fadidi pour changer d'offre."
     },
     "qr": {
       "enregistree": "Vente enregistrée",
@@ -327,6 +334,8 @@
       "erreurAide": "La vente est bien enregistrée. Vérifiez votre connexion, puis réessayez.",
       "equipe": "Pas de code pour ce compte",
       "equipeAide": "La vente est bien enregistrée. {nom} fait partie d'une équipe et se connecte avec son compte habituel.",
+      "ailleurs": "Déjà un compte Fadidi",
+      "ailleursAide": "La vente est bien enregistrée. {nom} a déjà un compte ouvert dans un autre restaurant : l'abonnement apparaît tout seul sur son téléphone. Si son téléphone n'est plus connecté, seul ce restaurant peut le reconnecter.",
       "nouveau": "Afficher un nouveau code",
       "suite": "Nouvelle vente"
     },
@@ -587,6 +596,8 @@
       "erreurAide": "Vérifiez votre connexion, puis réessayez.",
       "equipe": "Pas de code pour ce compte",
       "equipeAide": "{nom} se connecte avec son compte habituel.",
+      "ailleurs": "Déjà un compte Fadidi",
+      "ailleursAide": "{nom} a déjà un compte ouvert dans un autre restaurant. Demandez-lui de rouvrir Fadidi sur son téléphone : l'espace de votre équipe s'y trouve. Si son téléphone n'est plus connecté, seul ce restaurant peut le reconnecter.",
       "nouveau": "Afficher un nouveau code",
       "suite": "Retour à l'équipe"
     }
@@ -692,7 +703,7 @@
     "erreur": "Le code n'a pas pu s'afficher. Vérifiez votre connexion.",
     "reessayer": "Réessayer",
     "montrez": "Montrez ce code au serveur",
-    "horsLigne": "Gardez cette page ouverte : le code marche même sans connexion.",
+    "horsLigne": "Le code marche même sans connexion.",
     "aucun": "Pas de repas à prendre",
     "renouveler": "Pour prendre un abonnement, passez au comptoir de {restaurant}.",
     "accueil": "Retour à l'accueil"
@@ -714,7 +725,7 @@
       "numero": "Indiquez un numéro sénégalais, par exemple 77 654 32 10.",
       "identiques": "Les deux numéros doivent être différents.",
       "pris": "Un de ces numéros est déjà utilisé par un autre compte.",
-      "protege": "Ce compte ne peut pas être changé d'ici : il gère un restaurant ou travaille pour un autre.",
+      "protege": "Ce compte ne peut pas être changé d'ici : il gère un restaurant, travaille pour un autre ou a été ouvert ailleurs. Le client doit s'adresser au restaurant où il s'est inscrit en premier.",
       "incomplet": "Les QR repas sont bloqués, mais les téléphones n'ont pas tous pu être déconnectés. Réessayez dans un instant."
     }
   },
@@ -783,13 +794,37 @@
       "reseau": "Pas de réponse",
       "reseauSuite": "Vérifiez le réseau, puis scannez de nouveau. Un repas n'est jamais compté deux fois pour le même code.",
       "session": "Vous n'êtes plus connecté",
-      "sessionSuite": "Demandez un nouveau QR de connexion au gérant."
+      "sessionSuite": "Demandez un nouveau QR de connexion au gérant.",
+      "serveur": "Fadidi ne répond pas",
+      "serveurSuite": "Attendez un instant, puis réessayez. Un repas n'est jamais compté deux fois pour le même code.",
+      "filePleine": "Trop de scans en attente",
+      "filePleineSuite": "Ce scan n'est pas gardé. Retrouvez du réseau pour envoyer les 200 scans en attente."
     },
     "essai": {
       "aide": "Essai sans caméra : copiez une capture du QR, puis faites Ctrl + V ici.",
       "illisible": "Aucun QR trouvé dans l'image collée. Reprenez la capture avec tout le carré blanc."
     },
-    "annulerCeRepas": "Une erreur ? Annuler ce repas"
+    "annulerCeRepas": "Une erreur ? Annuler ce repas",
+    "file": {
+      "horsLigne": "Pas de connexion. Vous pouvez scanner : tout partira au retour du réseau.",
+      "attente": "{n, plural, one {# scan en attente} other {# scans en attente}}",
+      "valides": "{n, plural, one {# validé} other {# validés}}",
+      "refuses": "{n, plural, one {# refusé} other {# refusés}}",
+      "voir": "Voir",
+      "aide": "Ces scans partent tout seuls dès que le réseau revient. Ne vous déconnectez pas avant.",
+      "fini": "Tous les scans faits sans réseau ont eu leur réponse.",
+      "deconnecte": "Vous n'êtes plus connecté. Reconnectez-vous sur ce téléphone pour envoyer ces scans.",
+      "inconnu": "Client à vérifier",
+      "etats": {
+        "attente": "En attente du réseau",
+        "valide": "Repas validé",
+        "deja": "Repas déjà enregistré"
+      },
+      "effacer": "J'ai vu, effacer",
+      "garde": "Pas de réseau",
+      "gardeSuite": "Le repas sera vérifié et décompté au retour de la connexion.",
+      "dejaVu": "Attention : ce client a déjà un scan en attente, fait à {heure}."
+    }
   },
   "rechercheServeur": {
     "titre": "Chercher un client",
@@ -1000,5 +1035,185 @@
       "serveur": "Le fichier n'a pas pu être créé. Réessayez dans un instant.",
       "reseau": "Pas de réponse. Vérifiez votre connexion, puis réessayez."
     }
+  },
+  "admin": {
+    "nombre": "{n, plural, =0 {Aucun restaurant} one {# restaurant} other {# restaurants}}",
+    "aucun": "Aucun restaurant pour le moment.",
+    "sansGerant": "Aucun gérant",
+    "activiteCourte": "{abonnes, plural, one {# abonné} other {# abonnés}} · {repas} repas ce mois",
+    "nouveau": "Nouveau restaurant",
+    "nom": "Nom du restaurant",
+    "offre": "Offre",
+    "offres": {
+      "STARTER": "Starter",
+      "PRO": "Pro",
+      "BUSINESS": "Business"
+    },
+    "offreDetail": "{prix} par mois, {max, plural, =0 {abonnés illimités} other {# abonnés au plus}}",
+    "statuts": {
+      "ACTIF": "Actif",
+      "SUSPENDU": "Suspendu"
+    },
+    "nomGerant": "Nom du gérant",
+    "email": "Email du gérant",
+    "emailAide": "Il se connecte avec cet email ou le compte Google associé. Aucun message n'est envoyé : prévenez-le vous-même.",
+    "creer": "Créer le restaurant",
+    "retour": "Restaurants",
+    "depuis": "Créé le {date}",
+    "abonnes": "Abonnés en cours",
+    "sansLimite": "Sans limite dans cette offre",
+    "limite": "{max} au plus dans cette offre",
+    "repasMois": "Repas ce mois-ci",
+    "sansAnnules": "Sans les repas annulés",
+    "gerants": "Gérants",
+    "gerantsAide": "Ils voient l'argent et gèrent l'équipe",
+    "ajouterGerant": "Ajouter ce gérant",
+    "gerantAjoute": "Gérant ajouté. Il peut se connecter avec {email}.",
+    "retirer": "Retirer l'accès",
+    "retirerAide": "{nom} ne pourra plus ouvrir ce restaurant et sera déconnecté de ses appareils.",
+    "retirerConfirmer": "Confirmer le retrait",
+    "offreAide": "Prix indicatifs, facturés à la main en V1",
+    "offreChoisie": "Offre du restaurant",
+    "changerOffre": "Changer l'offre",
+    "suspendre": "Suspendre le restaurant",
+    "suspendreAide": "L'équipe et les clients n'ont plus accès, et aucun repas ne peut être scanné. Rien n'est effacé, mais les abonnements continuent de courir jusqu'à leur date de fin.",
+    "suspendreOuvrir": "Suspendre…",
+    "motif": "Motif",
+    "motifAide": "Il reste au journal, par exemple « Impayé de décembre ».",
+    "suspendreConfirmer": "Confirmer la suspension",
+    "reactiver": "Réactiver le restaurant",
+    "reactiverAide": "L'équipe et les clients retrouvent leur accès tout de suite.",
+    "voirJournal": "Voir son journal",
+    "vueAide": "Tous les restaurants Fadidi, d'un coup d'œil.",
+    "actifs": "Restaurants actifs",
+    "suspendus": "{n, plural, =0 {Aucun suspendu} one {# suspendu} other {# suspendus}}",
+    "repasJour": "Repas aujourd'hui",
+    "revenus": "Revenus par mois",
+    "fcfa": "FCFA",
+    "revenusAide": "Estimation : prix des offres actives",
+    "activite": "Repas scannés",
+    "activiteAide": "{n, plural, one {# repas} other {# repas}} en 30 jours",
+    "repas": "{n, plural, one {# repas} other {# repas}}",
+    "voirTableau": "Voir les chiffres en tableau",
+    "classement": "Les plus actifs",
+    "classementAide": "Repas servis ce mois-ci",
+    "dernieres": "Dernières actions",
+    "toutVoir": "Tout voir",
+    "erreurs": {
+      "nom": "Donnez un nom de 2 à 80 caractères.",
+      "nomGerant": "Donnez un nom de 2 à 80 caractères.",
+      "email": "Indiquez un email valide, par exemple awa@exemple.sn.",
+      "offre": "Choisissez une offre.",
+      "general": "Rien n'est enregistré. Vérifiez les champs en rouge.",
+      "nomPris": "Un restaurant porte déjà ce nom. Ajoutez le quartier, par exemple « Chez Awa Médina ».",
+      "creation": "Restaurant non créé. Vérifiez votre connexion et réessayez.",
+      "compte": "Gérant non ajouté : son compte n'a pas pu être créé. Vérifiez votre connexion et réessayez.",
+      "deja": "Cette personne est déjà gérante de ce restaurant.",
+      "complet": "Ce restaurant a atteint le nombre maximum de comptes d'équipe permis par Clerk. Retirez d'abord un accès."
+    }
+  },
+  "journal": {
+    "aide": "Qui a fait quoi, dans quel restaurant et quand. Ces lignes ne peuvent être ni modifiées ni effacées.",
+    "vide": "Aucune action pour le moment.",
+    "global": "Tous les restaurants",
+    "systeme": "Système",
+    "detail": "Voir le détail",
+    "change": "{avant} → {apres}",
+    "rien": "vide",
+    "restaurant": "Restaurant",
+    "tous": "Tous les restaurants",
+    "filtrer": "Filtrer",
+    "pages": "Pages du journal",
+    "recentes": "Plus récentes",
+    "anciennes": "Plus anciennes",
+    "actions": {
+      "abonnement": {
+        "vendu": "Abonnement vendu",
+        "avance": "Renouvellement démarré plus tôt"
+      },
+      "client": {
+        "numeros_changes": "Numéros d'un client changés",
+        "rattache": "Client enregistré",
+        "telephones_bloques": "Téléphones d'un client bloqués"
+      },
+      "compteur": {
+        "corrige": "Compteur de repas corrigé"
+      },
+      "export": {
+        "telecharge": "Export téléchargé"
+      },
+      "fermeture": {
+        "declaree": "Fermeture déclarée",
+        "fete_refusee": "Fête proposée refusée",
+        "modifiee": "Fermeture modifiée",
+        "annulee": "Fermeture annulée",
+        "ecourtee": "Fermeture écourtée"
+      },
+      "formule": {
+        "archivee": "Formule archivée",
+        "creee": "Formule créée",
+        "modifiee": "Formule modifiée",
+        "nouvelle_version": "Nouvelle version d'une formule"
+      },
+      "jeton": {
+        "cree": "QR de connexion créé"
+      },
+      "repas": {
+        "annule": "Repas annulé",
+        "hors_ligne": "Repas scanné sans réseau",
+        "hors_ligne_refuse": "Scan sans réseau refusé après coup"
+      },
+      "restaurant": {
+        "cree": "Restaurant créé",
+        "profil_modifie": "Profil du restaurant modifié",
+        "offre_changee": "Offre changée",
+        "suspendu": "Restaurant suspendu",
+        "reactive": "Restaurant réactivé"
+      },
+      "role": {
+        "attribue": "Rôle donné",
+        "retire": "Accès retiré"
+      },
+      "superadmin": {
+        "nomme": "Super-admin nommé"
+      },
+      "scan": {
+        "rythme_anormal": "Rythme de scan inhabituel"
+      }
+    }
+  },
+  "installation": {
+    "titre": "Installer Fadidi",
+    "aide": "L'application s'ouvre d'un geste, même sans réseau",
+    "installer": "Installer l'application",
+    "plusTard": "Plus tard",
+    "iphone": {
+      "partager": "Dans Safari, touchez le bouton Partager.",
+      "ajouter": "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».",
+      "ouvrir": "Ouvrez Fadidi depuis votre écran d'accueil.",
+      "connexion": "Si l'application vous demande de vous connecter, continuez avec Safari : votre QR y reste disponible."
+    },
+    "menu": {
+      "ouvrir": "Ouvrez le menu de votre navigateur.",
+      "installer": "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil »."
+    }
+  },
+  "sansReseau": {
+    "titre": "Pas de connexion",
+    "message": "Cette page a besoin du réseau. Elle s'ouvrira toute seule quand il reviendra.",
+    "monQr": "Ouvrir mon QR",
+    "scanner": "Ouvrir le scanner",
+    "reessayer": "Réessayer"
+  },
+  "panne": {
+    "titre": "Un problème est survenu",
+    "message": "Cette page n'a pas pu s'afficher. Vérifiez votre connexion, puis réessayez.",
+    "reessayer": "Réessayer",
+    "reference": "Référence à donner à Fadidi : {code}"
+  },
+  "introuvable": {
+    "titre": "Page introuvable",
+    "message": "Cette adresse n'existe pas, ou vous n'y avez pas accès.",
+    "retour": "Retour à l'accueil"
   }
 }

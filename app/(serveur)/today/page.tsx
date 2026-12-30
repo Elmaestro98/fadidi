@@ -7,6 +7,7 @@ import { ajouterJours, aujourdhui } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { formaterHeure } from "@/lib/format";
 import { DELAI_ANNULATION_MS } from "@/lib/scan/motifs";
+import { Installation } from "@/components/pwa/installation";
 import { Badge } from "@/components/ui/badge";
 import { Carte } from "@/components/ui/carte";
 import { AnnulerRepas } from "./annuler-repas";
@@ -59,6 +60,7 @@ export default async function RepasServisPage() {
         })}
       </ul>
       <p className="text-petit text-texte-doux">{t("aide")}</p>
+      <Installation permanente />
     </main>
   );
 }

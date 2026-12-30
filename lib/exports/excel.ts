@@ -29,8 +29,10 @@ export async function fabriquerExcel(t: Tableau): Promise<Uint8Array<ArrayBuffer
     [],
     [t.creation],
   ];
+  // Zone écrite en entier : avec « true », la bibliothèque ne sait pas compter les colonnes et refuse le fichier.
+  const filtre = { from: { row: 1, column: 1 }, to: { row: donnees.length, column: t.colonnes.length } };
   const fichier = await writeExcelFile([
-    { sheet: "Données", data: donnees, columns: t.colonnes.map((c) => ({ width: c.largeur })), stickyRowsCount: 1, autoFilter: true, orientation: "landscape" },
+    { sheet: "Données", data: donnees, columns: t.colonnes.map((c) => ({ width: c.largeur })), stickyRowsCount: 1, autoFilter: filtre, orientation: "landscape" },
     { sheet: "Résumé", data: resume, columns: [{ width: 38 }, { width: 22 }] },
   ]).toArrayBuffer();
   return new Uint8Array(fichier);

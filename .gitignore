@@ -46,3 +46,7 @@ next-env.d.ts
 
 # Lecteur de QR copié par scripts/copier-lecteur-qr.mjs
 /public/lecteur-qr/
+
+# Service worker fabriqué par npm run build
+/public/sw.js
+/public/sw.js.map

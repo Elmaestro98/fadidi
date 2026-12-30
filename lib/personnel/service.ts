@@ -56,12 +56,13 @@ export async function donnerRole({ restaurant, auteurId }: Equipe, utilisateurId
 
 /**
  * Retire l'accès d'un membre (F-46). La base passe d'abord : l'accès s'arrête au clic suivant, même si Clerk
- * ne répond pas. Ses QR en attente sont annulés et ses téléphones déconnectés.
+ * ne répond pas. Ses QR en attente sont annulés et ses téléphones déconnectés. Par défaut, un gérant ne peut
+ * pas être retiré : seul le super-admin le demande, avec `roles`.
  */
-export async function retirerAcces({ restaurant, auteurId }: Equipe, membreId: string): Promise<boolean> {
+export async function retirerAcces({ restaurant, auteurId }: Equipe, membreId: string, roles: Role[] = EQUIPE): Promise<boolean> {
   const restaurantId = restaurant.id;
   const membre = await db.membre.findFirst({
-    where: { id: membreId, restaurantId, actif: true, role: { in: EQUIPE } },
+    where: { id: membreId, restaurantId, actif: true, role: { in: roles } },
     select: { id: true, role: true, utilisateurId: true, utilisateur: { select: { clerkUserId: true } } },
   });
   if (!membre) return false;
@@ -79,9 +80,11 @@ export async function retirerAcces({ restaurant, auteurId }: Equipe, membreId: s
 
   const clerk = getClerk();
   const { clerkUserId } = membre.utilisateur;
+  // Un gérant peut aussi être serveur : il reste alors dans l'organisation.
+  const autreRole = await db.membre.count({ where: { utilisateurId, restaurantId, actif: true, role: { not: Role.CLIENT } } });
   const suites = await Promise.allSettled([
     ...jetons.map((j) => clerk.signInTokens.revokeSignInToken(j.clerkTokenId)),
-    clerk.organizations.deleteOrganizationMembership({ organizationId: restaurant.clerkOrgId, userId: clerkUserId }),
+    ...(autreRole === 0 ? [clerk.organizations.deleteOrganizationMembership({ organizationId: restaurant.clerkOrgId, userId: clerkUserId })] : []),
     fermerSessions(clerkUserId),
   ]);
   // Sans gravité pour les droits, relus dans Membre à chaque page : on garde seulement une trace.

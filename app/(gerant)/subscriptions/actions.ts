@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { creerCompteClient } from "@/lib/auth/clients";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { peutRecevoirQrClient } from "@/lib/auth/jetons";
+import { offrePermetVente } from "@/lib/abonnements/limite";
 import { memeNom, schemaVente } from "@/lib/abonnements/validation";
 import { enregistrerVente, lireRenouvellement, type Renouvellement } from "@/lib/abonnements/vente";
 import { remettreQr, type ResultatQr } from "@/lib/qr/connexion";
@@ -52,6 +53,8 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
     where: { OR: [{ telephone: vente.telephone }, { telephone2: vente.telephone }] },
     select: { id: true, nom: true, membres: { where: { restaurantId: restaurant.id, role: Role.CLIENT }, select: { id: true } } },
   });
+  // Avant de créer un compte : l'offre du restaurant limite le nombre d'abonnés (F-61).
+  if (!(await offrePermetVente(restaurant.id, existant?.id ?? null))) return { message: t("erreurs.offre") };
   if (existant) {
     const autreNom = !memeNom(existant.nom, vente.nom);
     const numeroAVerifier = autreNom && vente.numeroConfirme !== vente.telephone;
@@ -80,7 +83,7 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
     return { message: t("erreurs.compte") };
   }
 
-  const abonnementId = await enregistrerVente({
+  const resultat = await enregistrerVente({
     cle: cleValide,
     restaurantId: restaurant.id,
     vendeurId: utilisateur.id,
@@ -90,11 +93,11 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
     debut: vente.debut,
     reference: vente.moyen === "ESPECES" ? null : vente.reference,
   });
-  if (!abonnementId) return { message: t("erreurs.formuleRetiree") };
+  if (!resultat.ok) return { message: t(`erreurs.${resultat.raison}`) };
 
   signalerChangement(restaurant.clerkOrgId);
   revalidatePath("/plans");
-  redirect(`/subscriptions/${abonnementId}/connect`);
+  redirect(`/subscriptions/${resultat.id}/connect`);
 }
 
 const identifiant = z.string().min(1).max(64);

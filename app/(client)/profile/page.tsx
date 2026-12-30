@@ -6,6 +6,7 @@ import { formaterDate } from "@/lib/format";
 import { lireAppareils } from "@/lib/qr/appareil";
 import { formaterTelephone } from "@/lib/telephone";
 import { BoutonDeconnexion } from "@/components/bouton-deconnexion";
+import { Installation } from "@/components/pwa/installation";
 import { Badge } from "@/components/ui/badge";
 import { Carte } from "@/components/ui/carte";
 import { Pastille } from "@/components/ui/pastille";
@@ -71,6 +72,8 @@ export default async function ProfilPage() {
         )}
         <p className="text-petit text-texte-doux">{t("perdu")}</p>
       </Carte>
+
+      <Installation permanente />
 
       <details>
         <summary className="btn btn-ghost w-full list-none">{t("deconnexion")}</summary>

@@ -1,4 +1,4 @@
-import { CircleCheck, CircleX } from "lucide-react";
+import { CircleCheck, CircleX, Hourglass } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Vibration } from "@/components/ui/vibration";
 
@@ -6,8 +6,15 @@ import { Vibration } from "@/components/ui/vibration";
 const VIBRATION_ACCEPTE = 120;
 const VIBRATION_REFUS = [90, 70, 90, 70, 90];
 
+const STATUTS = {
+  accepte: { classes: "bg-success text-success-content", Icone: CircleCheck, vibration: VIBRATION_ACCEPTE },
+  refuse: { classes: "bg-error text-error-content", Icone: CircleX, vibration: VIBRATION_REFUS },
+  /** Sans réseau : ni accepté ni refusé, le scan sera vérifié plus tard (F-22). */
+  attente: { classes: "bg-accent text-accent-content", Icone: Hourglass, vibration: VIBRATION_ACCEPTE },
+} as const;
+
 type ResultatScanProps = {
-  statut: "accepte" | "refuse";
+  statut: keyof typeof STATUTS;
   /** Nom du client (scan accepté) ou motif du refus (cahier, section 5.4), en une phrase. */
   detail: string;
   /** Ligne d'appoint : « 11 repas restants », « Expiré le 3 janvier »… */
@@ -17,25 +24,22 @@ type ResultatScanProps = {
 };
 
 /**
- * Résultat d'un scan, compris d'un coup d'œil : grand bloc vert ou rouge, grande icône,
+ * Résultat d'un scan, compris d'un coup d'œil : grand bloc vert, rouge ou ambre (en attente), grande icône,
  * un mot, et une vibration différente. Ce sont les seuls endroits où le vert validation
  * et le rouge refus couvrent l'écran.
  */
 export function ResultatScan({ statut, detail, complement, vibrer = true }: ResultatScanProps) {
   const t = useTranslations("ui.scan");
-  const accepte = statut === "accepte";
-  const Icone = accepte ? CircleCheck : CircleX;
+  const { classes, Icone, vibration } = STATUTS[statut];
   return (
     <div
       role="status"
       aria-live="assertive"
-      className={`flex min-h-80 flex-col items-center justify-center gap-4 rounded-bloc p-6 text-center ${
-        accepte ? "bg-success text-success-content" : "bg-error text-error-content"
-      }`}
+      className={`flex min-h-80 flex-col items-center justify-center gap-4 rounded-bloc p-6 text-center ${classes}`}
     >
-      {vibrer && <Vibration motif={accepte ? VIBRATION_ACCEPTE : VIBRATION_REFUS} />}
+      {vibrer && <Vibration motif={vibration} />}
       <Icone aria-hidden size={96} strokeWidth={2.25} />
-      <p className="font-titre text-titre font-semibold">{accepte ? t("accepte") : t("refuse")}</p>
+      <p className="font-titre text-titre font-semibold">{t(statut)}</p>
       <p className="text-sous-titre font-semibold">{detail}</p>
       {complement && <p className="text-corps opacity-90">{complement}</p>}
     </div>

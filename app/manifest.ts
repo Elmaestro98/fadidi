@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getTranslations } from "next-intl/server";
 
-// Manifeste PWA (cahier, section 7.5). Le service worker arrive au lot 9.
+// Manifeste PWA (cahier, section 7.5). Service worker : app/sw.ts.
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const t = await getTranslations("app");
   return {
@@ -9,6 +9,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     short_name: t("nomCourt"),
     description: t("description"),
     lang: "fr",
+    id: "/",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

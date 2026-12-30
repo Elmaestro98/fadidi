@@ -5,29 +5,19 @@ import { getRedis } from "@/lib/redis";
 export const dynamic = "force-dynamic";
 
 /**
- * Vérification du lot 0 : les variables sont-elles présentes et Redis répond-il ?
- * La base se teste avec `npm run db:test` tant qu'elle n'a pas de table (lot 3).
- * Disponible seulement en développement ; renvoie 404 en production.
- * Ne renvoie jamais de valeur secrète, seulement ok / erreur.
+ * « Fadidi répond-il ? » Adresse appelée par la sonde externe (cahier 7.2). Elle vérifie les réglages et Redis,
+ * mais pas la base : une sonde régulière empêcherait Neon de s'endormir et userait son forfait gratuit.
+ * En production, la réponse ne donne aucun détail ; en développement, elle nomme le réglage fautif.
  */
 export async function GET() {
-  if (process.env.NODE_ENV === "production") {
-    return new NextResponse(null, { status: 404 });
-  }
-
+  const detailler = process.env.NODE_ENV !== "production";
   try {
     getEnv();
-  } catch (error) {
-    const env = error instanceof Error ? error.message : "erreur";
-    return NextResponse.json({ env, redis: "non testé" }, { status: 500 });
+    if ((await getRedis().ping()) !== "PONG") throw new Error("Redis ne répond pas");
+    return NextResponse.json({ etat: "ok" }, { headers: { "Cache-Control": "no-store" } });
+  } catch (erreur) {
+    console.error("Contrôle de santé en échec", erreur instanceof Error ? erreur.name : "inconnue");
+    const detail = detailler && erreur instanceof Error ? erreur.message : undefined;
+    return NextResponse.json({ etat: "panne", detail }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
-
-  let redis = "erreur";
-  try {
-    redis = (await getRedis().ping()) === "PONG" ? "ok" : "erreur";
-  } catch (error) {
-    console.error("[sante] redis", error);
-  }
-
-  return NextResponse.json({ env: "ok", redis }, { status: redis === "ok" ? 200 : 500 });
 }

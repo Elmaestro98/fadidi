@@ -18,20 +18,11 @@ import { db } from "@/lib/db";
 import { journaliser } from "@/lib/audit";
 import { creerCompteClient } from "@/lib/auth/clients";
 import { creerJetonConnexion } from "@/lib/auth/jetons";
+import { slugifier } from "@/lib/admin/validation";
 import { telephoneSenegal } from "@/lib/telephone";
 
 if (process.env.CLERK_SECRET_KEY?.startsWith("sk_live_")) {
   throw new Error("Refusé : ce script ne tourne qu'avec une clé Clerk de développement (sk_test_).");
-}
-
-/** « Chez Fatou » donne « chez-fatou ». */
-function slugifier(nom: string) {
-  return nom
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 }
 
 /** Restaurant visé : celui du slug donné, ou le seul existant. */

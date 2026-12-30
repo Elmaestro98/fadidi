@@ -90,7 +90,9 @@ npm run dev
 
 La commande `prisma` seule lit `.env`, pas `.env.local` : passer toujours par `npm run prisma -- <commande>`, qui charge `.env.local`.
 
-Pour vérifier Redis, ouvrir http://localhost:3000/api/health pendant `npm run dev` (route disponible en développement seulement).
+Pour vérifier les réglages et Redis, ouvrir http://localhost:3000/api/health. En production, la même adresse sert à la sonde externe.
+
+Le mode sans réseau (service worker) n'existe qu'après `npm run build`, avec `npm start`. Mise en ligne : [docs/mise-en-ligne.md](docs/mise-en-ligne.md).
 
 L'application tourne sur http://localhost:3000.
 
@@ -122,6 +124,7 @@ L'application refuse de démarrer si les deux adresses sont inversées ou sans `
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | Liens de connexion et rappels | V1 |
 | `ORANGE_SMS_CLIENT_ID`, `ORANGE_SMS_CLIENT_SECRET` | Codes SMS de secours, si envoyés par Orange | V1 |
 | `CRON_SECRET` | Protection des routes Vercel Cron | V1 |
+| `APP_URL` | Adresse publique, pour les QR de connexion ; `https://` obligatoire en production | V1 |
 | `SENTRY_DSN` | Suivi des erreurs | V1.5 |
 | `GEMINI_API_KEY` | Agent IA | V1.5 |
 
@@ -141,7 +144,7 @@ Reporté : lien WhatsApp (F-13), code SMS de secours, double authentification du
 
 ### Outil d'administration (développement)
 
-En attendant les écrans du gérant (lot 4) et du super-admin (lot 8), `npm run acces` gère les accès. Il refuse de tourner avec une clé Clerk de production.
+`npm run acces` gère les accès pendant le développement, en plus des écrans du gérant et du super-admin. Il refuse de tourner avec une clé Clerk de production.
 
 ```bash
 npm run acces -- restaurant "Chez Fatou"                     # crée le restaurant et son organisation Clerk
@@ -207,12 +210,12 @@ prisma/
 - [x] Lot 1 – Design de base
 - [x] Lot 2 – Connexion et rôles (QR au comptoir ; WhatsApp et SMS reportés)
 - [x] Lot 3 – Base de données
-- [ ] Lot 4 – Formules et abonnements
-- [ ] Lot 5 – Espace client
-- [ ] Lot 6 – Scan et validation
-- [ ] Lot 7 – Tableau de bord
-- [ ] Lot 8 – Super-admin
-- [ ] Lot 9 – PWA et hors ligne
+- [x] Lot 4 – Formules et abonnements
+- [x] Lot 5 – Espace client
+- [x] Lot 6 – Scan et validation
+- [x] Lot 7 – Tableau de bord
+- [x] Lot 8 – Super-admin
+- [ ] Lot 9 – PWA et hors ligne (codé, à tester ; notifications en V1.5)
 - [ ] Lot 10 – Mise en production
 
 ## Documentation

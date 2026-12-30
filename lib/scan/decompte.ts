@@ -1,7 +1,7 @@
 import "server-only";
 import { Prisma, StatutAbonnement, StatutFermeture, type Creneau, type ModeRepas, type Restaurant } from "@prisma/client";
 import { journaliser } from "@/lib/audit";
-import { ajouterJours, aujourdhui } from "@/lib/dates";
+import { ajouterJours, aujourdhui, jour } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { calculerDateFin } from "@/lib/fermetures/calcul";
 import { ecrireJour } from "@/lib/fermetures/validation";
@@ -20,6 +20,8 @@ type Demande = {
   appareilClientId?: string;
   /** Numéro unique du jeton (« appareil:fenêtre »). Contrainte unique en base : deuxième barrière anti-rejeu. */
   jetonQr?: string;
+  /** Scan fait sans réseau : le repas est jugé et daté à cette heure, pas à celle de l'envoi (F-22). */
+  scanneLe?: Date;
 };
 
 /** Annule la transaction : le maximum du jour vient d'être atteint par un autre scan. */
@@ -55,8 +57,8 @@ type AbonnementLu = Awaited<ReturnType<typeof lireSituation>>["abonnements"][num
  */
 export async function validerRepas(demande: Demande): Promise<ReponseScan> {
   const { restaurant, client } = demande;
-  const maintenant = new Date();
-  const jourJ = aujourdhui();
+  const maintenant = demande.scanneLe ?? new Date();
+  const jourJ = jour(maintenant);
   const creneau = creneauCourant(lireHoraires(restaurant.horaires), maintenant);
 
   // Deux essais : si un autre scan a pris le dernier repas entre la lecture et le décompte, on relit.
@@ -129,9 +131,14 @@ async function decompter(d: Demande, a: AbonnementLu, avancer: boolean, creneau:
       if (pris >= a.maxParJour) throw new MaximumAtteint();
 
       const repas = await tx.repas.create({
-        data: { restaurantId, abonnementId: a.id, clientId: d.client.id, serveurId: d.serveurId, creneau, mode: d.mode, appareilClientId: d.appareilClientId, jetonQr: d.jetonQr },
+        data: { restaurantId, abonnementId: a.id, clientId: d.client.id, serveurId: d.serveurId, creneau, mode: d.mode, appareilClientId: d.appareilClientId, jetonQr: d.jetonQr, dateHeure: d.scanneLe },
         select: { id: true },
       });
+      if (d.scanneLe) {
+        await journaliser({ restaurantId, auteurId: d.serveurId, action: "repas.hors_ligne", cible: `Repas:${repas.id}`, apres: { scanneLe: d.scanneLe.toISOString() } }, tx);
+        // Jour déjà fini : ses chiffres sont figés pour le tableau de bord. Une date ancienne les fait recalculer.
+        if (jourJ < aujourdhui()) await tx.statJournaliere.updateMany({ where: { restaurantId, jour: jourJ }, data: { updatedAt: jourJ } });
+      }
       if (apres.repasRestants === 0) await tx.abonnement.update({ where: { id: a.id }, data: { statut: StatutAbonnement.EPUISE } });
       if (avancer) {
         await journaliser(
