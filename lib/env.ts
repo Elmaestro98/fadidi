@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { listeEmails } from "@/lib/auth/super-admin";
 
 /**
  * Variables d'environnement côté serveur, vérifiées par Zod.
@@ -30,6 +31,8 @@ const schema = z
     CLERK_SECRET_KEY: z.string({ error: erreur("doit être un texte") }).startsWith("sk_", "doit commencer par sk_"),
     // Lot 5 : clé des QR repas (règle absolue 4). La changer rend tous les QR affichés inutilisables.
     QR_SIGNING_SECRET: z.string({ error: erreur("doit être un texte") }).min(32, "doit faire au moins 32 caractères"),
+    // Emails des super-admins, séparés par des virgules. Absente : personne n'a accès à /admin.
+    SUPER_ADMIN_EMAILS: listeEmails,
     // Adresse publique de l'application, pour les liens de connexion (QR, WhatsApp).
     APP_URL: z.url({ protocol: /^https?$/, error: "doit commencer par http:// ou https://" }).default("http://localhost:3000"),
   })

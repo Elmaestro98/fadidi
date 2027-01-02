@@ -36,7 +36,9 @@
     "fermetures": "Fermetures",
     "personnel": "Personnel",
     "exports": "Exports",
-    "reglages": "Réglages"
+    "reglages": "Réglages",
+    "menu": "Menu",
+    "ramadan": "Ramadan"
   },
   "navAdmin": {
     "label": "Menu du super-admin",
@@ -65,7 +67,10 @@
     "connexion": "Connexion",
     "accesRefuse": "Accès refusé",
     "repasServis": "Repas servis",
-    "journal": "Journal des actions"
+    "journal": "Journal des actions",
+    "menu": "Menu du jour",
+    "ramadan": "Mode Ramadan",
+    "reprise": "Reprendre le cahier"
   },
   "connexion": {
     "titre": "Connexion",
@@ -104,7 +109,8 @@
       "accepte": "Repas validé",
       "refuse": "Refusé",
       "attente": "Scan enregistré"
-    }
+    },
+    "fermer": "Fermer"
   },
   "catalogue": {
     "titre": "Design system",
@@ -125,7 +131,10 @@
       "messages": "Messages",
       "scan": "Résultat du scan",
       "formats": "Formats",
-      "pastilles": "Pastilles"
+      "pastilles": "Pastilles",
+      "photos": "Photos des plats",
+      "fenetre": "Fenêtre",
+      "onglets": "Onglets"
     },
     "couleurs": {
       "fond": "Fond",
@@ -161,7 +170,8 @@
       "telephone": "Téléphone",
       "telephoneErreur": "Ce numéro n'est pas un numéro sénégalais valide.",
       "motif": "Motif",
-      "motifExemple": "Travaux"
+      "motifExemple": "Travaux",
+      "note": "Note"
     },
     "cartes": {
       "surface": "Carte surface",
@@ -205,6 +215,23 @@
     "section": {
       "titre": "Titre de carte",
       "aide": "Avec icône et aide"
+    },
+    "fenetre": {
+      "exemple": "Ouvrir la fenêtre",
+      "texte": "Une question courte ou un petit formulaire, sans quitter la page."
+    },
+    "onglets": {
+      "a": "Aujourd'hui",
+      "b": "Demain",
+      "marque": "Déjà choisi",
+      "contenuA": "Contenu du premier onglet.",
+      "contenuB": "Contenu du second onglet."
+    },
+    "plat": {
+      "nom": "Thiéboudiène",
+      "description": "Riz au poisson et légumes.",
+      "badge": "3 choix",
+      "epuise": "Épuisé"
     }
   },
   "formules": {
@@ -317,7 +344,8 @@
       "formuleRetiree": "Vente non enregistrée : cette formule n'est plus en vente. Rechargez la page pour voir les formules à jour.",
       "compte": "Vente non enregistrée : le compte du client n'a pas pu être créé. Vérifiez votre connexion et réessayez.",
       "debutAVerifier": "Ce client a déjà un abonnement en cours. Vérifiez la date de début du nouveau, puis enregistrez.",
-      "offre": "Vente non enregistrée : votre offre Fadidi a atteint son nombre maximum d'abonnés. Les clients en cours peuvent renouveler. Contactez Fadidi pour changer d'offre."
+      "offre": "Vente non enregistrée : votre offre Fadidi a atteint son nombre maximum d'abonnés. Les clients en cours peuvent renouveler. Contactez Fadidi pour changer d'offre.",
+      "montantRecu": "Indiquez un montant entre 0 et le prix de la formule."
     },
     "qr": {
       "enregistree": "Vente enregistrée",
@@ -337,7 +365,9 @@
       "ailleurs": "Déjà un compte Fadidi",
       "ailleursAide": "La vente est bien enregistrée. {nom} a déjà un compte ouvert dans un autre restaurant : l'abonnement apparaît tout seul sur son téléphone. Si son téléphone n'est plus connecté, seul ce restaurant peut le reconnecter.",
       "nouveau": "Afficher un nouveau code",
-      "suite": "Nouvelle vente"
+      "suite": "Nouvelle vente",
+      "sansCompte": "Pas de compte de connexion",
+      "sansCompteAide": "La vente est bien enregistrée. {nom} n'a pas de compte de connexion : c'est un client de démonstration, ou son compte a été supprimé. Ses repas peuvent être validés par la recherche du serveur."
     },
     "aPartirDu": "À partir du",
     "debut": {
@@ -348,7 +378,13 @@
       "lendemainAide": "À la suite de l'abonnement en cours : aucun jour perdu.",
       "aujourdhui": "Aujourd'hui",
       "aujourdhuiAide": "Utile s'il ne reste presque plus de repas."
-    }
+    },
+    "photo": "Photo du client",
+    "connecter": "Connecter le client",
+    "montantRecu": "Montant reçu maintenant, en FCFA",
+    "montantRecuAide": "S'il paie en plusieurs fois, écrivez seulement ce que vous recevez. Mettez 0 s'il paiera plus tard.",
+    "montantRecuReste": "Il restera {reste} à payer.",
+    "reste": "Reste à payer"
   },
   "abonnes": {
     "actifs": "{n, plural, =0 {Aucun abonné actif} one {# abonné actif} other {# abonnés actifs}}",
@@ -361,14 +397,18 @@
       "active": "Actifs",
       "expiring": "Expirent bientôt",
       "inactive": "Inactifs",
-      "ended": "Terminés"
+      "ended": "Terminés",
+      "removed": "Retirés",
+      "owing": "Reste à payer"
     },
     "aides": {
       "all": "",
       "active": "",
       "expiring": "Leur abonnement se termine dans les 7 jours.",
       "inactive": "Abonnés qui n'ont pris aucun repas depuis 10 jours.",
-      "ended": "Clients sans abonnement en cours."
+      "ended": "Clients sans abonnement en cours.",
+      "removed": "Clients que vous avez retirés. Leurs repas et paiements sont gardés.",
+      "owing": "Clients qui n'ont pas fini de payer : {montant} à recevoir en tout."
     },
     "colonnes": {
       "client": "Client",
@@ -433,9 +473,16 @@
       "par": "par {nom}",
       "debut": "Début",
       "connexion": "Numéros et connexion",
-      "repasAnnule": "Annulé"
+      "repasAnnule": "Annulé",
+      "photo": "Photo du client",
+      "retire": "Ce client a été retiré de votre liste. Pour le remettre, ouvrez le filtre « Retirés » de la page Abonnés, ou vendez-lui un abonnement.",
+      "repris": "Repris du cahier",
+      "reprisPar": "Repris par",
+      "reste": "Reste à payer"
     },
-    "commence": "Dès le {date}"
+    "commence": "Dès le {date}",
+    "reprendre": "Reprendre le cahier",
+    "doit": "Doit {montant}"
   },
   "correction": {
     "ouvrir": "Corriger le compteur",
@@ -599,7 +646,9 @@
       "ailleurs": "Déjà un compte Fadidi",
       "ailleursAide": "{nom} a déjà un compte ouvert dans un autre restaurant. Demandez-lui de rouvrir Fadidi sur son téléphone : l'espace de votre équipe s'y trouve. Si son téléphone n'est plus connecté, seul ce restaurant peut le reconnecter.",
       "nouveau": "Afficher un nouveau code",
-      "suite": "Retour à l'équipe"
+      "suite": "Retour à l'équipe",
+      "sansCompte": "Pas de compte de connexion",
+      "sansCompteAide": "{nom} n'a pas de compte de connexion : c'est un membre de démonstration, ou son compte a été supprimé."
     }
   },
   "reglages": {
@@ -645,17 +694,54 @@
       "ordre": "La fin doit être après le début.",
       "chevauche": "Le soir doit commencer après la fin du midi.",
       "aucunService": "Choisissez au moins un repas servi.",
-      "couleurs": "Choisissez les deux couleurs."
+      "couleurs": "Choisissez les deux couleurs.",
+      "whatsapp": "Numéro sénégalais invalide. Par exemple : 77 123 45 67."
+    },
+    "whatsapp": "Numéro WhatsApp (facultatif)",
+    "whatsappAide": "Affiché à tous sur votre page publique : mettez le numéro du restaurant, pas un numéro personnel.",
+    "page": {
+      "titre": "Votre page publique",
+      "aide": "Tout le monde peut y voir votre menu, vos formules avec leurs prix, vos horaires et votre adresse, sans se connecter.",
+      "enLigne": "En ligne",
+      "horsLigne": "Pas en ligne",
+      "visites": "{n, plural, =0 {Aucune visite ces 30 derniers jours.} one {# visite ces 30 derniers jours, dont {image} venue d'une image du menu.} other {# visites ces 30 derniers jours, dont {image} venues de vos images du menu.}}",
+      "sansWhatsapp": "Ajoutez votre numéro WhatsApp ci-dessous : les visiteurs pourront vous écrire en un geste.",
+      "copier": "Copier le lien",
+      "copie": "Lien copié",
+      "copieImpossible": "Copie impossible : sélectionnez le lien et copiez-le à la main.",
+      "voir": "Voir la page",
+      "publier": "Mettre en ligne",
+      "retirer": "Retirer la page",
+      "reseau": "Pas de réponse. Vérifiez votre connexion et réessayez."
+    },
+    "alertes": {
+      "titre": "Messages à recevoir",
+      "aide": "Pour vous seulement, et pour ce restaurant",
+      "reseau": "Choix non enregistré. Vérifiez votre connexion et réessayez.",
+      "BILAN": {
+        "nom": "Bilan du jour",
+        "aide": "À 23 h : repas servis et argent encaissé. Le montant peut se voir sur un écran verrouillé."
+      },
+      "ABONNEMENTS": {
+        "nom": "Abonnements qui finissent",
+        "aide": "À 8 h : ceux qui finissent dans 3 jours."
+      },
+      "MENU": {
+        "nom": "Menu pas prêt",
+        "aide": "À 8 h, si vous publiez des menus d'habitude."
+      },
+      "RYTHME": {
+        "nom": "Rythme inhabituel",
+        "aide": "Tout de suite : plus de 20 repas validés en 5 minutes par une même personne."
+      }
     }
   },
   "accueilClient": {
     "bonjour": "Bonjour {prenom}",
     "mesRestaurants": "Mes restaurants",
-    "jusquau": "Jusqu'au {date}",
-    "joursGagnes": "({n, plural, one {+# jour, fermeture} other {+# jours, fermeture}})",
+    "joursGagnes": "{n, plural, one {+# jour, fermeture} other {+# jours, fermeture}}",
     "restants": "{n, plural, =0 {repas restant} one {repas restant} other {repas restants}} sur {total}",
     "illimite": "Repas illimités",
-    "repasDuJour": "Aujourd'hui : {n, plural, =0 {aucun repas pris} one {# repas pris} other {# repas pris}} sur {max}",
     "afficherQr": "Afficher mon QR",
     "aVenir": "Ensuite",
     "aVenirDates": "Du {debut} au {fin}",
@@ -679,7 +765,29 @@
       "detail": "{formule}, jusqu'au {date}",
       "renouveler": "Pour continuer, passez au comptoir de {restaurant}."
     },
-    "demarreAuRepas": "Il démarre dès votre prochain repas."
+    "demarreAuRepas": "Il démarre dès votre prochain repas.",
+    "valable": "Valable jusqu'au",
+    "aujourdhui": "Repas aujourd'hui",
+    "prisSur": "{n} sur {max}",
+    "bientotFini": "{n, plural, =0 {Dernier jour} one {Encore # jour} other {Encore # jours}}",
+    "ramadan": {
+      "titre": "Ramadan, du {debut} au {fin}",
+      "ouvert": {
+        "repas": "Prenez votre repas à midi ou le soir : vous choisissez chaque jour.",
+        "diner": "Prenez votre dîner le soir, avant ou après la rupture.",
+        "lesDeux": "Prenez un repas à midi et l'autre le soir, ou les deux le soir."
+      },
+      "soirSeul": {
+        "repas": "Prenez votre repas le soir, avant ou après la rupture.",
+        "lesDeux": "Prenez vos deux repas le soir, avant ou après la rupture.",
+        "diner": "Prenez votre dîner le soir, avant ou après la rupture."
+      },
+      "midi": "Midi : {debut} à {fin}",
+      "soir": "Soir : {debut} à {fin}",
+      "aConfirmer": "Dates prévues, à confirmer selon la lune.",
+      "inchange": "Votre nombre de repas ne change pas."
+    },
+    "reste": "Reste à payer au restaurant : {montant}"
   },
   "historique": {
     "moisPrecedent": "Mois précédent",
@@ -740,7 +848,8 @@
     "perdu": "Téléphone perdu ou volé ? Prévenez vite votre restaurant : il bloquera votre QR.",
     "deconnexion": "Se déconnecter",
     "deconnexionAide": "Pour vous reconnecter, il faudra passer au comptoir et scanner un nouveau code.",
-    "deconnexionConfirmer": "Me déconnecter quand même"
+    "deconnexionConfirmer": "Me déconnecter quand même",
+    "photoAide": "Le serveur voit votre photo quand il scanne votre QR. Pour la changer ou la retirer, demandez au restaurant."
   },
   "scan": {
     "titre": "Scanner",
@@ -824,7 +933,9 @@
       "garde": "Pas de réseau",
       "gardeSuite": "Le repas sera vérifié et décompté au retour de la connexion.",
       "dejaVu": "Attention : ce client a déjà un scan en attente, fait à {heure}."
-    }
+    },
+    "platChoisi": "Plat choisi",
+    "sansPhoto": "Pas de photo : vérifiez son nom"
   },
   "rechercheServeur": {
     "titre": "Chercher un client",
@@ -942,7 +1053,8 @@
       "5": "ven.",
       "6": "sam.",
       "7": "dim."
-    }
+    },
+    "resteARecevoir": "{n, plural, one {à recevoir de # client} other {à recevoir de # clients}}"
   },
   "exports": {
     "titre": "Exports",
@@ -999,7 +1111,8 @@
       "restants": "Repas restants",
       "achetes": "Repas achetés",
       "debut": "Début",
-      "fin": "Fin"
+      "fin": "Fin",
+      "reste": "Reste à payer"
     },
     "creneaux": {
       "MIDI": "Midi",
@@ -1025,7 +1138,8 @@
       "rembourses": "Remboursé, déjà déduit",
       "clients": "Clients",
       "enCours": "Avec un abonnement en cours",
-      "sansEnCours": "Sans abonnement en cours"
+      "sansEnCours": "Sans abonnement en cours",
+      "reste": "Reste à recevoir (FCFA)"
     },
     "erreurs": {
       "acces": "Vous n'êtes plus connecté. Reconnectez-vous, puis réessayez.",
@@ -1040,7 +1154,6 @@
     "nombre": "{n, plural, =0 {Aucun restaurant} one {# restaurant} other {# restaurants}}",
     "aucun": "Aucun restaurant pour le moment.",
     "sansGerant": "Aucun gérant",
-    "activiteCourte": "{abonnes, plural, one {# abonné} other {# abonnés}} · {repas} repas ce mois",
     "nouveau": "Nouveau restaurant",
     "nom": "Nom du restaurant",
     "offre": "Offre",
@@ -1072,12 +1185,10 @@
     "retirer": "Retirer l'accès",
     "retirerAide": "{nom} ne pourra plus ouvrir ce restaurant et sera déconnecté de ses appareils.",
     "retirerConfirmer": "Confirmer le retrait",
-    "offreAide": "Prix indicatifs, facturés à la main en V1",
+    "offreAide": "Prix indicatifs. Les paiements se notent plus haut",
     "offreChoisie": "Offre du restaurant",
     "changerOffre": "Changer l'offre",
-    "suspendre": "Suspendre le restaurant",
     "suspendreAide": "L'équipe et les clients n'ont plus accès, et aucun repas ne peut être scanné. Rien n'est effacé, mais les abonnements continuent de courir jusqu'à leur date de fin.",
-    "suspendreOuvrir": "Suspendre…",
     "motif": "Motif",
     "motifAide": "Il reste au journal, par exemple « Impayé de décembre ».",
     "suspendreConfirmer": "Confirmer la suspension",
@@ -1088,9 +1199,7 @@
     "actifs": "Restaurants actifs",
     "suspendus": "{n, plural, =0 {Aucun suspendu} one {# suspendu} other {# suspendus}}",
     "repasJour": "Repas aujourd'hui",
-    "revenus": "Revenus par mois",
     "fcfa": "FCFA",
-    "revenusAide": "Estimation : prix des offres actives",
     "activite": "Repas scannés",
     "activiteAide": "{n, plural, one {# repas} other {# repas}} en 30 jours",
     "repas": "{n, plural, one {# repas} other {# repas}}",
@@ -1109,7 +1218,140 @@
       "creation": "Restaurant non créé. Vérifiez votre connexion et réessayez.",
       "compte": "Gérant non ajouté : son compte n'a pas pu être créé. Vérifiez votre connexion et réessayez.",
       "deja": "Cette personne est déjà gérante de ce restaurant.",
-      "complet": "Ce restaurant a atteint le nombre maximum de comptes d'équipe permis par Clerk. Retirez d'abord un accès."
+      "complet": "Ce restaurant a atteint le nombre maximum de comptes d'équipe permis par Clerk. Retirez d'abord un accès.",
+      "adresse": "160 caractères au plus.",
+      "motif": "Indiquez un motif de 3 à 200 caractères.",
+      "reseau": "Pas de réponse. Vérifiez votre connexion et réessayez.",
+      "mois": "Choisissez une durée de 1 à 12 mois.",
+      "montant": "Indiquez un montant entier, par exemple 35 000.",
+      "moyen": "Choisissez un moyen de paiement.",
+      "reference": "80 caractères au plus.",
+      "recuLe": "Indiquez une date passée ou aujourd'hui.",
+      "debut": "Indiquez une date valide.",
+      "essai": "Indiquez une date dans les 6 prochains mois.",
+      "chevauche": "Une partie de cette période est déjà payée. Choisissez une date de début plus tard.",
+      "contactNom": "Donnez un nom de 2 à 80 caractères, ou laissez vide.",
+      "telephone": "Indiquez un numéro sénégalais, par exemple 77 654 32 10.",
+      "texte": "Écrivez une note de 2 à 500 caractères.",
+      "rappel": "Indiquez une date à partir d'aujourd'hui, dans l'année."
+    },
+    "aucunResultat": "Aucun restaurant ne correspond.",
+    "recherche": "Nom du restaurant ou du gérant",
+    "rechercher": "Rechercher",
+    "effacer": "Effacer la recherche",
+    "filtres": {
+      "label": "Filtrer les restaurants",
+      "all": "Tous",
+      "active": "Actifs",
+      "idle": "À surveiller",
+      "suspended": "Suspendus",
+      "late": "En retard",
+      "callback": "À rappeler"
+    },
+    "colonnes": {
+      "restaurant": "Restaurant",
+      "abonnes": "Abonnés",
+      "repas": "Repas ce mois",
+      "dernier": "Dernier repas",
+      "paiement": "Paiement"
+    },
+    "aSurveiller": "À surveiller",
+    "aSurveillerAide": "Actifs, mais aucun repas depuis {n} jours",
+    "jamais": "Jamais",
+    "aujourdhui": "Aujourd'hui",
+    "modifier": "Modifier",
+    "modifierDe": "Modifier {nom}",
+    "adresse": "Adresse (facultatif)",
+    "adresseAide": "Les clients la voient dans leur profil.",
+    "enregistrer": "Enregistrer",
+    "fermer": "Fermer",
+    "suspendreCourt": "Suspendre",
+    "suspendreDe": "Suspendre {nom}",
+    "reactiverCourt": "Réactiver",
+    "reactiverDe": "Réactiver {nom}",
+    "equipe": "Équipe",
+    "equipeAide": "Serveurs et cuisine, sans les gérants",
+    "facturation": {
+      "titre": "Paiements à Fadidi",
+      "couvert": "Couvert jusqu'au {date}",
+      "jamaisCouvert": "Aucune période fixée : notez un paiement ou donnez un essai.",
+      "etats": {
+        "A_JOUR": "À jour",
+        "BIENTOT": "{n, plural, =0 {Finit aujourd''hui} one {Encore # jour} other {Encore # jours}}",
+        "ESSAI": "{n, plural, =0 {Essai : dernier jour} one {Essai : encore # jour} other {Essai : encore # jours}}",
+        "ESSAI_FINI": "Essai terminé",
+        "RETARD": "{n, plural, one {# jour de retard} other {# jours de retard}}",
+        "A_FIXER": "À fixer"
+      },
+      "enregistrer": "Noter un paiement",
+      "confirmer": "Enregistrer",
+      "duree": "Durée payée",
+      "mois": "{n} mois",
+      "montant": "Montant reçu, en FCFA",
+      "montantAide": "Calculé avec le prix de l'offre. Changez-le si vous avez fait une remise.",
+      "moyen": "Payé par",
+      "moyens": {
+        "ESPECES": "Espèces",
+        "WAVE": "Wave",
+        "ORANGE_MONEY": "Orange Money",
+        "AUTRE": "Autre"
+      },
+      "reference": "Référence (facultatif)",
+      "recuLe": "Reçu le",
+      "debut": "Début de la période payée",
+      "debutAide": "À la suite de la période en cours, ou aujourd'hui s'il y a eu une interruption.",
+      "essai": "Période d'essai",
+      "essaiFin": "Dernier jour de l'essai",
+      "essaiAide": "Pendant l'essai, le restaurant n'est pas compté en retard. 6 mois au plus.",
+      "essaiConfirmer": "Enregistrer l'essai",
+      "aucun": "Aucun paiement noté.",
+      "periode": "Du {debut} au {fin}",
+      "recu": "reçu le {date}",
+      "annuler": "Annuler",
+      "annulerTitre": "Annuler le paiement de {montant}",
+      "annulerAide": "À utiliser si vous l'avez noté par erreur. La ligne reste visible, barrée, avec votre motif.",
+      "annulerConfirmer": "Annuler ce paiement",
+      "annuleMotif": "Annulé : {motif}",
+      "encaisse": "Encaissé ce mois",
+      "attendu": "Attendu par mois : {montant}",
+      "enRetard": "En retard",
+      "enRetardAide": "Paiement ou essai terminé"
+    },
+    "suivi": {
+      "contact": "Contact",
+      "contactAide": "La personne à joindre au restaurant",
+      "contactNom": "Nom de la personne",
+      "telephone": "Téléphone, +221",
+      "telephoneAide": "Pour l'appeler ou lui écrire. Il ne sert pas à se connecter.",
+      "modifierContact": "Modifier le contact",
+      "sansContact": "Aucun numéro enregistré.",
+      "whatsapp": "Écrire sur WhatsApp",
+      "appeler": "Appeler",
+      "notes": "Notes privées",
+      "notesAide": "Le restaurant ne les voit pas",
+      "nouvelleNote": "Nouvelle note",
+      "noter": "Enregistrer la note",
+      "texte": "Votre note",
+      "texteAide": "Par exemple « Veut passer en Pro en février ». 500 caractères au plus.",
+      "rappel": "Me le rappeler le (facultatif)",
+      "rappelAide": "Ce jour-là, le restaurant porte le badge « À rappeler » dans la liste.",
+      "aucuneNote": "Aucune note en cours.",
+      "ecriteLe": "Écrite le {date}",
+      "rappelLe": "Rappel le {date}",
+      "regler": "C'est réglé",
+      "rouvrir": "Rouvrir",
+      "reglees": "{n, plural, one {# note réglée} other {# notes réglées}}",
+      "demarrage": "Démarrage",
+      "demarrageAide": "{faites, plural, =0 {Aucune étape faite} one {# étape faite} other {# étapes faites}} sur {total}",
+      "etapes": {
+        "formule": "Créer une formule",
+        "equipe": "Ajouter un serveur",
+        "vente": "Vendre un abonnement",
+        "repas": "Servir un premier repas"
+      },
+      "fait": "Fait",
+      "prochaine": "Prochaine étape",
+      "aFaire": "À faire"
     }
   },
   "journal": {
@@ -1129,12 +1371,19 @@
     "actions": {
       "abonnement": {
         "vendu": "Abonnement vendu",
-        "avance": "Renouvellement démarré plus tôt"
+        "avance": "Renouvellement démarré plus tôt",
+        "annule": "Abonnement annulé",
+        "repris": "Abonnement repris du cahier"
       },
       "client": {
         "numeros_changes": "Numéros d'un client changés",
         "rattache": "Client enregistré",
-        "telephones_bloques": "Téléphones d'un client bloqués"
+        "telephones_bloques": "Téléphones d'un client bloqués",
+        "photo_changee": "Photo d'un client changée",
+        "photo_retiree": "Photo d'un client retirée",
+        "modifie": "Fiche d'un client modifiée",
+        "retire": "Client retiré de la liste",
+        "remis": "Client remis dans la liste"
       },
       "compteur": {
         "corrige": "Compteur de repas corrigé"
@@ -1168,17 +1417,32 @@
         "profil_modifie": "Profil du restaurant modifié",
         "offre_changee": "Offre changée",
         "suspendu": "Restaurant suspendu",
-        "reactive": "Restaurant réactivé"
+        "reactive": "Restaurant réactivé",
+        "contact_change": "Contact du restaurant changé",
+        "page_publique": "Page publique mise en ligne ou retirée"
       },
       "role": {
         "attribue": "Rôle donné",
         "retire": "Accès retiré"
       },
       "superadmin": {
-        "nomme": "Super-admin nommé"
+        "nomme": "Super-admin nommé",
+        "retire": "Accès super-admin retiré"
       },
       "scan": {
         "rythme_anormal": "Rythme de scan inhabituel"
+      },
+      "saas": {
+        "paiement": "Paiement d'un restaurant noté",
+        "paiement_annule": "Paiement d'un restaurant annulé",
+        "essai_change": "Période d'essai changée"
+      },
+      "ramadan": {
+        "enregistre": "Mode Ramadan réglé",
+        "annule": "Mode Ramadan annulé"
+      },
+      "paiement": {
+        "encaisse": "Versement d'un client encaissé"
       }
     }
   },
@@ -1215,5 +1479,624 @@
     "titre": "Page introuvable",
     "message": "Cette adresse n'existe pas, ou vous n'y avez pas accès.",
     "retour": "Retour à l'accueil"
+  },
+  "menu": {
+    "sousTitre": "Vos abonnés le voient sur leur accueil et y choisissent leur plat.",
+    "choisirJour": "Choisir le jour",
+    "aujourdhui": "Aujourd'hui",
+    "demain": "Demain",
+    "creneaux": {
+      "MIDI": "Midi",
+      "SOIR": "Soir"
+    },
+    "service": {
+      "ferme": "Restaurant fermé : pas de menu pour ce service.",
+      "nonServi": "Vous ne servez pas ce repas ce jour-là, d'après vos horaires.",
+      "enregistre": "Menu enregistré. Vos abonnés le voient sur leur accueil.",
+      "vide": "Menu retiré : vos abonnés ne le voient plus.",
+      "reprendre": "Reprendre le dernier menu",
+      "epuise": "Épuisé",
+      "epuiser": "Marquer épuisé",
+      "remettre": "Remettre au menu",
+      "epuiserPour": "Marquer {nom} épuisé",
+      "remettrePour": "Remettre {nom} au menu",
+      "total": "{n, plural, =0 {Aucun plat choisi} one {# plat choisi} other {# plats choisis}}, jusqu'à {heure}",
+      "choix": "{n} choix",
+      "choixFermes": "Les choix sont fermés depuis {heure} : vos clients voient ce menu, mais ne peuvent plus choisir. L'heure se règle dans l'onglet « Heure limite ».",
+      "titre": "{service}, {jour}",
+      "aucun": "Aucun plat pour ce service.",
+      "premier": "Créez votre premier plat : il s'ajoutera à ce menu.",
+      "choisirPlats": "Choisir les plats",
+      "creerPremier": "Créer mon premier plat",
+      "reprendreDetail": "Dernier menu : {plats}",
+      "modifier": "Modifier les plats",
+      "copier": "Copier vers d'autres jours",
+      "reseau": "Pas de réponse. Vérifiez votre connexion et réessayez.",
+      "partager": "Partager le menu",
+      "prevenir": "Prévenir mes abonnés",
+      "prevenus": "Abonnés prévenus le {quand}"
+    },
+    "plats": {
+      "aide": "Créez chaque plat une seule fois, avec sa photo, puis mettez-le dans vos menus.",
+      "nom": "Nom du plat",
+      "nomAide": "Par exemple : thiéboudiène.",
+      "description": "Description (facultatif)",
+      "descriptionAide": "Par exemple : riz au poisson et légumes.",
+      "ajouter": "Ajouter le plat",
+      "enregistrer": "Enregistrer",
+      "ajoute": "« {nom} » est ajouté à vos plats.",
+      "corrige": "« {nom} » est enregistré.",
+      "retirer": "Retirer ce plat",
+      "retirerAide": "Il disparaît de vos plats et des menus d'aujourd'hui et à venir. Les clients qui l'avaient choisi devront choisir autre chose.",
+      "ajouterPhoto": "Ajouter une photo",
+      "changerPhoto": "Changer la photo",
+      "retirerPhoto": "Retirer la photo",
+      "photoAEnregistrer": "Pas encore enregistrée : validez avec le bouton ci-dessous.",
+      "photoIllisible": "Cette photo ne peut pas être lue. Essayez-en une autre, au format JPEG ou PNG.",
+      "photosInactives": "L'ajout de photos n'est pas encore activé.",
+      "nouveau": "Nouveau plat",
+      "recherche": "Chercher un plat",
+      "aucunResultat": "Aucun plat ne correspond.",
+      "modifierPlat": "Modifier {nom}",
+      "retire": "« {nom} » est retiré de vos plats.",
+      "reseau": "Pas de réponse. Vérifiez votre connexion et réessayez.",
+      "sansPhoto": "Ajouter une photo"
+    },
+    "erreurs": {
+      "general": "Plat non enregistré. Vérifiez les champs en rouge.",
+      "nom": "Donnez un nom de 2 à 60 caractères.",
+      "description": "120 caractères au plus.",
+      "existe": "Vous avez déjà un plat de ce nom.",
+      "platRetire": "Un de ces plats n'est plus dans votre liste. Vérifiez, puis réessayez.",
+      "ferme": "Le restaurant ne sert pas ce repas ce jour-là.",
+      "jour": "Ce jour n'est plus modifiable. Choisissez un autre jour.",
+      "tropDePlats": "20 plats au plus par service.",
+      "photo": "La photo n'a pas pu être envoyée, et le plat n'est pas enregistré. Vérifiez votre connexion et réessayez.",
+      "photoRefusee": "Cette photo n'est pas acceptée. Essayez-en une autre.",
+      "limites": "Indiquez les deux heures."
+    },
+    "limites": {
+      "titre": "Heure limite pour choisir",
+      "aide": "Le jour même. Ensuite, vos clients ne peuvent plus choisir ni changer de plat.",
+      "midi": "Pour midi",
+      "soir": "Pour le soir",
+      "enregistrer": "Enregistrer les heures",
+      "enregistre": "Heures enregistrées."
+    },
+    "vues": {
+      "label": "Parties du menu",
+      "week": "Menus",
+      "dishes": "Mes plats ({n})",
+      "deadline": "Heure limite"
+    },
+    "etats": {
+      "pret": "{n, plural, one {# plat} other {# plats}}",
+      "vide": "À préparer",
+      "ferme": "Fermé"
+    },
+    "selection": {
+      "recherche": "Chercher un plat",
+      "nouveauPlat": "Nouveau plat",
+      "retour": "Retour aux plats",
+      "aucunResultat": "Aucun plat ne correspond. Créez-le avec « Nouveau plat ».",
+      "compte": "{n, plural, =0 {Aucun plat au menu} one {# plat au menu} other {# plats au menu}}",
+      "enregistrer": "Enregistrer le menu",
+      "retirerMenu": "Retirer le menu",
+      "choixPerdus": "{n, plural, one {# client a choisi un plat que vous retirez : son choix sera annulé.} other {# clients ont choisi un plat que vous retirez : leur choix sera annulé.}} Prévenez-les.",
+      "reseau": "Pas de réponse. Vérifiez votre connexion et réessayez."
+    },
+    "copie": {
+      "titre": "Copier : {service}",
+      "aide": "Cochez les services à remplir. Un menu déjà prêt n'est jamais remplacé.",
+      "tous": "Cocher tous les services du {service} ({n})",
+      "pret": "déjà prêt",
+      "ferme": "fermé",
+      "fermer": "Fermer",
+      "copier": "{n, plural, =0 {Copier} one {Copier vers # service} other {Copier vers # services}}",
+      "fait": "{n, plural, one {Menu copié vers # service.} other {Menu copié vers # services.}}",
+      "rien": "Rien n'a été copié : ces services ont déjà un menu ou sont fermés.",
+      "reseau": "Pas de réponse. Vérifiez votre connexion et réessayez."
+    },
+    "creneauxRamadan": {
+      "MIDI": "Repas",
+      "SOIR": "Dîner"
+    },
+    "ramadan": {
+      "titre": "Ramadan",
+      "aide": "Le repas se prend à midi ou le soir, le dîner le soir. Si les plats sont les mêmes, copiez un menu vers l'autre."
+    },
+    "affiche": {
+      "titre": "Partager le menu",
+      "format": "Format de l'image",
+      "formats": {
+        "statut": "Statut WhatsApp",
+        "carre": "Carré"
+      },
+      "modele": "Modèle",
+      "modeles": {
+        "photos": "Photos",
+        "vedette": "Vedette",
+        "liste": "Liste"
+      },
+      "vedette": "Plat mis en avant",
+      "legende": "Texte qui accompagne l'image",
+      "legendeAide": "Vous pouvez le modifier avant de partager.",
+      "legendeProposee": "{restaurant}\nMenu du {jour}\n{service}\n\n{plats}",
+      "partager": "Partager",
+      "telecharger": "Télécharger",
+      "aide": "Sur votre téléphone : appuyez sur « Partager », puis choisissez WhatsApp et « Mon statut ». Sur ordinateur, l'image se télécharge.",
+      "telecharge": "Image téléchargée. Publiez-la depuis WhatsApp ou envoyez-la à votre téléphone.",
+      "partageImpossible": "Le partage n'a pas marché. Téléchargez l'image, puis publiez-la depuis WhatsApp.",
+      "echec": "L'image n'a pas pu être préparée. Fermez cette fenêtre et réessayez.",
+      "preparation": "Préparation de l'image",
+      "apercu": "Aperçu de l'image du menu : {plats}",
+      "titreImage": "Au menu",
+      "appel": "Abonnez-vous sur place !",
+      "signature": "avec Fadidi",
+      "aussi": "Et aussi : {plats}",
+      "heures": "{service}, {debut} à {fin}",
+      "midiOuSoir": "{service}, à midi ou le soir",
+      "appelQr": "Scannez pour vous abonner",
+      "legendeAvecLien": "{restaurant}\nMenu du {jour}\n{service}\n\n{plats}\n\nPour vous abonner : {lien}",
+      "sansPage": "Ajoutez un QR code et un lien à vos images : mettez votre page publique en ligne.",
+      "ouvrirReglages": "Ouvrir les réglages"
+    },
+    "annonce": {
+      "titre": "Prévenir mes abonnés",
+      "preparation": "Préparation du message",
+      "nombre": "{n, plural, one {# abonné recevra ce message.} other {# abonnés recevront ce message.}}",
+      "aide": "Une seule fois par service. Ceux qui ont déjà choisi leur plat ne sont pas dérangés. Vérifiez le menu avant d'envoyer.",
+      "envoyer": "Envoyer maintenant",
+      "envoyee": "{n, plural, one {C'est envoyé : # téléphone prévenu.} other {C'est envoyé : # téléphones prévenus.}}",
+      "reseau": "Pas de réponse. Actualisez la page pour voir si le message est parti.",
+      "refus": {
+        "jour": "On ne peut annoncer que le menu d'aujourd'hui ou de demain.",
+        "vide": "Aucun plat disponible à annoncer.",
+        "ferme": "Le restaurant ne sert pas ce repas ce jour-là.",
+        "termine": "Ce service est terminé.",
+        "dejaFaite": "Vos abonnés ont déjà été prévenus pour ce service.",
+        "personne": "Personne à prévenir : vos abonnés n'ont pas encore activé les notifications, ou ils ont déjà choisi leur plat.",
+        "inactif": "Les notifications ne sont pas encore réglées.",
+        "echec": "Le message n'est pas parti. Réessayez dans un instant."
+      }
+    }
+  },
+  "menuClient": {
+    "titre": "Au menu",
+    "sansEngagement": "Choisir ne retire aucun repas : il est compté quand vous venez.",
+    "creneaux": {
+      "MIDI": "Midi",
+      "SOIR": "Soir"
+    },
+    "epuise": "Épuisé",
+    "votreChoix": "Votre choix",
+    "choisir": "Choisir",
+    "choisirPlat": "Choisir {nom}",
+    "annuler": "Annuler mon choix",
+    "annulerPlat": "Annuler mon choix : {nom}",
+    "avant": "Avant {heure}",
+    "avantLeJour": "Avant {heure} le jour même",
+    "fermes": "Les choix sont fermés depuis {heure}. Vous pouvez quand même venir manger.",
+    "fermesAvecChoix": "Votre choix est transmis au restaurant.",
+    "pasEncore": "Le menu d'aujourd'hui n'est pas encore publié. Voici la suite.",
+    "sansReseau": "Pas de réponse. Vérifiez votre connexion et réessayez.",
+    "refus": {
+      "tropTard": "Trop tard : les choix sont fermés pour ce service.",
+      "abonnement": "Il faut un abonnement en cours ce jour-là pour choisir un plat.",
+      "creneau": "Ce service n'est pas compris dans votre abonnement.",
+      "epuise": "Vous n'avez plus de repas sur votre abonnement.",
+      "dejaServi": "Vous avez déjà pris ce repas.",
+      "maxParJour": "Vous avez atteint le nombre de repas par jour de votre abonnement.",
+      "repasRestants": "Vous avez déjà choisi un plat pour chacun de vos repas restants.",
+      "introuvable": "Le menu vient de changer. Regardez-le, puis réessayez.",
+      "platEpuise": "Ce plat vient d'être épuisé. Choisissez-en un autre.",
+      "ferme": "Le restaurant est fermé pour ce service."
+    },
+    "jours": "Jour du menu",
+    "aujourdhui": "Aujourd'hui",
+    "demain": "Demain",
+    "changer": "Prendre plutôt celui-ci",
+    "creneauxRamadan": {
+      "MIDI": "Repas, à midi ou le soir",
+      "SOIR": "Dîner"
+    }
+  },
+  "photoClient": {
+    "aide": "Le serveur la voit à chaque scan, pour vérifier la personne. Demandez d'abord l'accord du client.",
+    "ajouter": "Ajouter une photo",
+    "changer": "Changer la photo",
+    "retirer": "Retirer la photo",
+    "enregistree": "Photo enregistrée. Le serveur la verra au prochain scan.",
+    "retiree": "Photo retirée.",
+    "illisible": "Cette photo ne peut pas être lue. Essayez-en une autre, au format JPEG ou PNG.",
+    "echec": "La photo n'a pas pu être changée. Vérifiez votre connexion et réessayez."
+  },
+  "abonne": {
+    "ajouter": "Ajouter un abonné",
+    "ajouterAide": "Sans vente pour l'instant. Pour lui vendre un abonnement tout de suite, utilisez plutôt « Vendre un abonnement ».",
+    "nom": "Nom complet",
+    "telephone": "Numéro principal, +221",
+    "telephone2": "Deuxième numéro, +221 (facultatif)",
+    "enregistrer": "Enregistrer",
+    "fermer": "Fermer",
+    "modifier": "Modifier",
+    "modifierDe": "Modifier {nom}",
+    "modifierAide": "Vérifiez d'abord que la personne est bien ce client. Le changement est noté au journal.",
+    "retirer": "Retirer",
+    "retirerDe": "Retirer {nom}",
+    "retirerAide": "Ce client disparaît de votre liste et de la recherche du serveur. Ses repas et ses paiements sont gardés. Vous pourrez le remettre avec le filtre « Retirés ».",
+    "remettre": "Remettre",
+    "remettreDe": "Remettre {nom}",
+    "remettreAide": "Ce client revient dans votre liste, avec tout son historique.",
+    "confirmer": {
+      "retire": "Ce numéro est celui de {nom}, que vous aviez retiré. Si c'est bien cette personne, confirmez : son nom et son historique sont gardés.",
+      "autre": "Ce numéro a déjà un compte Fadidi sous un autre nom. Vérifiez-le avec le client. S'il est juste, confirmez : le nom du compte est gardé.",
+      "bouton": "Confirmer ce numéro"
+    },
+    "erreurs": {
+      "general": "Rien n'est enregistré. Vérifiez les champs en rouge.",
+      "nom": "Donnez un nom de 2 à 80 caractères.",
+      "numero": "Indiquez un numéro sénégalais, par exemple 77 654 32 10.",
+      "identiques": "Les deux numéros doivent être différents.",
+      "deja": "{nom} est déjà dans votre liste avec ce numéro.",
+      "pris": "Un de ces numéros est déjà utilisé par un autre compte.",
+      "protege": "Ce compte ne peut pas être changé d'ici : il gère un restaurant, travaille pour un autre ou a été ouvert ailleurs. Le client doit s'adresser au restaurant où il s'est inscrit en premier.",
+      "compte": "Le compte n'a pas pu être créé. Vérifiez votre connexion et réessayez.",
+      "enCours": "Ce client a un abonnement en cours. Pour le retirer, ouvrez d'abord sa fiche et annulez cet abonnement.",
+      "introuvable": "Ce client n'est plus dans cette liste. Rechargez la page.",
+      "reseau": "Pas de réponse. Vérifiez votre connexion et réessayez."
+    }
+  },
+  "annulation": {
+    "ouvrir": "Annuler cet abonnement",
+    "titre": "Annuler « {formule} »",
+    "aide": "Le client ne pourra plus manger avec cet abonnement. C'est définitif : pour revenir en arrière, il faudra lui en vendre un nouveau.",
+    "motif": "Motif",
+    "motifAide": "Par exemple : vendu par erreur, départ du client.",
+    "montant": "Montant rendu au client, en FCFA (facultatif)",
+    "montantAide": "Laissez vide si vous ne rendez rien. Le client a payé {paye}.",
+    "valeur": "{n, plural, one {Pour le repas non pris} other {Pour les # repas non pris}}, vous pouvez rendre jusqu'à {montant}.",
+    "moyen": "Rendu par",
+    "moyens": {
+      "ESPECES": "Espèces",
+      "WAVE": "Wave",
+      "ORANGE_MONEY": "Orange Money"
+    },
+    "pasDEnvoi": "Fadidi n'envoie pas d'argent : rendez-le vous-même, il est seulement noté dans vos comptes.",
+    "garder": "Garder l'abonnement",
+    "confirmer": "Annuler l'abonnement",
+    "erreurs": {
+      "motif": "Indiquez un motif de 3 à 200 caractères.",
+      "montant": "Indiquez un montant entier, par exemple 5 000.",
+      "trop": "Vous ne pouvez pas rendre plus que ce que le client a payé.",
+      "general": "Rien n'est annulé. Vérifiez les champs en rouge.",
+      "impossible": "Cet abonnement est déjà annulé ou terminé. Rechargez la page.",
+      "reseau": "Pas de réponse. Rechargez la page pour voir si l'abonnement est annulé avant de réessayer."
+    }
+  },
+  "ramadan": {
+    "titre": "Mode Ramadan",
+    "aide": "Vos clients prennent leurs repas à midi ou le soir, selon qu'ils jeûnent ou non.",
+    "periode": "Du {debut} au {fin}. Ensuite, vos horaires habituels reviennent tout seuls.",
+    "etats": {
+      "inactif": "Pas encore réglé",
+      "aVenir": "À venir",
+      "enCours": "En cours"
+    },
+    "dates": "Dates",
+    "datesAide": "Prévues selon la lune : ajustez-les à l'annonce officielle",
+    "debut": "Premier jour",
+    "fin": "Dernier jour",
+    "horaires": "Horaires du Ramadan",
+    "horairesAide": "Ils remplacent vos horaires habituels pendant la période",
+    "services": {
+      "MIDI": "À midi",
+      "SOIR": "Le soir"
+    },
+    "servi": "Ouvert à midi pendant le Ramadan",
+    "de": "De",
+    "a": "À",
+    "repasInchanges": "Le nombre de repas et le maximum par jour ne changent pas : un client limité à un repas par jour ne mange pas à midi puis encore le soir.",
+    "enregistrer": "Enregistrer",
+    "enregistre": "Mode Ramadan enregistré. Vos clients le voient sur leur accueil, au plus tôt 14 jours avant le début.",
+    "annuler": "Annuler le mode Ramadan",
+    "annulerAide": "Vos horaires habituels s'appliquent de nouveau tout de suite. Les repas déjà pris ne changent pas.",
+    "annulerConfirmer": "Oui, annuler",
+    "garder": "Garder",
+    "erreurs": {
+      "general": "Rien n'est enregistré. Vérifiez les champs en rouge.",
+      "dates": "Indiquez une date valide, dans l'année.",
+      "debutPasse": "Choisissez aujourd'hui ou un jour à venir.",
+      "ordreDates": "Le dernier jour doit venir après le premier.",
+      "finPassee": "Choisissez aujourd'hui ou un jour à venir.",
+      "tropLong": "31 jours au plus.",
+      "heures": "Indiquez les deux heures.",
+      "ordre": "L'heure de fin doit venir après l'heure de début.",
+      "chevauche": "Le soir commence avant la fin du midi."
+    },
+    "servicesAide": {
+      "MIDI": "Pour les clients qui ne jeûnent pas.",
+      "SOIR": "Pour les repas et les dîners, avant ou après la rupture du jeûne."
+    },
+    "abonnements": "Qui peut manger quand ?",
+    "abonnementsAide": "Appliqué automatiquement au scan pendant la période",
+    "qui": {
+      "repas": "Abonnement midi",
+      "diner": "Abonnement soir",
+      "lesDeux": "Abonnement midi et soir"
+    },
+    "quand": {
+      "repas": "À midi ou le soir, au choix du client chaque jour.",
+      "diner": "Le soir.",
+      "lesDeux": "À midi et le soir, ou les deux repas le soir."
+    }
+  },
+  "pagePublique": {
+    "description": "Le menu, les abonnements repas et les horaires de {restaurant}.",
+    "accroche": "Abonnez-vous et mangez sans sortir d'argent à chaque repas.",
+    "ecrire": "Écrire sur WhatsApp",
+    "comptoir": "Pour vous abonner, passez au comptoir du restaurant.",
+    "message": "Bonjour {restaurant}, je voudrais des informations sur vos abonnements repas.",
+    "messageFormule": "Bonjour {restaurant}, je voudrais prendre la formule « {formule} » à {prix}.",
+    "ouverture": {
+      "ouvert": "Ouvert jusqu'à {heure}",
+      "bientot": "Ouvre à {heure}",
+      "ferme": "Fermé pour aujourd'hui",
+      "demain": "Fermé, ouvre demain à {heure}",
+      "plusTard": "Fermé, ouvre {jour} à {heure}"
+    },
+    "menu": "Au menu",
+    "aujourdhui": "Aujourd'hui",
+    "epuise": "Épuisé",
+    "creneaux": {
+      "MIDI": "Midi",
+      "SOIR": "Soir"
+    },
+    "creneauxRamadan": {
+      "MIDI": "Repas, à midi ou le soir",
+      "SOIR": "Dîner"
+    },
+    "formules": "Nos abonnements",
+    "formulesAide": "Choisissez une formule : votre message WhatsApp est déjà écrit.",
+    "illimite": "Repas illimités",
+    "repas": "{n, plural, one {# repas} other {# repas}}",
+    "validite": "{n, plural, one {Valable # jour} other {Valable # jours}}",
+    "maxParJour": "{n, plural, one {# repas par jour au plus} other {# repas par jour au plus}}",
+    "services": {
+      "MIDI": "À midi",
+      "SOIR": "Le soir",
+      "LES_DEUX": "À midi ou le soir"
+    },
+    "prendre": "Prendre cette formule",
+    "etapes": {
+      "titre": "Comment ça marche",
+      "abonner": {
+        "titre": "Vous vous abonnez",
+        "texte": "Vous payez une fois votre formule au restaurant."
+      },
+      "montrer": {
+        "titre": "Vous montrez votre QR",
+        "texte": "Il est sur votre téléphone, même sans application à installer."
+      },
+      "manger": {
+        "titre": "Vous mangez",
+        "texte": "Le repas est décompté, et vous voyez combien il vous en reste."
+      },
+      "numero": "{n}. {titre}"
+    },
+    "horaires": "Horaires",
+    "horairesRamadan": "Horaires du Ramadan",
+    "heures": "{debut} à {fin}",
+    "jours": {
+      "1": "lundi",
+      "2": "mardi",
+      "3": "mercredi",
+      "4": "jeudi",
+      "5": "vendredi",
+      "6": "samedi",
+      "7": "dimanche"
+    },
+    "dejaAbonne": "Déjà abonné ? Se connecter",
+    "demain": "Demain",
+    "menuAide": "Les plats changent chaque jour.",
+    "menuBientot": "Le menu d'aujourd'hui n'est pas publié. Voici le prochain : {jour}.",
+    "jourDuMenu": "Jour du menu",
+    "partager": "Partager",
+    "lienCopie": "Lien copié",
+    "partageImpossible": "Partage impossible",
+    "voirFormules": "Voir les abonnements",
+    "des": "Dès {prix}",
+    "ecrireCourt": "WhatsApp",
+    "meilleurPrix": "Le repas le moins cher",
+    "parRepas": "Soit {prix} le repas",
+    "parRepasEnviron": "Soit environ {prix} le repas",
+    "ferme": "Fermé",
+    "trouver": "Nous trouver",
+    "itineraire": "Voir l'itinéraire",
+    "jusquau": "Jusqu'au {date}",
+    "propulse": "Abonnements gérés avec Fadidi",
+    "rubriques": {
+      "label": "Parties de la page",
+      "menu": "Menu",
+      "formules": "Abonnements",
+      "infos": "Horaires et adresse"
+    },
+    "questions": {
+      "titre": "Questions fréquentes",
+      "absent": {
+        "question": "Et si je ne viens pas un jour ?",
+        "reponse": "Aucun repas n'est décompté. Vous pouvez en profiter un autre jour, jusqu'à la date de fin de votre abonnement."
+      },
+      "fermeture": {
+        "question": "Et si le restaurant ferme quelques jours ?",
+        "reponse": "Votre abonnement est prolongé des jours où vous ne pouviez pas y manger."
+      },
+      "reseau": {
+        "question": "Faut-il internet pour manger ?",
+        "reponse": "Non. Une fois que vous l'avez ouvert, votre QR code s'affiche aussi sans réseau."
+      },
+      "telephone": {
+        "question": "Et si j'oublie mon téléphone ?",
+        "reponse": "Donnez votre nom ou votre numéro au serveur : il peut vous retrouver."
+      }
+    }
+  },
+  "notifications": {
+    "carte": {
+      "titre": {
+        "client": "Notifications",
+        "gerant": "Notifications sur cet appareil"
+      },
+      "aide": {
+        "client": "Repas validés, fin d'abonnement et fermetures du restaurant.",
+        "gerant": "À activer sur chaque téléphone ou ordinateur que vous utilisez."
+      },
+      "activer": "Activer",
+      "desactiver": "Désactiver",
+      "actives": "Activées",
+      "essayer": "Envoyer un essai",
+      "plusTard": "Plus tard",
+      "activees": "C'est activé sur cet appareil.",
+      "refusees": "Vous avez bloqué les notifications. Pour les autoriser, ouvrez les réglages de ce site dans votre navigateur.",
+      "indisponible": "Les notifications ne sont pas disponibles ici. Sur iPhone, installez d'abord Fadidi sur l'écran d'accueil.",
+      "essaiEnvoye": "Essai envoyé : il arrive dans quelques secondes.",
+      "essaiImpossible": "L'essai n'est pas parti. Désactivez, puis réactivez les notifications.",
+      "reseau": "Cela n'a pas marché. Vérifiez votre connexion et réessayez."
+    },
+    "essai": {
+      "titre": "Les notifications marchent",
+      "corps": "Vous recevrez ici les nouvelles de vos repas.",
+      "corpsGerant": "Vous recevrez ici les nouvelles de votre restaurant."
+    },
+    "repas": {
+      "titre": "Repas validé chez {restaurant}",
+      "illimite": "Bon appétit !",
+      "normal": "Bon appétit ! Il vous reste {n} repas.",
+      "bientot": "Bon appétit ! Il ne vous reste que {n} repas : pensez à renouveler.",
+      "dernier": "Bon appétit ! C'était votre dernier repas. Renouvelez au comptoir pour continuer."
+    },
+    "rappels": {
+      "fin": {
+        "titre": "{n, plural, one {Votre abonnement chez {restaurant} finit demain} other {Votre abonnement chez {restaurant} finit dans # jours}}",
+        "repas": "{n, plural, one {Il vous reste # repas à prendre} other {Il vous reste # repas à prendre}} jusqu'au {date}. Pensez à renouveler.",
+        "illimite": "Il va jusqu'au {date}. Pensez à renouveler."
+      },
+      "fermeture": {
+        "titre": "{restaurant} ferme demain",
+        "corps": "{quand}. Votre abonnement va jusqu'au {date}."
+      },
+      "ramadan": {
+        "titre": "Le Ramadan commence demain",
+        "corps": "{restaurant} change ses horaires. Regardez-les sur votre accueil."
+      }
+    },
+    "gerant": {
+      "fins": "{n, plural, one {# abonnement finit le {date}. Pensez à proposer le renouvellement.} other {# abonnements finissent le {date}. Pensez à proposer le renouvellement.}}",
+      "menu": {
+        "MIDI": "Le menu de midi n'est pas encore prêt.",
+        "SOIR": "Le menu du soir n'est pas encore prêt.",
+        "LES_DEUX": "Les menus de midi et du soir ne sont pas encore prêts."
+      },
+      "bilan": "Aujourd'hui : {repas, plural, =0 {aucun repas servi} one {# repas servi} other {# repas servis}}, {ventes, plural, =0 {aucune vente} one {# vente} other {# ventes}}, {montant} encaissés.",
+      "rythme": "{nom} a validé {repas} repas en 5 minutes. Vérifiez que tout est normal."
+    },
+    "menu": {
+      "titre": "{restaurant}, menu : {service}",
+      "titreDemain": "{restaurant}, menu de demain : {service}",
+      "plats": "{noms}{n, plural, =0 {} one { et # autre plat} other { et # autres plats}}.",
+      "choisir": "Choisissez votre plat avant {heure}.",
+      "choisirDemain": "Choisissez votre plat jusqu'à demain, {heure}."
+    }
+  },
+  "reprise": {
+    "sousTitre": "Recopiez vos abonnés en cours, un par un. Chacun garde ses repas restants et ses dates.",
+    "aucuneFormule": "Créez d'abord les formules que vous vendez : chaque abonné sera rattaché à l'une d'elles.",
+    "creerFormule": "Créer une formule",
+    "client": "Client",
+    "nom": "Nom",
+    "telephone": "Téléphone, +221",
+    "abonnement": "Son abonnement",
+    "formule": "Formule",
+    "nombreRepas": "Repas achetés",
+    "repasRestants": "Repas restants aujourd'hui",
+    "repasRestantsAide": "Comptez-les avec le client, si possible.",
+    "dateDebut": "Premier jour",
+    "dateFin": "Dernier jour",
+    "dateFinAide": "Calculé avec la formule. Changez-le si le cahier dit autre chose.",
+    "paiement": "Ce qu'il a payé",
+    "prixFcfa": "Prix de l'abonnement, en FCFA",
+    "moyen": "Moyen de paiement",
+    "moyens": {
+      "ESPECES": "Espèces",
+      "WAVE": "Wave",
+      "ORANGE_MONEY": "Orange Money",
+      "AUTRE": "Autre"
+    },
+    "paiementAide": "Ce qu'il a déjà payé est noté à la date du premier jour : votre recette d'aujourd'hui ne change pas.",
+    "recapitulatif": "À vérifier avant d'enregistrer",
+    "nouveau": "Nouvel abonné",
+    "illimite": "Repas illimités",
+    "reste": "{n, plural, one {repas restant} other {repas restants}}",
+    "dejaPris": "{n, plural, =0 {Aucun repas déjà pris} one {# repas déjà pris} other {# repas déjà pris}} sur {total}",
+    "jusquau": "Valable jusqu'au",
+    "paye": "Payé",
+    "enregistrer": "Enregistrer et passer au suivant",
+    "enregistre": "{nom} est enregistré. Abonnement valable jusqu'au {fin}.",
+    "confirmation": {
+      "connu": "Ce numéro est déjà celui de {nom}. L'abonnement sera ajouté à son compte.",
+      "autre": "Ce numéro a déjà un compte Fadidi sous un autre nom. Vérifiez-le avec le client : l'abonnement sera ajouté à ce compte.",
+      "case": "J'ai vérifié le numéro avec le client"
+    },
+    "liste": {
+      "titre": "{n, plural, one {# abonné repris} other {# abonnés repris}}",
+      "aide": "Les 10 derniers. Une erreur ? Ouvrez la fiche pour corriger le compteur, ou annuler puis recommencer.",
+      "detail": "{formule} · {n} sur {total} repas · jusqu'au {fin}",
+      "illimite": "{formule} · illimité · jusqu'au {fin}",
+      "connecter": "Connecter"
+    },
+    "erreurs": {
+      "general": "Rien n'est enregistré. Vérifiez les champs en rouge.",
+      "nom": "Donnez un nom de 2 à 80 caractères.",
+      "telephone": "Indiquez un numéro sénégalais, par exemple 77 654 32 10.",
+      "formuleId": "Choisissez une formule.",
+      "numeroConfirme": "Confirmez le numéro.",
+      "nombreRepas": "Indiquez un nombre de 1 à 1000.",
+      "repasRestants": "Au moins 1, et pas plus que les repas achetés.",
+      "prixFcfa": "Indiquez un montant en FCFA, sans virgule.",
+      "dateDebut": "Choisissez aujourd'hui ou un jour passé, d'un an au plus.",
+      "dateFin": "Choisissez aujourd'hui ou un jour à venir. Un abonnement déjà fini n'est pas à reprendre.",
+      "moyen": "Choisissez le moyen de paiement.",
+      "formuleRetiree": "Rien n'est enregistré : cette formule n'est plus en vente. Rechargez la page.",
+      "dejaEnCours": "Rien n'est enregistré : ce client a déjà un abonnement en cours chez vous.",
+      "offre": "Rien n'est enregistré : votre offre Fadidi a atteint son nombre maximum d'abonnés. Contactez Fadidi pour changer d'offre.",
+      "confirmer": "Rien n'est enregistré : vérifiez d'abord le numéro.",
+      "compte": "Rien n'est enregistré : le compte du client n'a pas pu être créé. Vérifiez votre connexion et réessayez.",
+      "reseau": "Pas de réponse. Appuyez de nouveau sur Enregistrer : l'abonné ne sera pas ajouté deux fois.",
+      "montantPaye": "Indiquez un montant entre 0 et le prix."
+    },
+    "montantPaye": "Déjà payé, en FCFA",
+    "du": "Reste à payer"
+  },
+  "encaissement": {
+    "ouvrir": "Encaisser le reste",
+    "titre": "Encaisser : {formule}",
+    "aide": "Ce client doit encore {reste}. S'il n'en paie qu'une partie, changez le montant.",
+    "montant": "Montant reçu, en FCFA",
+    "moyen": "Moyen de paiement",
+    "moyens": {
+      "ESPECES": "Espèces",
+      "WAVE": "Wave",
+      "ORANGE_MONEY": "Orange Money"
+    },
+    "reference": "Référence du paiement (facultatif)",
+    "enregistrer": "Enregistrer le versement",
+    "erreurs": {
+      "general": "Rien n'est enregistré. Vérifiez les champs en rouge.",
+      "montant": "Indiquez un montant entier, par exemple 5 000.",
+      "reference": "80 caractères au plus.",
+      "trop": "C'est plus que ce que le client doit.",
+      "impossible": "Cet abonnement est annulé ou introuvable. Rechargez la page.",
+      "reseau": "Pas de réponse. Appuyez de nouveau sur Enregistrer : le versement ne sera pas noté deux fois."
+    }
   }
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { Role } from "@prisma/client";
 import { correspond } from "@/lib/abonnements/recherche";
+import { lirePhotosClients } from "@/lib/abonnements/photo-client";
 import { abonnementCourant, statutReel } from "@/lib/abonnements/statut";
 import { ajouterJours, aujourdhui } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -30,11 +31,12 @@ export async function chercherClients(restaurantId: string, recherche: string) {
     where: { restaurantId, clientId: { in: visibles.map((c) => c.id) }, statut: { not: "ANNULE" } },
     select: { clientId: true, nombreRepas: true, repasRestants: true, statut: true, dateDebut: true, dateFin: true },
   });
+  const photos = await lirePhotosClients(restaurantId, visibles.map((c) => c.id));
   return {
     total: trouves.length,
     clients: visibles.map((c) => {
       const courant = abonnementCourant(abonnements.filter((a) => a.clientId === c.id));
-      return { ...c, abonnement: courant && { ...courant, statut: statutReel(courant) } };
+      return { ...c, photo: photos.get(c.id) ?? null, abonnement: courant && { ...courant, statut: statutReel(courant) } };
     }),
   };
 }

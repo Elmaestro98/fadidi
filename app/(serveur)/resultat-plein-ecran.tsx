@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Pastille } from "@/components/ui/pastille";
 import { ResultatScan } from "@/components/ui/resultat-scan";
 import type { ResultatScanner } from "./envoyer-scan";
 
@@ -16,7 +17,13 @@ export function ResultatPleinEcran({ resultat, suivant, onSuivant }: { resultat:
           <ResultatScan statut="attente" detail={t("file.garde")} complement={resultat.dejaVuA ? t("file.dejaVu", { heure: resultat.dejaVuA }) : t("file.gardeSuite")} />
         ) : resultat.ok ? (
           <>
-            <ResultatScan statut="accepte" detail={resultat.nom} complement={t("verifiez")} />
+            <ResultatScan statut="accepte" detail={resultat.nom} complement={t(resultat.photo ? "verifiez" : "sansPhoto")} illustration={resultat.photo && <Pastille nom={resultat.nom} photo={resultat.photo} geante />} />
+            {resultat.plat && (
+              <p className="rounded-bloc bg-success-content p-4 text-center text-base-content" data-theme="fadidi">
+                <span className="block text-petit">{t("platChoisi")}</span>
+                <span className="block font-titre text-titre font-semibold break-words">{resultat.plat}</span>
+              </p>
+            )}
             <p className="text-center font-titre font-semibold">
               {resultat.restants === null ? (
                 <span className="text-titre">{t("illimite")}</span>

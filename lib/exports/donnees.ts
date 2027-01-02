@@ -1,6 +1,7 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import { Role, type Prisma, type Restaurant } from "@prisma/client";
+import { lireDettes } from "@/lib/abonnements/encaissement";
 import { abonnementCourant, statutReel } from "@/lib/abonnements/statut";
 import { ajouterJours, aujourdhui } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -125,10 +126,11 @@ async function lireAbonnes(restaurantId: string, take: number): Promise<Contenu>
     orderBy: { nom: "asc" },
     take,
     select: {
-      nom: true, telephone: true, telephone2: true,
+      id: true, nom: true, telephone: true, telephone2: true,
       abonnements: { where: { restaurantId }, select: { nomFormule: true, nombreRepas: true, repasRestants: true, statut: true, dateDebut: true, dateFin: true } },
     },
   });
+  const dettes = await lireDettes(restaurantId);
   const lignes = clients.map((c) => {
     const a = abonnementCourant(c.abonnements);
     return { client: c, abonnement: a, statut: a && statutReel(a) };
@@ -145,15 +147,17 @@ async function lireAbonnes(restaurantId: string, take: number): Promise<Contenu>
       { titre: t("colonnes.achetes"), genre: "nombre", largeur: 15 },
       { titre: t("colonnes.debut"), genre: "date", largeur: 12 },
       { titre: t("colonnes.fin"), genre: "date", largeur: 12 },
+      { titre: t("colonnes.reste"), genre: "montant", largeur: 16 },
     ],
     lignes: lignes.map(({ client: c, abonnement: a, statut }) => [
       c.nom, telephone(c.telephone), telephone(c.telephone2), a?.nomFormule ?? null, statut ? tStatuts(statut) : t("sansAbonnement"),
-      a && a.nombreRepas === null ? t("illimite") : (a?.repasRestants ?? null), a?.nombreRepas ?? null, a?.dateDebut ?? null, a?.dateFin ?? null,
+      a && a.nombreRepas === null ? t("illimite") : (a?.repasRestants ?? null), a?.nombreRepas ?? null, a?.dateDebut ?? null, a?.dateFin ?? null, dettes.get(c.id) ?? 0,
     ]),
     resume: [
       { nom: t("resume.clients"), valeur: lignes.length },
       { nom: t("resume.enCours"), valeur: enCours },
       { nom: t("resume.sansEnCours"), valeur: lignes.length - enCours },
+      { nom: t("resume.reste"), valeur: clients.reduce((n, c) => n + (dettes.get(c.id) ?? 0), 0) },
     ],
   };
 }

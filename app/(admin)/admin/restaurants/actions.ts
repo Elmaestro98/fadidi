@@ -4,15 +4,18 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { ajouterGerant, changerOffre, changerStatut, creerRestaurant, retirerGerant } from "@/lib/admin/restaurants";
-import { schemaGerant, schemaMotif, schemaOffre, schemaRestaurant } from "@/lib/admin/validation";
+import { schemaEssai, schemaPaiementSaas } from "@/lib/admin/facturation";
+import { annulerPaiementSaas, enregistrerPaiementSaas, fixerEssai } from "@/lib/admin/paiements";
+import { ajouterGerant, changerOffre, changerStatut, creerRestaurant, modifierRestaurant, retirerGerant } from "@/lib/admin/restaurants";
+import { ajouterNote, changerContact, reglerNote } from "@/lib/admin/suivi-commercial";
+import { schemaContact, schemaGerant, schemaModifRestaurant, schemaMotif, schemaNote, schemaOffre, schemaRestaurant } from "@/lib/admin/validation";
 import { exigerSuperAdmin } from "@/lib/auth/espaces";
 import { db } from "@/lib/db";
 
 export type EtatAdmin = { erreurs?: Partial<Record<string, string>>; message?: string; ok?: boolean } | null;
 
 const identifiant = z.string().min(1).max(64);
-const CHAMPS = ["nom", "nomGerant", "email", "offre"] as const;
+const CHAMPS = ["nom", "nomGerant", "email", "offre", "adresse", "motif", "mois", "montant", "moyen", "reference", "recuLe", "debut", "essai", "contactNom", "telephone", "texte", "rappel"] as const;
 
 async function traduireErreurs(erreur: z.ZodError): Promise<EtatAdmin> {
   const t = await getTranslations("admin.erreurs");
@@ -74,17 +77,82 @@ export async function choisirOffre(restaurantId: string, donnees: FormData): Pro
   revalidatePath("/admin", "layout");
 }
 
-/** Le motif est obligatoire : il reste au journal. */
-export async function suspendre(restaurantId: string, donnees: FormData): Promise<void> {
+export async function modifier(restaurantId: string, donnees: FormData): Promise<EtatAdmin> {
   const admin = await exigerSuperAdmin();
-  const motif = schemaMotif.safeParse(donnees.get("motif"));
-  if (!motif.success) return;
-  await changerStatut(identifiant.parse(restaurantId), "SUSPENDU", motif.data, admin.id);
+  const lecture = schemaModifRestaurant.safeParse(Object.fromEntries(donnees));
+  if (!lecture.success) return traduireErreurs(lecture.error);
+  const t = await getTranslations("admin.erreurs");
+  if ((await modifierRestaurant(identifiant.parse(restaurantId), lecture.data, admin.id)) === "nomPris") return { erreurs: { nom: t("nomPris") }, message: t("general") };
   revalidatePath("/admin", "layout");
+  return { ok: true };
 }
 
-export async function reactiver(restaurantId: string): Promise<void> {
+/** Le motif est obligatoire : il reste au journal. */
+export async function suspendre(restaurantId: string, donnees: FormData): Promise<EtatAdmin> {
+  const admin = await exigerSuperAdmin();
+  const lecture = z.object({ motif: schemaMotif }).safeParse(Object.fromEntries(donnees));
+  if (!lecture.success) return traduireErreurs(lecture.error);
+  await changerStatut(identifiant.parse(restaurantId), "SUSPENDU", lecture.data.motif, admin.id);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function reactiver(restaurantId: string): Promise<EtatAdmin> {
   const admin = await exigerSuperAdmin();
   await changerStatut(identifiant.parse(restaurantId), "ACTIF", null, admin.id);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+/** Note un paiement reçu d'un restaurant. Fadidi n'encaisse rien. */
+export async function enregistrerPaiement(restaurantId: string, donnees: FormData): Promise<EtatAdmin> {
+  const admin = await exigerSuperAdmin();
+  const lecture = schemaPaiementSaas.safeParse(Object.fromEntries(donnees));
+  if (!lecture.success) return traduireErreurs(lecture.error);
+  const t = await getTranslations("admin.erreurs");
+  if ((await enregistrerPaiementSaas(identifiant.parse(restaurantId), lecture.data, admin.id)) === "chevauche") return { erreurs: { debut: t("chevauche") }, message: t("general") };
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function annulerPaiement(restaurantId: string, paiementId: string, donnees: FormData): Promise<EtatAdmin> {
+  const admin = await exigerSuperAdmin();
+  const lecture = z.object({ motif: schemaMotif }).safeParse(Object.fromEntries(donnees));
+  if (!lecture.success) return traduireErreurs(lecture.error);
+  await annulerPaiementSaas(identifiant.parse(restaurantId), identifiant.parse(paiementId), lecture.data.motif, admin.id);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function changerEssai(restaurantId: string, donnees: FormData): Promise<EtatAdmin> {
+  const admin = await exigerSuperAdmin();
+  const lecture = schemaEssai.safeParse(Object.fromEntries(donnees));
+  if (!lecture.success) return traduireErreurs(lecture.error);
+  await fixerEssai(identifiant.parse(restaurantId), lecture.data.essai, admin.id);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function modifierContact(restaurantId: string, donnees: FormData): Promise<EtatAdmin> {
+  const admin = await exigerSuperAdmin();
+  const lecture = schemaContact.safeParse(Object.fromEntries(donnees));
+  if (!lecture.success) return traduireErreurs(lecture.error);
+  await changerContact(identifiant.parse(restaurantId), lecture.data, admin.id);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function ecrireNote(restaurantId: string, donnees: FormData): Promise<EtatAdmin> {
+  const admin = await exigerSuperAdmin();
+  const lecture = schemaNote.safeParse(Object.fromEntries(donnees));
+  if (!lecture.success) return traduireErreurs(lecture.error);
+  await ajouterNote(identifiant.parse(restaurantId), lecture.data, admin.id);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+export async function rangerNote(restaurantId: string, noteId: string, reglee: boolean) {
+  await exigerSuperAdmin();
+  await reglerNote(identifiant.parse(restaurantId), identifiant.parse(noteId), z.boolean().parse(reglee));
   revalidatePath("/admin", "layout");
 }

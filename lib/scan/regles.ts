@@ -1,5 +1,4 @@
 import type { Creneau, StatutAbonnement } from "@prisma/client";
-import type { Horaires } from "@/lib/restaurant/profil";
 
 export type AbonnementScan = {
   id: string;
@@ -21,14 +20,20 @@ export type Decision<A> =
 
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 
+/** Heures d'un service ; `jours` absent : servi tous les jours (Ramadan). */
+type Service = { debut: string; fin: string; jours?: number[] };
+
 /**
- * Midi ou soir ? D'après les horaires du restaurant (F-47). Un client servi un peu en avance ou en retard
- * n'est pas refusé : la bascule se fait au milieu de la pause entre les deux services. Sans horaires
- * enregistrés, la bascule est à 17 h.
+ * Midi ou soir ? D'après les horaires du restaurant (F-47), ou ceux du Ramadan (F-53). Un client servi un peu
+ * en avance ou en retard n'est pas refusé : la bascule se fait au milieu de la pause entre les deux services.
+ * Sans horaires enregistrés, la bascule est à 17 h.
  */
-export function creneauCourant(horaires: Horaires | null, maintenant: Date): Creneau {
+export function creneauCourant(horaires: Record<Creneau, Service | null> | null, maintenant: Date): Creneau {
   const jour = maintenant.getUTCDay() || 7;
-  const servis = (["MIDI", "SOIR"] as const).filter((c) => horaires?.[c]?.jours.includes(jour));
+  const servis = (["MIDI", "SOIR"] as const).filter((c) => {
+    const s = horaires?.[c];
+    return s ? (s.jours?.includes(jour) ?? true) : false;
+  });
   if (servis.length === 1) return servis[0];
   const bascule = horaires?.MIDI && horaires.SOIR ? (minutes(horaires.MIDI.fin) + minutes(horaires.SOIR.debut)) / 2 : 17 * 60;
   return maintenant.getUTCHours() * 60 + maintenant.getUTCMinutes() < bascule ? "MIDI" : "SOIR";

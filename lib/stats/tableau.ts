@@ -37,7 +37,7 @@ export async function lireTableau(restaurantId: string) {
     repasParHeure(restaurantId, debut, auj),
     paiementsDepuis(debutMois),
     paiementsDepuis(auj),
-    db.abonnement.count({ where: { restaurantId, createdAt: { gte: auj, lt: demain } } }),
+    db.abonnement.count({ where: { restaurantId, repris: false, createdAt: { gte: auj, lt: demain } } }),
   ]);
   const [abonnes, expirant, derniers, surveillance] = await Promise.all([
     compterAbonnes(restaurantId),

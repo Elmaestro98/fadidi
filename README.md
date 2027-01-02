@@ -120,10 +120,11 @@ L'application refuse de démarrer si les deux adresses sont inversées ou sans `
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Anti-rejeu, limitation de débit, cache | V1 |
 | `QR_SIGNING_SECRET` | Clé HMAC des QR repas, jamais envoyée au téléphone | V1 |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Notifications push (`npx web-push generate-vapid-keys`) | V1 |
-| `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Logos et photos | V1 |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | Photos des plats et des clients, dans un stockage privé Cloudflare R2 (`S3_ENDPOINT` : `https://<compte>.r2.cloudflarestorage.com`) | V1 |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | Liens de connexion et rappels | V1 |
 | `ORANGE_SMS_CLIENT_ID`, `ORANGE_SMS_CLIENT_SECRET` | Codes SMS de secours, si envoyés par Orange | V1 |
 | `CRON_SECRET` | Protection des routes Vercel Cron | V1 |
+| `SUPER_ADMIN_EMAILS` | Emails qui ouvrent l'espace super-admin, séparés par des virgules. Elle seule décide ; absente, personne n'y a accès | V1 |
 | `APP_URL` | Adresse publique, pour les QR de connexion ; `https://` obligatoire en production | V1 |
 | `SENTRY_DSN` | Suivi des erreurs | V1.5 |
 | `GEMINI_API_KEY` | Agent IA | V1.5 |
@@ -149,7 +150,6 @@ Reporté : lien WhatsApp (F-13), code SMS de secours, double authentification du
 ```bash
 npm run acces -- restaurant "Chez Fatou"                     # crée le restaurant et son organisation Clerk
 npm run acces -- role <email> GERANT [slug]                  # GERANT, SERVEUR ou CUISINE ; la personne s'est connectée une fois sur /sign-in
-npm run acces -- super-admin <email>
 npm run acces -- client "<nom>" "<téléphone>" [slug]         # crée le client et affiche son lien de connexion
 npm run acces -- jeton "<téléphone>" [slug]                   # nouveau lien de connexion pour un client
 ```
@@ -217,6 +217,15 @@ prisma/
 - [x] Lot 8 – Super-admin
 - [ ] Lot 9 – PWA et hors ligne (codé, à tester ; notifications en V1.5)
 - [ ] Lot 10 – Mise en production
+- [ ] Carnet des paiements des restaurants et période d'essai (super-admin) – codé, à tester ; saisie à la main, la facturation automatique reste en V3
+- [ ] Contact, notes privées avec rappel et étapes de démarrage des restaurants (super-admin) – codé, à tester
+- [ ] Mode Ramadan (F-53) – codé, à tester : dates, horaires et scan ; un repas de midi se prend à midi ou le soir ; menus « Repas » et « Dîner » ; clients prévenus sur leur accueil 14 jours avant. Écart voulu avec le cahier 5.6 : ni service ni formule « ndogou », ni règle par formule
+- [ ] Visuel du menu à partager (F-52) – codé, à tester : 3 modèles, Statut et carré, couleurs du restaurant. Écart voulu : image fabriquée dans le navigateur (canvas) et non avec `next/og`. Reste : logo, historique des visuels
+- [ ] Page publique du restaurant (`/r/<slug>`) – codée, à tester : le gérant la met en ligne dans Réglages ; menu, formules, horaires, WhatsApp, visites sur 30 jours ; QR code et lien sur les images du menu. Seule page où le restaurant vient de l'adresse : ne lire ses données que dans `lib/public/`
+- [ ] Notifications (étape 1) – codées, à tester avec `npm run build` puis `npm start` : repas validé, fin d'abonnement (3 jours et 1 jour avant), fermeture et Ramadan la veille ; `npm run rappels` les lance à la main. Gérant : bilan, abonnements qui finissent, menu pas prêt, rythme inhabituel, au choix dans Réglages (`npm run rappels matin`, `npm run rappels soir`). Menu : bouton « Prévenir mes abonnés », une fois par service, aujourd'hui ou demain. Reste : message WhatsApp
+- [ ] Reprise des abonnés du cahier (`/subscribers/import`) – codée, à tester : repas restants, dates et prix du cahier ; `Abonnement.repris` les sort du compte des ventes, leur paiement est daté du premier jour. Reste : import Excel
+- [ ] Reste à payer – codé, à tester : montant reçu à la vente, versements depuis la fiche, filtre « Reste à payer » ; calculé à partir des paiements (`lib/abonnements/reste.ts`), jamais enregistré
+- [ ] Menu et choix des plats (F-49, avancé de la V2) – codé, à tester : plats avec photos, menu du jour, choix du client, plat affiché au scan, totaux du gérant
 
 ## Documentation
 

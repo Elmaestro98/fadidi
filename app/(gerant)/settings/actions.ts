@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
+import { z } from "zod";
 import { journaliser } from "@/lib/audit";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { getClerk } from "@/lib/clerk";
@@ -26,10 +27,10 @@ export async function enregistrerProfil(_etat: EtatProfil, donnees: FormData): P
     return { ok: false, message: t("erreurs.general"), erreurs };
   }
 
-  const { nom, adresse, horaires, couleurs } = lecture.data;
-  const avant = { nom: restaurant.nom, adresse: restaurant.adresse, horaires: lireHoraires(restaurant.horaires), couleurs: lireCouleurs(restaurant.couleurs) };
+  const { nom, adresse, whatsapp, horaires, couleurs } = lecture.data;
+  const avant = { nom: restaurant.nom, adresse: restaurant.adresse, whatsapp: restaurant.whatsapp, horaires: lireHoraires(restaurant.horaires), couleurs: lireCouleurs(restaurant.couleurs) };
   await db.$transaction(async (tx) => {
-    await tx.restaurant.update({ where: { id: restaurant.id }, data: { nom, adresse, horaires, couleurs } });
+    await tx.restaurant.update({ where: { id: restaurant.id }, data: { nom, adresse, whatsapp, horaires, couleurs } });
     await journaliser({ restaurantId: restaurant.id, auteurId: utilisateur.id, action: "restaurant.profil_modifie", cible: `Restaurant:${restaurant.id}`, avant, apres: lecture.data }, tx);
   });
 
@@ -42,4 +43,16 @@ export async function enregistrerProfil(_etat: EtatProfil, donnees: FormData): P
 
   revalidatePath("/", "layout");
   return { ok: true, message: t("enregistre") };
+}
+
+/** Met la page publique du restaurant en ligne, ou la retire. Le lien reste le même. */
+export async function publierPage(enLigne: unknown): Promise<void> {
+  const { utilisateur, restaurant } = await exigerEquipe("gerant");
+  const pagePublique = z.boolean().parse(enLigne);
+  await db.$transaction(async (tx) => {
+    await tx.restaurant.update({ where: { id: restaurant.id }, data: { pagePublique } });
+    await journaliser({ restaurantId: restaurant.id, auteurId: utilisateur.id, action: "restaurant.page_publique", cible: `Restaurant:${restaurant.id}`, avant: { enLigne: restaurant.pagePublique }, apres: { enLigne: pagePublique } }, tx);
+  });
+  revalidatePath("/settings");
+  revalidatePath("/menu");
 }

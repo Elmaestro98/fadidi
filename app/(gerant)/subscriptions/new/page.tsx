@@ -46,6 +46,7 @@ export default async function VendrePage({ searchParams }: { searchParams: Promi
       nom: f.nom,
       detail: `${validite}, ${creneaux}`,
       prix: formaterFcfa(f.prixFcfa),
+      prixFcfa: f.prixFcfa,
       nombreRepas: f.nombreRepas,
       dateFin: formaterDate(dateFinSiVendue(f, fermetures).dateFin),
     };

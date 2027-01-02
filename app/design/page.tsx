@@ -11,10 +11,15 @@ import { TitreSection } from "@/components/ui/titre-section";
 import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
 import { Champ } from "@/components/ui/champ";
+import { ZoneTexte } from "@/components/ui/zone-texte";
 import { CompteurRepas } from "@/components/ui/compteur-repas";
+import { ExempleFenetre } from "@/components/ui/fenetre";
 import { JetonsRepas } from "@/components/ui/jetons-repas";
 import { Message } from "@/components/ui/message";
 import { Pastille } from "@/components/ui/pastille";
+import { Onglets } from "@/components/ui/onglets";
+import { CartePlat } from "@/components/ui/carte-plat";
+import { PhotoPlat } from "@/components/ui/photo-plat";
 import { ResultatScan } from "@/components/ui/resultat-scan";
 import { Selection } from "@/components/ui/selection";
 import { formaterDate, formaterFcfa, formaterNombre } from "@/lib/format";
@@ -94,6 +99,7 @@ export default async function DesignPage() {
             </Section>
 
             <Section titre={t("sections.champs")}>
+              <ZoneTexte nom={`note-${nom}`} label={t("champs.note")} rows={2} />
               <Champ nom={`nom-${nom}`} label={t("champs.nom")} aide={t("champs.nomAide")} autoComplete="off" />
               <Champ
                 nom={`telephone-${nom}`}
@@ -134,7 +140,38 @@ export default async function DesignPage() {
                 <Pastille nom={t("pastilles.exemple")} />
                 <Pastille nom={t("pastilles.exemple")} ton="ambre" />
                 <Pastille nom={t("pastilles.exemple")} ton="ambre" grande />
+                <Pastille nom={t("pastilles.exemple")} geante />
               </div>
+            </Section>
+
+            <Section titre={t("sections.fenetre")}>
+              <ExempleFenetre label={t("fenetre.exemple")} texte={t("fenetre.texte")} />
+            </Section>
+
+            <Section titre={t("sections.photos")}>
+              <div className="flex items-start gap-3">
+                <PhotoPlat photo={null} />
+                <div className="w-44">
+                  <PhotoPlat photo={null} forme="carte" />
+                </div>
+              </div>
+              <PhotoPlat photo={null} forme="affiche" />
+              <div className="grid grid-cols-2 gap-3">
+                <CartePlat plat={{ nom: t("plat.nom"), description: t("plat.description"), photoCle: null }} badges={<Badge ton="ambre">{t("plat.badge")}</Badge>} />
+                <CartePlat plat={{ nom: t("plat.nom"), description: null, photoCle: null }} epuise badges={<Badge ton="erreur">{t("plat.epuise")}</Badge>} />
+              </div>
+            </Section>
+
+            <Section titre={t("sections.onglets")}>
+              <Onglets
+                label={t("sections.onglets")}
+                onglets={[
+                  { cle: "a", texte: t("onglets.a"), marque: t("onglets.marque") },
+                  { cle: "b", texte: t("onglets.b") },
+                ]}
+              >
+                {[<p key="a">{t("onglets.contenuA")}</p>, <p key="b">{t("onglets.contenuB")}</p>]}
+              </Onglets>
             </Section>
 
             <Section titre={t("sections.compteur")}>

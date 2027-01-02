@@ -8,7 +8,7 @@ import { Carte } from "@/components/ui/carte";
 import type { ResultatQr } from "@/lib/qr/connexion";
 import { verifierConnexion } from "./subscriptions/actions";
 
-type Etat = { phase: "preparation" | "connecte" | "expire" | "erreur" | "equipe" | "ailleurs" } | { phase: "qr"; qr: Extract<ResultatQr, { ok: true }> };
+type Etat = { phase: "preparation" | "connecte" | "expire" | "erreur" | "equipe" | "ailleurs" | "sansCompte" } | { phase: "qr"; qr: Extract<ResultatQr, { ok: true }> };
 
 const INTERVALLE_MS = 3000;
 
@@ -76,6 +76,7 @@ export function QrConnexion({ textes: espace, creer, nom, dejaConnecte, suite }:
     erreur: { titre: t("erreur"), aide: t("erreurAide") },
     equipe: { titre: t("equipe"), aide: t("equipeAide", { nom }) },
     ailleurs: { titre: t("ailleurs"), aide: t("ailleursAide", { nom }) },
+    sansCompte: { titre: t("sansCompte"), aide: t("sansCompteAide", { nom }) },
   }[etat.phase];
 
   return (
@@ -100,7 +101,7 @@ export function QrConnexion({ textes: espace, creer, nom, dejaConnecte, suite }:
         </div>
         <div className="flex flex-col gap-3">
           {(etat.phase === "expire" || etat.phase === "erreur") && <Bouton onClick={() => void demander()}>{t("nouveau")}</Bouton>}
-          <Bouton href={suite} variante={etat.phase === "connecte" || etat.phase === "equipe" || etat.phase === "ailleurs" ? "principal" : "discret"}>
+          <Bouton href={suite} variante={["connecte", "equipe", "ailleurs", "sansCompte"].includes(etat.phase) ? "principal" : "discret"}>
             {t("suite")}
           </Bouton>
           {etat.phase === "connecte" && (

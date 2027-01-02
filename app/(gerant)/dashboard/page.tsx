@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Ban, BellRing, CalendarClock, CalendarDays, ChartPie, ChevronRight, Clock, HandPlatter, History, Hourglass, Search, ShieldCheck, Smartphone, TrendingDown, TrendingUp, TriangleAlert, Users, Wallet } from "lucide-react";
+import { Ban, BellRing, CalendarClock, CalendarDays, ChartPie, ChevronRight, Clock, HandCoins, HandPlatter, History, Hourglass, Search, ShieldCheck, Smartphone, TrendingDown, TrendingUp, TriangleAlert, Users, Wallet } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
+import { lireDettes } from "@/lib/abonnements/encaissement";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { aujourdhui } from "@/lib/dates";
 import { formaterDecimal, formaterFcfa, formaterHeure, formaterJour, formaterJourSemaine, formaterMois, formaterNombre } from "@/lib/format";
@@ -42,6 +43,7 @@ export default async function TableauDeBordPage() {
   // Avant les chiffres : un repas validé pendant leur lecture provoquera une nouvelle mise à jour.
   const version = await lireVersion(restaurant.clerkOrgId);
   const d = await lireTableau(restaurant.id);
+  const dettes = [...(await lireDettes(restaurant.id)).values()];
   const auj = aujourdhui();
 
   const moyens = MOYENS.filter(([m]) => d.paiements.parMoyen.has(m)).map(([m, classe, fill]) => {
@@ -190,6 +192,16 @@ export default async function TableauDeBordPage() {
       <div className="grid items-start gap-5 xl:grid-cols-3">
         <Carte grande as="section" className="flex min-w-0 animate-apparaitre flex-col gap-2 [animation-delay:160ms]">
           <TitreSection icone={<BellRing {...ICONE} />} titre={t("relancer")} />
+          {dettes.length > 0 && (
+            <Link href="/subscribers?filter=owing" className="group flex items-center gap-3 rounded-box bg-base-200 p-3">
+              <HandCoins {...ICONE} className="shrink-0" />
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold tabular-nums">{formaterFcfa(dettes.reduce((n, d) => n + d, 0))}</span>
+                <span className="block text-petit">{t("resteARecevoir", { n: dettes.length })}</span>
+              </span>
+              {fleche}
+            </Link>
+          )}
           {d.expirant.length === 0 ? (
             <p className="mt-2 text-texte-doux">{t("personneARelancer")}</p>
           ) : (

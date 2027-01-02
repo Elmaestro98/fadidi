@@ -12,6 +12,7 @@ type Service = { debut: string; fin: string; jours: number[] };
 type Valeurs = {
   nom: string;
   adresse: string;
+  whatsapp: string;
   /** `servi` : le restaurant sert ce repas ; sinon les heures ne sont qu'une proposition. */
   services: Record<"MIDI" | "SOIR", Service & { servi: boolean }>;
   couleurs: { principale: string; secondaire: string };
@@ -73,6 +74,7 @@ export function FormulaireProfil({ valeurs, horairesEnregistres }: { valeurs: Va
         <h2 className="text-sous-titre">{t("identite")}</h2>
         <Champ nom="nom" label={t("nom")} defaultValue={valeurs.nom} erreur={etat?.erreurs?.nom} maxLength={80} />
         <Champ nom="adresse" label={t("adresse")} aide={t("adresseAide")} defaultValue={valeurs.adresse} erreur={etat?.erreurs?.adresse} maxLength={160} />
+        <Champ nom="whatsapp" type="tel" inputMode="tel" label={t("whatsapp")} aide={t("whatsappAide")} defaultValue={valeurs.whatsapp} erreur={etat?.erreurs?.whatsapp} maxLength={20} />
       </Carte>
 
       <Carte grande as="section" className="flex flex-col gap-4">

@@ -5,6 +5,7 @@ import { journaliser } from "@/lib/audit";
 import { lireSessionEquipe, type SessionEquipe } from "@/lib/auth/espaces";
 import { db } from "@/lib/db";
 import { getEnv } from "@/lib/env";
+import { notifierRepas } from "@/lib/notifications/repas";
 import { estAuthentique, verifierJeton } from "@/lib/qr/graine";
 import { lireJeton } from "@/lib/qr/jeton";
 import { libererJeton, reserverJeton } from "@/lib/scan/anti-rejeu";
@@ -97,10 +98,12 @@ async function valider({ utilisateur, restaurant }: SessionEquipe, { client, jet
       signalerChangement(restaurant.clerkOrgId);
       // Après la réponse, pour ne pas ralentir le scan : un échec ici ne change rien au repas.
       after(async () => {
+        const recent = !scanneLe || Date.now() - scanneLe.getTime() < CONFIRMER_AVANT_MS;
         const suites = await Promise.allSettled([
-          !scanneLe || Date.now() - scanneLe.getTime() < CONFIRMER_AVANT_MS
+          recent
             ? deposerConfirmation(client.clerkUserId, { repasId: reponse.repasId, restaurant: restaurant.nom, restants: reponse.restants })
             : null,
+          recent ? notifierRepas(client.id, restaurant, reponse.restants) : null,
           surveillerRythme(restaurant.id, utilisateur.id),
         ]);
         if (suites.some((s) => s.status === "rejected")) console.error("Suite d'un scan incomplète");

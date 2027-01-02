@@ -3,7 +3,9 @@ import { Role, type OffreSaas, type Restaurant, type StatutRestaurant, type Util
 import { getClerk } from "@/lib/clerk";
 import { db } from "@/lib/db";
 import { journaliser } from "@/lib/audit";
+import { finPeriode, MOIS_ESSAI } from "@/lib/admin/facturation";
 import { slugifier } from "@/lib/admin/validation";
+import { aujourdhui } from "@/lib/dates";
 import { retirerAcces } from "@/lib/personnel/service";
 
 /*
@@ -46,7 +48,7 @@ export async function creerRestaurant({ nom, offre, nomGerant, email, auteurId }
   try {
     await organizations.createOrganizationMembership({ organizationId: organisation.id, userId: gerant.clerkUserId, role: "org:admin" });
     return await db.$transaction(async (tx) => {
-      const restaurant = await tx.restaurant.create({ data: { nom, slug, offre, clerkOrgId: organisation.id } });
+      const restaurant = await tx.restaurant.create({ data: { nom, slug, offre, clerkOrgId: organisation.id, essaiJusquau: finPeriode(aujourdhui(), MOIS_ESSAI) } });
       const membre = await tx.membre.create({ data: { utilisateurId: gerant.id, restaurantId: restaurant.id, role: Role.GERANT } });
       await journaliser({ restaurantId: restaurant.id, auteurId, action: "restaurant.cree", cible: `Restaurant:${restaurant.id}`, apres: { nom, slug, offre } }, tx);
       await journaliser({ restaurantId: restaurant.id, auteurId, action: "role.attribue", cible: `Membre:${membre.id}`, avant: { role: null }, apres: { role: Role.GERANT } }, tx);
@@ -85,6 +87,18 @@ export async function retirerGerant(restaurant: Pick<Restaurant, "id" | "clerkOr
   const autres = await db.membre.count({ where: { restaurantId: restaurant.id, role: Role.GERANT, actif: true, id: { not: membreId } } });
   if (autres === 0) return false;
   return retirerAcces({ restaurant, auteurId }, membreId, [Role.GERANT]);
+}
+
+/** Corrige le nom et l'adresse d'un restaurant. L'adresse courte (slug) ne change pas : elle sert dans les liens. */
+export async function modifierRestaurant(restaurantId: string, { nom, adresse }: { nom: string; adresse: string | null }, auteurId: string): Promise<"ok" | "nomPris"> {
+  if ((await db.restaurant.count({ where: { id: { not: restaurantId }, nom: { equals: nom, mode: "insensitive" } } })) > 0) return "nomPris";
+  return db.$transaction(async (tx): Promise<"ok"> => {
+    const avant = await tx.restaurant.findUniqueOrThrow({ where: { id: restaurantId }, select: { nom: true, adresse: true } });
+    if (avant.nom === nom && avant.adresse === adresse) return "ok";
+    await tx.restaurant.update({ where: { id: restaurantId }, data: { nom, adresse } });
+    await journaliser({ restaurantId, auteurId, action: "restaurant.profil_modifie", cible: `Restaurant:${restaurantId}`, avant, apres: { nom, adresse } }, tx);
+    return "ok";
+  });
 }
 
 /** Change l'offre (F-61). Un restaurant au-dessus de la limite garde ses abonnés, mais n'en ajoute plus. */

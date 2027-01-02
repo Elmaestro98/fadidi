@@ -7,7 +7,9 @@ import { exigerEquipe } from "@/lib/auth/espaces";
 import { corrigerCompteur } from "@/lib/abonnements/correction";
 import { schemaCorrection } from "@/lib/abonnements/correction-validation";
 import { bloquerTelephones, changerNumeros } from "@/lib/abonnements/compte-client";
+import { changerPhotoClient } from "@/lib/abonnements/photo-client";
 import { schemaNumeros } from "@/lib/abonnements/numeros-validation";
+import { effacerPhoto, rangerPhoto } from "@/lib/photos/stockage";
 import { signalerChangement } from "@/lib/stats/direct";
 
 export type EtatCorrection = {
@@ -78,4 +80,38 @@ export async function signalerPerte(clientId: string): Promise<EtatConnexion> {
   const resultat = await bloquerTelephones({ restaurantId: restaurant.id, auteurId: utilisateur.id, clientId: identifiant.parse(clientId) });
   revalidatePath("/subscribers", "layout");
   return resultat === "ok" ? { ok: true, message: t("bloque") } : { ok: false, message: t(`erreurs.${resultat}`) };
+}
+
+/** Photo du client, prise avec son accord et montrée au serveur à chaque scan. */
+export async function envoyerPhotoClient(clientId: string, donnees: FormData): Promise<EtatConnexion> {
+  const { utilisateur, restaurant } = await exigerEquipe("gerant");
+  const t = await getTranslations("photoClient");
+  const demande = { restaurantId: restaurant.id, auteurId: utilisateur.id, clientId: identifiant.parse(clientId) };
+  const fichier = donnees.get("photo");
+  let nouvelle: string | null;
+  try {
+    nouvelle = fichier instanceof File ? await rangerPhoto("clients", fichier) : null;
+  } catch (erreur) {
+    console.error("Photo non rangée", erreur instanceof Error ? erreur.message : "inconnue");
+    return { ok: false, message: t("echec") };
+  }
+  if (!nouvelle) return { ok: false, message: t("illisible") };
+
+  const resultat = await changerPhotoClient(demande, nouvelle);
+  // La photo qui ne sert plus : la nouvelle si le client n'est pas d'ici, sinon l'ancienne.
+  const inutile = resultat === "introuvable" ? nouvelle : resultat.ancienne;
+  if (inutile) await effacerPhoto("clients", inutile);
+  if (resultat === "introuvable") return { ok: false, message: t("echec") };
+  revalidatePath("/", "layout");
+  return { ok: true, message: t("enregistree") };
+}
+
+export async function retirerPhotoClient(clientId: string): Promise<EtatConnexion> {
+  const { utilisateur, restaurant } = await exigerEquipe("gerant");
+  const t = await getTranslations("photoClient");
+  const resultat = await changerPhotoClient({ restaurantId: restaurant.id, auteurId: utilisateur.id, clientId: identifiant.parse(clientId) }, null);
+  if (resultat === "introuvable") return { ok: false, message: t("echec") };
+  if (resultat.ancienne) await effacerPhoto("clients", resultat.ancienne);
+  revalidatePath("/", "layout");
+  return { ok: true, message: t("retiree") };
 }

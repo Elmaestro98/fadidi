@@ -30,7 +30,7 @@ export async function lireStatsJournalieres(restaurantId: string, debut: Date, a
       (SELECT COALESCE(sum(CASE WHEN p."nature" = 'REMBOURSEMENT' THEN -p."montantFcfa" ELSE p."montantFcfa" END), 0)::int FROM "Paiement" p
         WHERE p."restaurantId" = ${restaurantId} AND p."payeLe" >= j.d AND p."payeLe" < j.d + 1),
       (SELECT count(*)::int FROM "Abonnement" a
-        WHERE a."restaurantId" = ${restaurantId} AND a."createdAt" >= j.d AND a."createdAt" < j.d + 1),
+        WHERE a."restaurantId" = ${restaurantId} AND a."createdAt" >= j.d AND a."createdAt" < j.d + 1 AND NOT a."repris"),
       now() AT TIME ZONE 'UTC'
     FROM (SELECT t::date AS d FROM unnest(${aCalculer}::text[]) AS t) j
     ON CONFLICT ("restaurantId", "jour") DO UPDATE SET

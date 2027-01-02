@@ -7,7 +7,7 @@ import { Champ } from "@/components/ui/champ";
 import { Message } from "@/components/ui/message";
 import { ajouterUnGerant, creer, type EtatAdmin } from "./actions";
 
-type Offre = { valeur: string; nom: string; detail: string };
+export type Offre = { valeur: string; nom: string; detail: string };
 
 function useEnvoi(action: (etat: EtatAdmin, donnees: FormData) => Promise<EtatAdmin>) {
   const [etat, envoyer, enCours] = useActionState<EtatAdmin, FormData>(action, null);

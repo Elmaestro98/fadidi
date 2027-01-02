@@ -22,8 +22,8 @@ async function lireClient({ restaurantId, clientId }: Demande) {
   return (await peutEtreDansEquipe(clientId, restaurantId)) ? membre.utilisateur : null;
 }
 
-/** Change les numéros d'un client, après vérification de la personne par le gérant (F-14). */
-export async function changerNumeros(demande: Demande, numeros: { telephone: string; telephone2: string | null }): Promise<"ok" | "protege" | "pris"> {
+/** Change les numéros d'un client, et son nom s'il est donné, après vérification de la personne par le gérant (F-14). */
+export async function changerNumeros(demande: Demande, numeros: { nom?: string; telephone: string; telephone2: string | null }): Promise<"ok" | "protege" | "pris"> {
   const client = await lireClient(demande);
   if (!client) return "protege";
   const { restaurantId, auteurId } = demande;
@@ -37,10 +37,11 @@ export async function changerNumeros(demande: Demande, numeros: { telephone: str
       where: { id: { not: client.id }, OR: [{ telephone: { in: voulus } }, { telephone2: { in: voulus } }] },
     });
     if (pris > 0) return "pris";
-    const avant = await tx.utilisateur.findUniqueOrThrow({ where: { id: client.id }, select: { telephone: true, telephone2: true } });
-    if (avant.telephone === numeros.telephone && avant.telephone2 === numeros.telephone2) return "ok";
+    const avant = await tx.utilisateur.findUniqueOrThrow({ where: { id: client.id }, select: { nom: true, telephone: true, telephone2: true } });
+    const nomChange = numeros.nom !== undefined && numeros.nom !== avant.nom;
+    if (!nomChange && avant.telephone === numeros.telephone && avant.telephone2 === numeros.telephone2) return "ok";
     await tx.utilisateur.update({ where: { id: client.id }, data: numeros });
-    await journaliser({ restaurantId, auteurId, action: "client.numeros_changes", cible: `Utilisateur:${client.id}`, avant, apres: numeros }, tx);
+    await journaliser({ restaurantId, auteurId, action: nomChange ? "client.modifie" : "client.numeros_changes", cible: `Utilisateur:${client.id}`, avant, apres: numeros }, tx);
     return "ok";
   });
 }

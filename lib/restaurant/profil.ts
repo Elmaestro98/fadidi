@@ -1,5 +1,6 @@
 import type { Creneau } from "@prisma/client";
 import { z } from "zod";
+import { telephoneSenegal } from "@/lib/telephone";
 
 /**
  * Profil du restaurant (F-47). Format de Restaurant.horaires : pour chaque créneau, une heure de début, une
@@ -39,6 +40,18 @@ export const schemaProfil = z
       .max(160, { error: "adresse" })
       .nullish()
       .transform((v) => v || null),
+    /** Montré à tous sur la page publique. Vide : aucun bouton WhatsApp. */
+    whatsapp: z
+      .string()
+      .trim()
+      .nullish()
+      .transform((v, ctx) => {
+        if (!v) return null;
+        const numero = telephoneSenegal.safeParse(v);
+        if (numero.success) return numero.data;
+        ctx.addIssue({ code: "custom", message: "whatsapp" });
+        return z.NEVER;
+      }),
     couleurs,
     horaires,
   })
@@ -59,6 +72,7 @@ export function lireFormulaire(donnees: FormData) {
   return {
     nom: donnees.get("nom"),
     adresse: donnees.get("adresse"),
+    whatsapp: donnees.get("whatsapp"),
     couleurs: { principale: donnees.get("principale"), secondaire: donnees.get("secondaire") },
     horaires: { MIDI: lireService("MIDI"), SOIR: lireService("SOIR") },
   };

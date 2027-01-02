@@ -9,6 +9,7 @@ import { formaterJour } from "@/lib/format";
 import { chercherClients } from "@/lib/scan/clients";
 import { formaterTelephone } from "@/lib/telephone";
 import { Carte } from "@/components/ui/carte";
+import { Pastille } from "@/components/ui/pastille";
 import { ValiderRepas } from "./valider-repas";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -73,7 +74,8 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
           const possible = c.abonnement?.statut === "ACTIF" || c.abonnement?.statut === "A_VENIR";
           return (
             <Carte key={c.id} as="li" className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
+              <Pastille nom={c.nom} photo={c.photo} grande />
+              <div className="min-w-0 flex-1">
                 <p className="font-titre text-sous-titre font-semibold break-words">{c.nom}</p>
                 {c.telephone && <p className="text-petit text-texte-doux">{formaterTelephone(c.telephone)}</p>}
                 <p className={`font-semibold ${possible ? "" : "text-error"}`}>{etat(c.abonnement)}</p>

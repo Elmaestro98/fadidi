@@ -14,5 +14,5 @@ export type MotifRefus =
   | "tropVite";
 
 export type ReponseScan =
-  | { ok: true; repasId: string; nom: string; formule: string; /** Null : repas illimités. */ restants: number | null; total: number | null }
+  | { ok: true; repasId: string; nom: string; formule: string; /** Null : repas illimités. */ restants: number | null; total: number | null; /** Plat choisi d'avance par le client, s'il y en a un. */ plat: string | null; /** Photo du client prise par ce restaurant. */ photo: string | null }
   | { ok: false; motif: MotifRefus; nom?: string; /** Date ou heure utile au motif, déjà mise en forme. */ quand?: string };

@@ -1,5 +1,6 @@
 import "server-only";
 import { Prisma, StatutAbonnement, StatutFermeture, type Creneau, type ModeRepas, type Restaurant } from "@prisma/client";
+import { lirePhotoClient } from "@/lib/abonnements/photo-client";
 import { journaliser } from "@/lib/audit";
 import { ajouterJours, aujourdhui, jour } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -7,6 +8,9 @@ import { calculerDateFin } from "@/lib/fermetures/calcul";
 import { ecrireJour } from "@/lib/fermetures/validation";
 import { verrouillerDates } from "@/lib/fermetures/verrou";
 import { formaterDate, formaterHeure } from "@/lib/format";
+import { lireChoixDuJour } from "@/lib/menu/choix-service";
+import { creneauxRamadan, platAServir } from "@/lib/ramadan/regles";
+import { lirePeriodeDuJour, type Periode } from "@/lib/ramadan/service";
 import { lireHoraires } from "@/lib/restaurant/profil";
 import { choisirAbonnement, creneauCourant, type Decision } from "@/lib/scan/regles";
 import type { ReponseScan } from "@/lib/scan/types";
@@ -30,21 +34,30 @@ class MaximumAtteint extends Error {}
 const NON_ANNULE = { corrections: { none: {} } } as const;
 const duJour = (jourJ: Date) => ({ dateHeure: { gte: jourJ, lt: ajouterJours(jourJ, 1) }, ...NON_ANNULE });
 
-async function lireSituation(restaurantId: string, clientId: string, jourJ: Date) {
-  const [abonnements, fermetures] = await Promise.all([
+async function lireSituation(restaurantId: string, clientId: string, jourJ: Date, periodeLue: Promise<Periode | null>) {
+  const [abonnements, fermetures, periode] = await Promise.all([
     db.abonnement.findMany({
       where: { restaurantId, clientId },
       orderBy: { dateFin: "desc" },
       take: 20,
       select: {
         id: true, nomFormule: true, nombreRepas: true, statut: true, dateDebut: true, dateFin: true, dureeJours: true, creneaux: true, maxParJour: true, repasRestants: true,
-        repas: { where: duJour(jourJ), select: { id: true } },
+        repas: { where: duJour(jourJ), select: { creneau: true } },
       },
     }),
     db.fermeture.findMany({ where: { restaurantId, statut: StatutFermeture.CONFIRMEE, dateDebut: { lte: jourJ }, dateFin: { gte: jourJ } }, select: { creneaux: true } }),
+    periodeLue,
   ]);
   return {
-    abonnements: abonnements.map(({ repas, ...a }) => ({ ...a, prisAujourdhui: repas.length })),
+    abonnements: abonnements.map(({ repas, ...a }) => ({
+      ...a,
+      prisAujourdhui: repas.length,
+      /** Services de la formule vendue : ils servent au calcul des dates. Pendant le Ramadan, `creneaux` en accepte plus. */
+      creneauxVendus: a.creneaux,
+      creneaux: periode ? creneauxRamadan(a.creneaux) : a.creneaux,
+    })),
+    /** Services des repas déjà pris aujourd'hui, tous abonnements confondus. */
+    servis: abonnements.flatMap((a) => a.repas.map((r) => r.creneau)),
     creneauxFermes: fermetures.flatMap((f) => f.creneaux),
   };
 }
@@ -59,15 +72,26 @@ export async function validerRepas(demande: Demande): Promise<ReponseScan> {
   const { restaurant, client } = demande;
   const maintenant = demande.scanneLe ?? new Date();
   const jourJ = jour(maintenant);
-  const creneau = creneauCourant(lireHoraires(restaurant.horaires), maintenant);
+  // Pendant le Ramadan, les horaires de la période remplacent les horaires habituels (cahier 5.6).
+  const periode = lirePeriodeDuJour(restaurant.id, jourJ);
+  const service = periode.then((p) => creneauCourant(p?.horaires ?? lireHoraires(restaurant.horaires), maintenant));
+
+  // Lus en parallèle pour ne pas ralentir le scan ; en cas d'échec, le repas est validé sans le plat ni la photo.
+  const choix = lireChoixDuJour(restaurant.id, client.id, jourJ).catch(() => []);
+  const photo = lirePhotoClient(restaurant.id, client.id).catch(() => null);
 
   // Deux essais : si un autre scan a pris le dernier repas entre la lecture et le décompte, on relit.
   for (let essai = 0; essai < 2; essai++) {
-    const decision = choisirAbonnement({ ...(await lireSituation(restaurant.id, client.id, jourJ)), creneau, jourJ });
+    const situation = await lireSituation(restaurant.id, client.id, jourJ, periode);
+    const creneau = await service;
+    const decision = choisirAbonnement({ ...situation, creneau, jourJ });
     if (!decision.ok) return refuser(decision, client.nom);
     try {
       const fait = await decompter(demande, decision.abonnement, decision.avancer, creneau, jourJ);
-      if (fait) return { ok: true, repasId: fait.repasId, nom: client.nom, formule: decision.abonnement.nomFormule, restants: fait.restants, total: decision.abonnement.nombreRepas };
+      if (fait) {
+        const plat = (await periode) ? platAServir(await choix, situation.servis, creneau) : ((await choix).find((c) => c.creneau === creneau)?.plat ?? null);
+        return { ok: true, repasId: fait.repasId, nom: client.nom, formule: decision.abonnement.nomFormule, restants: fait.restants, total: decision.abonnement.nombreRepas, plat, photo: await photo };
+      }
     } catch (erreur) {
       if (erreur instanceof MaximumAtteint) return { ok: false, motif: "maxParJour", nom: client.nom };
       if (erreur instanceof Prisma.PrismaClientKnownRequestError && erreur.code === "P2002" && demande.jetonQr) return refuserCodeUtilise(demande.jetonQr, restaurant.id, client.nom);
@@ -105,7 +129,7 @@ async function decompter(d: Demande, a: AbonnementLu, avancer: boolean, creneau:
           orderBy: { dateDebut: "asc" },
           select: { id: true, dateDebut: true, dateFin: true, creneaux: true },
         });
-        dates = { dateDebut: jourJ, dateFin: calculerDateFin({ dateDebut: jourJ, dureeJours: a.dureeJours, creneaux: a.creneaux, fermetures }).dateFin };
+        dates = { dateDebut: jourJ, dateFin: calculerDateFin({ dateDebut: jourJ, dureeJours: a.dureeJours, creneaux: a.creneauxVendus, fermetures }).dateFin };
       }
 
       const compte = a.repasRestants !== null;
@@ -115,7 +139,8 @@ async function decompter(d: Demande, a: AbonnementLu, avancer: boolean, creneau:
           restaurantId,
           clientId: d.client.id,
           statut: StatutAbonnement.ACTIF,
-          creneaux: { has: creneau },
+          // Le service est déjà contrôlé par choisirAbonnement ; les conditions vendues ne changent jamais.
+          creneaux: { equals: a.creneauxVendus },
           dateDebut: avancer ? { gt: jourJ } : { lte: jourJ },
           dateFin: { gte: jourJ },
           repasRestants: compte ? { gt: 0 } : null,

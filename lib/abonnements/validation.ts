@@ -17,6 +17,13 @@ export const schemaVente = z.object({
     .max(80, { error: "reference" })
     .nullish()
     .transform((v) => v || null),
+  /** FCFA reçus maintenant ; absent : tout est payé. Comparé au prix de la base avant d'être enregistré. */
+  montantRecu: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .pipe(z.string().regex(/^\d{1,7}$/, { error: "montantRecu" }))
+    .transform(Number)
+    .optional(),
   /** Numéro que le gérant confirme quand il existe déjà sous un autre nom. */
   numeroConfirme: z.string().max(20).nullish(),
   /** Début d'un renouvellement ; ne compte que si le client a déjà un abonnement en cours. */

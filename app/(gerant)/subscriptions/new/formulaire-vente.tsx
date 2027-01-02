@@ -8,6 +8,7 @@ import { Carte } from "@/components/ui/carte";
 import { Champ } from "@/components/ui/champ";
 import { Message } from "@/components/ui/message";
 import type { Renouvellement } from "@/lib/abonnements/vente";
+import { formaterFcfa } from "@/lib/format";
 import { vendre, type EtatVente } from "../actions";
 
 export type FormuleEnVente = {
@@ -16,6 +17,7 @@ export type FormuleEnVente = {
   detail: string;
   /** Déjà mis en forme : « 25 000 FCFA ». */
   prix: string;
+  prixFcfa: number;
   /** Vide pour une formule illimitée. */
   nombreRepas: number | null;
   /** Date de fin si elle est vendue aujourd'hui, fermetures comprises. */
@@ -54,6 +56,11 @@ export function FormulaireVente({
   const [formuleId, setFormuleId] = useState(formules[0].id);
   const [moyen, setMoyen] = useState<(typeof MOYENS)[number]>("ESPECES");
   const formule = formules.find((f) => f.id === formuleId);
+  // Null : tout est payé, tant que le gérant n'écrit pas un autre montant.
+  const [recuSaisi, setRecu] = useState<string | null>(null);
+  const prix = formule?.prixFcfa ?? 0;
+  const recu = (recuSaisi ?? String(prix)).replace(/\s/g, "");
+  const reste = /^\d+$/.test(recu) ? Math.max(0, prix - Number(recu)) : 0;
   // Affiché seulement tant que le numéro saisi est bien celui du client concerné.
   const renouvellement = [etat?.renouvellement, renouvellementInitial].find((r) => r && memeNumero(r.telephone, telephone));
   const enchaine = renouvellement && debut === "lendemain" ? renouvellement : null;
@@ -95,7 +102,10 @@ export function FormulaireVente({
           <div className="grid gap-3 bureau:grid-cols-3">
             {formules.map((f) => (
               <label key={f.id} className={`${CHOIX} flex flex-col p-4`}>
-                <input type="radio" name="formuleId" value={f.id} checked={f.id === formuleId} onChange={() => setFormuleId(f.id)} className="sr-only" />
+                <input type="radio" name="formuleId" value={f.id} checked={f.id === formuleId} onChange={() => {
+                  setFormuleId(f.id);
+                  setRecu(null);
+                }} className="sr-only" />
                 <span className="font-titre text-sous-titre font-semibold">{f.nom}</span>
                 <span className="mb-4 text-petit">{f.detail}</span>
                 <span className="mt-auto font-titre text-sous-titre font-semibold tabular-nums">{f.prix}</span>
@@ -137,6 +147,20 @@ export function FormulaireVente({
             ))}
           </div>
           <p className="mt-3 text-petit text-texte-doux">{t("paiementAide")}</p>
+          {prix > 0 && (
+            <Champ
+              nom="montantRecu"
+              label={t("montantRecu")}
+              aide={reste > 0 ? t("montantRecuReste", { reste: formaterFcfa(reste) }) : t("montantRecuAide")}
+              inputMode="numeric"
+              value={recuSaisi ?? String(prix)}
+              onChange={(e) => setRecu(e.target.value)}
+              erreur={erreur("montantRecu")}
+              autoComplete="off"
+              maxLength={10}
+              className="mt-4"
+            />
+          )}
           {moyen !== "ESPECES" && (
             <Champ nom="reference" label={t("reference")} aide={t("referenceAide")} erreur={erreur("reference")} autoComplete="off" maxLength={80} className="mt-4" />
           )}
@@ -165,6 +189,7 @@ export function FormulaireVente({
                 [t("jusquau"), enchaine?.dateFinParFormule[formule.id] ?? formule.dateFin],
                 [t("moyen"), t(`moyens.${moyen}`)],
                 [t("total"), formule.prix],
+                ...(reste > 0 ? [[t("reste"), formaterFcfa(reste)]] : []),
               ].map(([libelle, valeur]) => (
                 <div key={libelle} className="flex justify-between gap-4">
                   <dt>{libelle}</dt>

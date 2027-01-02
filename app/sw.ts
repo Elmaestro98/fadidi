@@ -2,6 +2,8 @@
 import { CacheFirst, ExpirationPlugin, NetworkFirst, NetworkOnly, Serwist, StaleWhileRevalidate, type PrecacheEntry, type SerwistPlugin } from "serwist";
 import { CACHE_PAGES, CACHE_SECOURS, PAGE_SECOURS, PAGES_GARDEES, type MessageServiceWorker } from "@/lib/hors-ligne/pages";
 
+import type { MessagePush } from "@/lib/notifications/regles";
+
 /*
  * Service worker (lot 9) : ouvre « Mon QR » et le scanner sans réseau. Actif seulement après « npm run build ».
  * Rien n'est téléchargé d'avance, sauf la page de secours : le public est en 3G. Seules les pages de
@@ -60,6 +62,34 @@ self.addEventListener("message", (event) => {
   const message = event.data as MessageServiceWorker | null;
   const page = message?.type === "garder" ? PAGES_GARDEES.find((p) => p === message.page) : undefined;
   if (page) event.waitUntil(Promise.all([garderSansErreur(page, event), garderSansErreur(PAGE_SECOURS, event)]));
+});
+
+/** Notification reçue du serveur (lib/notifications). Le navigateur exige d'en montrer une à chaque message. */
+self.addEventListener("push", (event) => {
+  let message: Partial<MessagePush> = {};
+  try {
+    message = event.data?.json() as Partial<MessagePush>;
+  } catch {
+    // Message illisible : on affiche quand même le nom de l'application.
+  }
+  event.waitUntil(
+    self.registration.showNotification(message.titre ?? "Fadidi", { body: message.corps, icon: "/icons/icon-192.png", tag: message.sujet, data: message.page, lang: "fr" }),
+  );
+});
+
+/** Appui sur la notification : revient à Fadidi s'il est ouvert, sinon l'ouvre. Jamais un autre site. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(typeof event.notification.data === "string" ? event.notification.data : "/home", self.location.origin);
+  if (!memeSite(url)) return;
+  event.waitUntil(
+    (async () => {
+      const [ouverte] = await self.clients.matchAll({ type: "window" });
+      if (!ouverte) return void (await self.clients.openWindow(url.href));
+      await ouverte.focus();
+      await ouverte.navigate(url.href).catch(() => null);
+    })(),
+  );
 });
 
 new Serwist({

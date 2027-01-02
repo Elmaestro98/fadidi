@@ -6,6 +6,8 @@ import { ArrowLeft } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Role } from "@prisma/client";
 import { db } from "@/lib/db";
+import { resteRemboursable, valeurRestante } from "@/lib/abonnements/annulation-validation";
+import { resteAPayer } from "@/lib/abonnements/reste";
 import { abonnementCourant, estCorrigeable, statutReel } from "@/lib/abonnements/statut";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { formaterDate, formaterFcfa, formaterMoment } from "@/lib/format";
@@ -15,7 +17,12 @@ import { Badge } from "@/components/ui/badge";
 import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
 import { CompteurRepas } from "@/components/ui/compteur-repas";
+import { Message } from "@/components/ui/message";
 import { Pastille } from "@/components/ui/pastille";
+import { photosActives } from "@/lib/photos/stockage";
+import { PhotoClient } from "../../photo-client";
+import { AnnulerAbonnement } from "./annuler-abonnement";
+import { EncaisserReste } from "./encaisser-reste";
 import { FormulaireNumeros, TelephonePerdu } from "./connexion-client";
 import { FormulaireCorrection } from "./formulaire-correction";
 
@@ -37,7 +44,7 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
   // une personne cliente de deux restaurants ne montre à chacun que ce qui le concerne (règle absolue 1).
   const membre = await db.membre.findFirst({
     where: { utilisateurId: id, restaurantId: restaurant.id, role: Role.CLIENT },
-    select: { createdAt: true, utilisateur: { select: { nom: true, telephone: true, telephone2: true } } },
+    select: { createdAt: true, actif: true, photoCle: true, utilisateur: { select: { nom: true, telephone: true, telephone2: true } } },
   });
   if (!membre) notFound();
   const client = membre.utilisateur;
@@ -55,6 +62,8 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
     db.correction.findMany({ where: duClient, orderBy: { createdAt: "desc" }, include: { auteur: { select: { nom: true } }, abonnement: { select: { nomFormule: true } } } }),
   ]);
   const courant = abonnementCourant(abonnements);
+  const restes = new Map(abonnements.map((a) => [a.id, resteAPayer(a, paiements.filter((p) => p.abonnementId === a.id))]));
+  const du = [...restes.values()].reduce((n, r) => n + r, 0);
 
   return (
     <div className="flex flex-col gap-6">
@@ -62,11 +71,12 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
         <ArrowLeft aria-hidden size={20} />
         {t("fiche.retour")}
       </Link>
+      {!membre.actif && <Message>{t("fiche.retire")}</Message>}
 
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_2fr]">
         <Ambiance nom="marque" as="section" className="flex flex-col gap-6 rounded-bloc p-5 bureau:p-6">
           <div className="flex items-center gap-4">
-            <Pastille nom={client.nom} ton="ambre" grande />
+            <Pastille nom={client.nom} photo={membre.photoCle} ton="ambre" grande />
             <div className="min-w-0">
               <h1 className="text-titre break-words">{client.nom}</h1>
               {[client.telephone, client.telephone2].filter((n) => n !== null).map((n) => (
@@ -74,6 +84,12 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
               ))}
             </div>
           </div>
+          {du > 0 && (
+            <p className="flex flex-wrap justify-between gap-x-4 rounded-box bg-accent p-4 font-semibold text-accent-content">
+              <span>{t("fiche.reste")}</span>
+              <span className="tabular-nums">{formaterFcfa(du)}</span>
+            </p>
+          )}
           {courant && (
             <>
               {courant.repasRestants !== null && courant.nombreRepas !== null ? (
@@ -111,11 +127,17 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
           <Section titre={t("fiche.abonnements")} vide={abonnements.length === 0 ? t("fiche.aucunAbonnement") : null}>
             {abonnements.map((a) => {
               const statut = statutReel(a);
+              const paye = resteRemboursable(paiements.filter((p) => p.abonnementId === a.id));
+              const valeur = valeurRestante(a, paye);
+              const reste = restes.get(a.id) ?? 0;
               return (
                 <li key={a.id} className="flex flex-col gap-2 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sous-titre">{a.nomFormule}</h3>
-                    <Badge ton={TONS[statut]}>{t(`statuts.${statut}`)}</Badge>
+                    <span className="flex flex-wrap gap-2">
+                      {a.repris && <Badge>{t("fiche.repris")}</Badge>}
+                      <Badge ton={TONS[statut]}>{t(`statuts.${statut}`)}</Badge>
+                    </span>
                   </div>
                   <p className="text-texte-doux">{t("fiche.du", { debut: formaterDate(a.dateDebut), fin: formaterDate(a.dateFin) })}</p>
                   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-petit">
@@ -123,15 +145,37 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
                     <dd className="font-semibold tabular-nums">{a.repasRestants === null ? t("illimite") : `${a.repasRestants} / ${a.nombreRepas}`}</dd>
                     <dt className="text-texte-doux">{t("fiche.prix")}</dt>
                     <dd className="font-semibold tabular-nums">{formaterFcfa(a.prixFcfa)}</dd>
-                    <dt className="text-texte-doux">{t("fiche.vendu")}</dt>
+                    {reste > 0 && (
+                      <>
+                        <dt className="text-texte-doux">{t("fiche.reste")}</dt>
+                        <dd className="font-semibold tabular-nums">{formaterFcfa(reste)}</dd>
+                      </>
+                    )}
+                    <dt className="text-texte-doux">{t(a.repris ? "fiche.reprisPar" : "fiche.vendu")}</dt>
                     <dd>{a.venduPar.nom}</dd>
                   </dl>
                   {a.annuleLe && a.motifAnnulation && <p className="text-petit">{t("fiche.annulation", { date: formaterDate(a.annuleLe), motif: a.motifAnnulation })}</p>}
+                  {reste > 0 && <EncaisserReste cle={randomUUID()} abonnementId={a.id} formule={a.nomFormule} reste={reste} resteAffiche={formaterFcfa(reste)} />}
                   {estCorrigeable(a) && <FormulaireCorrection abonnementId={a.id} cle={randomUUID()} />}
+                  {(statut === "ACTIF" || statut === "A_VENIR") && (
+                    <AnnulerAbonnement
+                      abonnementId={a.id}
+                      formule={a.nomFormule}
+                      paye={paye > 0 ? formaterFcfa(paye) : null}
+                      valeur={valeur !== null && a.repasRestants !== null ? { repas: a.repasRestants, montant: formaterFcfa(valeur) } : null}
+                    />
+                  )}
                 </li>
               );
             })}
           </Section>
+
+          {photosActives() && membre.actif && (
+            <Carte grande as="section" className="flex flex-col gap-3">
+              <h2 className="text-sous-titre">{t("fiche.photo")}</h2>
+              <PhotoClient clientId={id} nom={client.nom} photo={membre.photoCle} />
+            </Carte>
+          )}
 
           <Carte grande as="section" className="flex flex-col gap-2">
             <h2 className="text-sous-titre">{t("fiche.connexion")}</h2>

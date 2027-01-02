@@ -4,7 +4,7 @@ import { Building2, CalendarDays, HandPlatter, ScrollText, TrendingUp, Trophy, W
 import { getTranslations } from "next-intl/server";
 import { lireJournal, lireVueGlobale } from "@/lib/admin/lecture";
 import { exigerSuperAdmin } from "@/lib/auth/espaces";
-import { formaterJourCourt, formaterJourSemaine, formaterNombre } from "@/lib/format";
+import { formaterFcfa, formaterJourCourt, formaterJourSemaine, formaterNombre } from "@/lib/format";
 import { Carte } from "@/components/ui/carte";
 import { CarteChiffre } from "@/components/ui/carte-chiffre";
 import { CourbeJours } from "@/components/ui/graphiques";
@@ -21,7 +21,7 @@ export default async function VueGlobalePage() {
   await exigerSuperAdmin();
   const t = await getTranslations("admin");
   const tPages = await getTranslations("pages");
-  const [{ serie, actifs, suspendus, repasMois, revenuMensuel, classement }, { entrees }] = await Promise.all([lireVueGlobale(), lireJournal(null, 1, 6)]);
+  const [{ serie, actifs, suspendus, repasMois, revenuMensuel, encaisse, classement }, { entrees }] = await Promise.all([lireVueGlobale(), lireJournal(null, 1, 6)]);
   const repasDuJour = serie[serie.length - 1].repas;
   const total = serie.reduce((n, j) => n + j.repas, 0);
   const premier = Math.max(1, classement[0]?.repasMois ?? 0);
@@ -37,7 +37,7 @@ export default async function VueGlobalePage() {
         <CarteChiffre ton="marque" icone={<Building2 size={20} />} libelle={t("actifs")} valeur={actifs} detail={t("suspendus", { n: suspendus })} href="/admin/restaurants" />
         <CarteChiffre icone={<HandPlatter size={20} />} libelle={t("repasJour")} valeur={repasDuJour} courbe={serie.slice(-7).map((j) => j.repas)} />
         <CarteChiffre icone={<CalendarDays size={20} />} libelle={t("repasMois")} valeur={repasMois} detail={t("sansAnnules")} />
-        <CarteChiffre icone={<Wallet size={20} />} libelle={t("revenus")} valeur={revenuMensuel} unite={t("fcfa")} detail={t("revenusAide")} />
+        <CarteChiffre icone={<Wallet size={20} />} libelle={t("facturation.encaisse")} valeur={encaisse} unite={t("fcfa")} detail={t("facturation.attendu", { montant: formaterFcfa(revenuMensuel) })} />
       </div>
 
       <Carte grande as="section" className="flex animate-apparaitre flex-col gap-5 [animation-delay:80ms]">

@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 const TONS = {
   /** Personne mise en avant : compte connecté, client ouvert. */
   ambre: "bg-accent text-accent-content",
@@ -15,14 +17,24 @@ function initiales(nom: string) {
     .join("");
 }
 
-/** Pastille ronde aux initiales d'une personne. Décorative : le nom est toujours écrit à côté. */
-export function Pastille({ nom, ton = "neutre", grande = false }: { nom: string; ton?: keyof typeof TONS; grande?: boolean }) {
+type PastilleProps = {
+  nom: string;
+  ton?: keyof typeof TONS;
+  grande?: boolean;
+  /** 144 px : reconnaître la personne (résultat du scan, fiche client). */
+  geante?: boolean;
+  /** Nom de la photo du client ; sans photo, ou si elle ne charge pas, les initiales restent visibles. */
+  photo?: string | null;
+};
+
+/** Pastille ronde : photo ou initiales d'une personne. Décorative : le nom est toujours écrit à côté. */
+export function Pastille({ nom, ton = "neutre", grande = false, geante = false, photo = null }: PastilleProps) {
+  const taille = geante ? "size-36 text-chiffre" : grande ? "size-16 text-sous-titre" : "size-10";
   return (
-    <span
-      aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full font-titre font-semibold ${grande ? "size-16 text-sous-titre" : "size-10"} ${TONS[ton]}`}
-    >
+    <span aria-hidden className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full font-titre font-semibold ${taille} ${TONS[ton]}`}>
       {initiales(nom)}
+      {/* Déjà réduite, et réservée aux personnes connectées : l'optimiseur de Next.js ne pourrait pas la lire. */}
+      {photo && <Image src={`/api/client-photos/${photo}`} alt="" fill unoptimized priority={geante} className="object-cover" />}
     </span>
   );
 }

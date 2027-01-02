@@ -32,6 +32,12 @@ test("horaires : ordre, chevauchement, service absent, jours", () => {
   assert.equal(lire(f).error?.issues[0].message, "jours");
 });
 
+test("numéro WhatsApp : facultatif, au format international", () => {
+  assert.equal(lire(formulaire()).data?.whatsapp, null);
+  assert.equal(lire(formulaire({ whatsapp: "77 123 45 67" })).data?.whatsapp, "+221771234567");
+  assert.deepEqual(erreurs({ whatsapp: "12" }), ["whatsapp:whatsapp"]);
+});
+
 test("couleur : uniquement #RRGGBB", () => assert.deepEqual(erreurs({ principale: "red;x" }), ["couleurs.principale:couleurs"]));
 
 test("personnel : numéro obligatoire pour un serveur, facultatif en cuisine, jamais gérant", () => {

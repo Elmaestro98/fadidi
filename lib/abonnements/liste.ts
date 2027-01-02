@@ -2,11 +2,13 @@ import "server-only";
 import { Prisma, Role, StatutAbonnement } from "@prisma/client";
 import { db } from "@/lib/db";
 import { ajouterJours, aujourdhui } from "@/lib/dates";
+import { lireDettes } from "@/lib/abonnements/encaissement";
+import { lirePhotosClients } from "@/lib/abonnements/photo-client";
 import { correspond } from "@/lib/abonnements/recherche";
 import { abonnementCourant, statutReel } from "@/lib/abonnements/statut";
 
-/** Valeurs du paramètre ?filter= (F-43). « ended » : clients sans abonnement en cours. */
-export const FILTRES = ["all", "active", "expiring", "inactive", "ended"] as const;
+/** Valeurs du paramètre ?filter= (F-43). « ended » : clients sans abonnement en cours ; « removed » : clients retirés par le gérant ; « owing » : pas fini de payer. */
+export const FILTRES = ["all", "active", "expiring", "owing", "inactive", "ended", "removed"] as const;
 export type Filtre = (typeof FILTRES)[number];
 
 const JOURS_EXPIRE_BIENTOT = 7;
@@ -23,6 +25,9 @@ function condition(restaurantId: string, filtre: Filtre): Prisma.UtilisateurWher
   const auj = aujourdhui();
   switch (filtre) {
     case "all":
+    // Filtré après la lecture : le reste à payer se calcule.
+    case "owing":
+    case "removed":
       return {};
     case "active":
       return { abonnements: { some: actif } };
@@ -43,31 +48,38 @@ function condition(restaurantId: string, filtre: Filtre): Prisma.UtilisateurWher
 
 /** Page de la liste des abonnés d'un restaurant. */
 export async function listerAbonnes(restaurantId: string, { filtre, recherche, page }: { filtre: Filtre; recherche: string; page: number }) {
-  const membres = { some: { restaurantId, role: Role.CLIENT, actif: true } };
-  const [tous, nbActifs] = await Promise.all([
+  const membres = { some: { restaurantId, role: Role.CLIENT, actif: filtre !== "removed" } };
+  const [tous, nbActifs, dettes] = await Promise.all([
     // Lecture légère de tous les noms : la recherche ignore les accents, ce que la base ne fait pas seule.
     db.utilisateur.findMany({ where: { membres, ...condition(restaurantId, filtre) }, select: { id: true, nom: true, telephone: true, telephone2: true } }),
-    db.utilisateur.count({ where: { membres, ...condition(restaurantId, "active") } }),
+    db.utilisateur.count({ where: { membres: clientsDe(restaurantId), ...condition(restaurantId, "active") } }),
+    lireDettes(restaurantId),
   ]);
 
-  const trouves = tous.filter((c) => correspond(c, recherche)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  const trouves = tous.filter((c) => (filtre !== "owing" || dettes.has(c.id)) && correspond(c, recherche)).sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   const nbPages = Math.max(1, Math.ceil(trouves.length / PAR_PAGE));
   const pageReelle = Math.min(Math.max(1, page), nbPages);
   const visibles = trouves.slice((pageReelle - 1) * PAR_PAGE, pageReelle * PAR_PAGE);
 
-  const abonnements = await db.abonnement.findMany({
-    where: { restaurantId, clientId: { in: visibles.map((c) => c.id) } },
-    select: { id: true, clientId: true, nomFormule: true, nombreRepas: true, repasRestants: true, statut: true, dateDebut: true, dateFin: true },
-  });
+  const ids = visibles.map((c) => c.id);
+  const [abonnements, photos] = await Promise.all([
+    db.abonnement.findMany({
+      where: { restaurantId, clientId: { in: ids } },
+      select: { id: true, clientId: true, nomFormule: true, nombreRepas: true, repasRestants: true, statut: true, dateDebut: true, dateFin: true },
+    }),
+    lirePhotosClients(restaurantId, ids),
+  ]);
 
   return {
     nbActifs,
     total: trouves.length,
+    /** FCFA encore dus par les clients trouvés, toutes pages confondues. */
+    du: trouves.reduce((n, c) => n + (dettes.get(c.id) ?? 0), 0),
     page: pageReelle,
     nbPages,
     lignes: visibles.map((client) => {
       const courant = abonnementCourant(abonnements.filter((a) => a.clientId === client.id));
-      return { ...client, abonnement: courant && { ...courant, statut: statutReel(courant), expireBientot: courant.dateFin <= ajouterJours(aujourdhui(), JOURS_EXPIRE_BIENTOT) } };
+      return { ...client, du: dettes.get(client.id) ?? 0, photo: photos.get(client.id) ?? null, abonnement: courant && { ...courant, statut: statutReel(courant), expireBientot: courant.dateFin <= ajouterJours(aujourdhui(), JOURS_EXPIRE_BIENTOT) } };
     }),
   };
 }

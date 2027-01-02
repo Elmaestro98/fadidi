@@ -19,6 +19,8 @@ type ResultatScanProps = {
   detail: string;
   /** Ligne d'appoint : « 11 repas restants », « Expiré le 3 janvier »… */
   complement?: string;
+  /** Photo de la personne, au-dessus de l'icône. */
+  illustration?: React.ReactNode;
   /** Vibration du téléphone à l'affichage (désactivée dans le catalogue). */
   vibrer?: boolean;
 };
@@ -28,7 +30,7 @@ type ResultatScanProps = {
  * un mot, et une vibration différente. Ce sont les seuls endroits où le vert validation
  * et le rouge refus couvrent l'écran.
  */
-export function ResultatScan({ statut, detail, complement, vibrer = true }: ResultatScanProps) {
+export function ResultatScan({ statut, detail, complement, illustration, vibrer = true }: ResultatScanProps) {
   const t = useTranslations("ui.scan");
   const { classes, Icone, vibration } = STATUTS[statut];
   return (
@@ -38,7 +40,8 @@ export function ResultatScan({ statut, detail, complement, vibrer = true }: Resu
       className={`flex min-h-80 flex-col items-center justify-center gap-4 rounded-bloc p-6 text-center ${classes}`}
     >
       {vibrer && <Vibration motif={vibration} />}
-      <Icone aria-hidden size={96} strokeWidth={2.25} />
+      {illustration}
+      <Icone aria-hidden size={illustration ? 56 : 96} strokeWidth={2.25} />
       <p className="font-titre text-titre font-semibold">{t(statut)}</p>
       <p className="text-sous-titre font-semibold">{detail}</p>
       {complement && <p className="text-corps opacity-90">{complement}</p>}

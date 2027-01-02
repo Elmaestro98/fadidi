@@ -1,5 +1,6 @@
 import "server-only";
 import { StatutFermeture } from "@prisma/client";
+import { resteAPayer } from "@/lib/abonnements/reste";
 import { statutReel } from "@/lib/abonnements/statut";
 import { ajouterJours, aujourdhui } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -21,9 +22,12 @@ export async function lireAccueil(clientId: string, restaurantId: string) {
       select: {
         id: true,
         nomFormule: true,
+        prixFcfa: true,
+        paiements: { where: { restaurantId }, select: { nature: true, montantFcfa: true } },
         nombreRepas: true,
         repasRestants: true,
         maxParJour: true,
+        creneaux: true,
         statut: true,
         dateDebut: true,
         dateFin: true,
@@ -40,8 +44,9 @@ export async function lireAccueil(clientId: string, restaurantId: string) {
   ]);
 
   const lignes = abonnements
-    .map(({ prolongations, repas, ...a }) => ({
+    .map(({ prolongations, repas, paiements, ...a }) => ({
       ...a,
+      reste: resteAPayer(a, paiements),
       statut: statutReel(a, auj),
       repasDuJour: repas.length,
       // Net : l'annulation d'une fermeture ajoute une ligne négative au lieu d'effacer la première.

@@ -71,12 +71,14 @@ type Vente = {
   clientId: string;
   formuleId: string;
   moyen: MoyenPaiement;
+  /** FCFA reçus maintenant, entre 0 et le prix ; absent : tout est payé. */
+  recu?: number;
   reference: string | null;
   /** « lendemain » : après la fin de l'abonnement en cours ; sans abonnement en cours, aujourd'hui. */
   debut: "lendemain" | "aujourdhui";
 };
 
-export type ResultatVente = { ok: true; id: string } | { ok: false; raison: "formuleRetiree" | "offre" };
+export type ResultatVente = { ok: true; id: string } | { ok: false; raison: "formuleRetiree" | "offre" | "montantRecu" };
 
 /**
  * Enregistre un abonnement et son paiement en une seule transaction (F-42). Renvoie l'identifiant de
@@ -102,6 +104,8 @@ export async function enregistrerVente(vente: Vente): Promise<ResultatVente> {
       await verrouillerDates(tx, restaurantId);
       const formule = await tx.formule.findFirst({ where: { id: formuleId, restaurantId, archiveeLe: null } });
       if (!formule) return { ok: false, raison: "formuleRetiree" };
+      const recu = vente.recu ?? formule.prixFcfa;
+      if (recu < 0 || recu > formule.prixFcfa) return { ok: false, raison: "montantRecu" };
       // Dans la transaction : deux ventes au même instant ne dépassent pas la limite de l'offre.
       if (!(await offrePermetVente(restaurantId, clientId, tx))) return { ok: false, raison: "offre" };
 
@@ -130,10 +134,10 @@ export async function enregistrerVente(vente: Vente): Promise<ResultatVente> {
         },
       });
 
-      // Une formule offerte (0 FCFA) n'a pas de paiement : la base refuse les montants nuls.
-      if (formule.prixFcfa > 0) {
+      // Formule offerte, ou client qui paiera plus tard : pas de ligne, la base refuse les montants nuls.
+      if (recu > 0) {
         await tx.paiement.create({
-          data: { restaurantId, abonnementId: id, montantFcfa: formule.prixFcfa, moyen, reference, encaisseParId: vendeurId },
+          data: { restaurantId, abonnementId: id, montantFcfa: recu, moyen, reference, encaisseParId: vendeurId },
         });
       }
 
@@ -153,7 +157,7 @@ export async function enregistrerVente(vente: Vente): Promise<ResultatVente> {
           auteurId: vendeurId,
           action: "abonnement.vendu",
           cible: `Abonnement:${id}`,
-          apres: { clientId, formuleId, formule: formule.nom, version: formule.version, prixFcfa: formule.prixFcfa, moyen, dateDebut: debut.toISOString().slice(0, 10), dateFin: dateFin.toISOString().slice(0, 10) },
+          apres: { clientId, formuleId, formule: formule.nom, version: formule.version, prixFcfa: formule.prixFcfa, recuFcfa: recu, moyen, dateDebut: debut.toISOString().slice(0, 10), dateFin: dateFin.toISOString().slice(0, 10) },
         },
         tx,
       );

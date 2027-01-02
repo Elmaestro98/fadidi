@@ -4,11 +4,11 @@
  *
  *   npm run acces -- restaurant "Chez Fatou"
  *   npm run acces -- role <email> <GERANT|SERVEUR|CUISINE> [slug-du-restaurant]
- *   npm run acces -- super-admin <email>
  *   npm run acces -- client "<nom>" "<téléphone>" [slug-du-restaurant]
  *   npm run acces -- jeton "<téléphone>" [slug-du-restaurant]
  *
- * « role » et « super-admin » visent une personne qui s'est déjà connectée une fois (/sign-in).
+ * « role » vise une personne qui s'est déjà connectée une fois (/sign-in). Les super-admins se règlent dans
+ * la variable SUPER_ADMIN_EMAILS.
  * Chaque action est inscrite au journal d'audit. Refuse de tourner avec une clé Clerk de production.
  */
 import { getClerk } from "@/lib/clerk";
@@ -91,18 +91,6 @@ async function attribuerRole(email: string, roleSaisi: string, slug?: string) {
   console.log(`${utilisateur.nom || email} est maintenant ${role} chez ${restaurant.nom}.`);
 }
 
-async function nommerSuperAdmin(email: string) {
-  const utilisateur = await trouverParEmail(email);
-  await db.$transaction(async (tx) => {
-    await tx.utilisateur.update({ where: { id: utilisateur.id }, data: { estSuperAdmin: true } });
-    await journaliser(
-      { restaurantId: null, auteurId: null, action: "superadmin.nomme", cible: `Utilisateur:${utilisateur.id}`, avant: { estSuperAdmin: utilisateur.estSuperAdmin }, apres: { estSuperAdmin: true } },
-      tx,
-    );
-  });
-  console.log(`${utilisateur.nom || email} a maintenant accès à l'espace super-admin.`);
-}
-
 async function afficherJeton(utilisateurId: string, restaurantId: string) {
   const jeton = await creerJetonConnexion({ utilisateurId, restaurantId, canal: CanalConnexion.QR_COMPTOIR, creeParId: null });
   const heure = jeton.expireLe.toLocaleTimeString("fr-FR", { timeZone: "Africa/Dakar", hour: "2-digit", minute: "2-digit" });
@@ -127,14 +115,13 @@ const [commande, ...args] = process.argv.slice(2);
 const commandes: Record<string, () => Promise<void>> = {
   restaurant: () => creerRestaurant(args[0]),
   role: () => attribuerRole(args[0], args[1], args[2]),
-  "super-admin": () => nommerSuperAdmin(args[0]),
   client: () => creerClient(args[0], args[1], args[2]),
   jeton: () => nouveauJeton(args[0], args[1]),
 };
 
 const action = commande ? commandes[commande] : undefined;
 if (!action) {
-  console.log("Commandes : restaurant, role, super-admin, client, jeton (voir l'en-tête de scripts/acces.ts).");
+  console.log("Commandes : restaurant, role, client, jeton (voir l'en-tête de scripts/acces.ts).");
   process.exit(1);
 }
 

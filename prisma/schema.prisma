@@ -1,6 +1,6 @@
 // Schéma Prisma de Fadidi (cahier des charges, section 10).
 // Lot 2 : connexion et rôles. Lot 3 : tables métier de la V1 (formules, abonnements, repas, argent, fermetures).
-// Les tables V1.5 et suivantes (UsageIA, MenuDuJour, PeriodeSpeciale, commandes…) viendront avec leur version.
+// Les tables V1.5 et suivantes (UsageIA, PeriodeSpeciale, commandes…) viendront avec leur version.
 // Règles : toute table métier porte un restaurantId ; aucune suppression réelle (voir CLAUDE.md).
 
 generator client {
@@ -16,6 +16,17 @@ datasource db {
 }
 
 /// Rôle d'un utilisateur dans un restaurant. Le super-admin n'est pas un rôle de restaurant (voir Utilisateur.estSuperAdmin).
+enum TypeAlerte {
+  /// Repas et encaissements du jour, le soir. Montre de l'argent : à activer soi-même.
+  BILAN
+  /// Abonnements qui finissent dans trois jours, le matin.
+  ABONNEMENTS
+  /// Menu du jour pas encore prêt, le matin.
+  MENU
+  /// Trop de repas validés en peu de temps, tout de suite.
+  RYTHME
+}
+
 enum Role {
   CLIENT
   SERVEUR
@@ -42,21 +53,33 @@ enum CanalConnexion {
 }
 
 model Restaurant {
-  id         String           @id @default(cuid())
-  nom        String
-  slug       String           @unique
-  logoUrl    String?
-  adresse    String?
+  id               String           @id @default(cuid())
+  nom              String
+  slug             String           @unique
+  logoUrl          String?
+  adresse          String?
   /// Horaires d'ouverture par jour et créneau (format défini au lot 4).
-  horaires   Json?
+  horaires         Json?
   /// Couleurs du restaurant, réservées aux visuels du menu du jour (F-47, F-52).
-  couleurs   Json?
-  offre      OffreSaas        @default(STARTER)
-  statut     StatutRestaurant @default(ACTIF)
+  couleurs         Json?
+  /// Heure limite pour choisir un plat, par service (voir lib/menu/choix.ts). Vide : heures proposées.
+  limitesChoix     Json?
+  offre            OffreSaas        @default(STARTER)
+  statut           StatutRestaurant @default(ACTIF)
+  /// Dernier jour inclus de la période d'essai offerte par Fadidi (voir lib/admin/facturation.ts).
+  essaiJusquau     DateTime?        @db.Date
+  /// Numéro WhatsApp montré au public sur la page du restaurant. Format international (+221…).
+  whatsapp         String?
+  /// Page /r/<slug> visible de tous : le gérant la met en ligne lui-même.
+  pagePublique     Boolean          @default(false)
+  /// Personne à joindre, pour le super-admin seulement. Sans lien avec les comptes de connexion.
+  contactNom       String?
+  /// Format international (+221…).
+  contactTelephone String?
   /// Organisation Clerk qui regroupe l'équipe (gérant, serveurs, cuisine). Les clients n'en font pas partie.
-  clerkOrgId String           @unique
-  createdAt  DateTime         @default(now())
-  updatedAt  DateTime         @updatedAt
+  clerkOrgId       String           @unique
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
   membres       Membre[]
   jetons        JetonConnexion[]
@@ -69,6 +92,33 @@ model Restaurant {
   fermetures    Fermeture[]
   prolongations Prolongation[]
   stats         StatJournaliere[]
+  plats         Plat[]
+  menus         MenuDuJour[]
+  platsDesMenus PlatDuMenu[]
+  choixPlats    ChoixPlat[]
+  paiementsSaas PaiementSaas[]
+  notes         NoteRestaurant[]
+  periodes      PeriodeSpeciale[]
+  visites       VisitePage[]
+}
+
+enum SourceVisite {
+  /// Lien copié ou envoyé.
+  LIEN
+  /// QR code ou lien d'une image du menu (F-52).
+  IMAGE
+}
+
+/// Visites de la page publique, comptées par jour. Aucune donnée sur les visiteurs.
+model VisitePage {
+  restaurantId String
+  jour         DateTime     @db.Date
+  source       SourceVisite
+  nombre       Int          @default(0)
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id])
+
+  @@id([restaurantId, jour, source])
 }
 
 model Utilisateur {
@@ -91,30 +141,39 @@ model Utilisateur {
   jetonsCrees JetonConnexion[] @relation("JetonsCreesPar")
   journal     JournalAudit[]
 
-  abonnements        Abonnement[]     @relation("AbonnementsDuClient")
-  abonnementsVendus  Abonnement[]     @relation("AbonnementsVendusPar")
-  abonnementsAnnules Abonnement[]     @relation("AbonnementsAnnulesPar")
-  repas              Repas[]          @relation("RepasDuClient")
-  repasServis        Repas[]          @relation("RepasServisPar")
-  corrections        Correction[]
-  paiementsEncaisses Paiement[]
-  appareils          AppareilClient[] @relation("AppareilsDuClient")
-  appareilsRevoques  AppareilClient[] @relation("AppareilsRevoquesPar")
-  abonnementsPush    AbonnementPush[]
-  fermeturesSaisies  Fermeture[]      @relation("FermeturesSaisiesPar")
-  fermeturesAnnulees Fermeture[]      @relation("FermeturesAnnuleesPar")
+  abonnements          Abonnement[]      @relation("AbonnementsDuClient")
+  abonnementsVendus    Abonnement[]      @relation("AbonnementsVendusPar")
+  abonnementsAnnules   Abonnement[]      @relation("AbonnementsAnnulesPar")
+  repas                Repas[]           @relation("RepasDuClient")
+  repasServis          Repas[]           @relation("RepasServisPar")
+  corrections          Correction[]
+  paiementsEncaisses   Paiement[]
+  appareils            AppareilClient[]  @relation("AppareilsDuClient")
+  appareilsRevoques    AppareilClient[]  @relation("AppareilsRevoquesPar")
+  abonnementsPush      AbonnementPush[]
+  choixPlats           ChoixPlat[]
+  paiementsSaasSaisis  PaiementSaas[]    @relation("PaiementsSaasSaisisPar")
+  paiementsSaasAnnules PaiementSaas[]    @relation("PaiementsSaasAnnulesPar")
+  notesRestaurants     NoteRestaurant[]
+  periodesSaisies      PeriodeSpeciale[]
+  fermeturesSaisies    Fermeture[]       @relation("FermeturesSaisiesPar")
+  fermeturesAnnulees   Fermeture[]       @relation("FermeturesAnnuleesPar")
 }
 
 /// Lien entre un utilisateur et un restaurant, avec son rôle. Source de vérité des droits (règle absolue 2).
 model Membre {
-  id            String   @id @default(cuid())
+  id            String       @id @default(cuid())
   utilisateurId String
   restaurantId  String
   role          Role
   /// Accès retiré : on passe à false, on ne supprime jamais la ligne.
-  actif         Boolean  @default(true)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  actif         Boolean      @default(true)
+  /// Notifications que ce gérant veut recevoir pour CE restaurant. Sans effet pour les autres rôles.
+  alertes       TypeAlerte[] @default([ABONNEMENTS, MENU, RYTHME])
+  /// Photo du client prise par CE restaurant, montrée au scan (voir lib/abonnements/photo-client.ts).
+  photoCle      String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
 
   utilisateur Utilisateur @relation(fields: [utilisateurId], references: [id])
   restaurant  Restaurant  @relation(fields: [restaurantId], references: [id])
@@ -178,7 +237,7 @@ enum TypeFormule {
   DUREE
 }
 
-/// Créneau de service. NDOGOU (rupture du jeûne) arrive avec le mode Ramadan (V1.5).
+/// Créneau de service. Pendant le Ramadan, un repas de midi se prend aussi le soir (lib/ramadan/regles.ts).
 enum Creneau {
   MIDI
   SOIR
@@ -293,6 +352,8 @@ model Abonnement {
   repasRestants Int?
   statut        StatutAbonnement @default(ACTIF)
 
+  /// Commencé avant Fadidi et recopié du cahier : ne compte pas comme une vente.
+  repris          Boolean   @default(false)
   venduParId      String
   annuleLe        DateTime?
   annuleParId     String?
@@ -492,4 +553,149 @@ model Prolongation {
   @@index([restaurantId, createdAt])
   @@index([abonnementId])
   @@index([fermetureId])
+}
+
+/// Plat du restaurant (F-49).
+model Plat {
+  id           String    @id @default(cuid())
+  restaurantId String
+  nom          String
+  description  String?
+  /// Nom du fichier rangé chez Cloudflare R2 (voir lib/photos). Vide sans photo.
+  photoCle     String?
+  /// Retiré de la liste : les anciens menus gardent le plat.
+  archiveLe    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id])
+  menus      PlatDuMenu[]
+
+  @@index([restaurantId, archiveLe])
+}
+
+/// Menu d'un jour et d'un service. Sans plat, c'est comme s'il n'existait pas.
+model MenuDuJour {
+  id           String    @id @default(cuid())
+  restaurantId String
+  jour         DateTime  @db.Date
+  creneau      Creneau
+  /// Abonnés prévenus par une notification : une seule fois par service.
+  annonceLe    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id])
+  plats      PlatDuMenu[]
+  choix      ChoixPlat[]
+
+  @@unique([restaurantId, jour, creneau])
+}
+
+/// Un plat proposé dans un menu.
+model PlatDuMenu {
+  id           String  @id @default(cuid())
+  restaurantId String
+  menuId       String
+  platId       String
+  /// Plus disponible pour ce service.
+  epuise       Boolean @default(false)
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  menu       MenuDuJour  @relation(fields: [menuId], references: [id])
+  plat       Plat        @relation(fields: [platId], references: [id])
+  choix      ChoixPlat[]
+
+  @@unique([menuId, platId])
+  @@index([restaurantId])
+}
+
+/// Plat choisi par un client pour un service. Une simple intention : elle ne décompte rien, seul le scan le fait.
+model ChoixPlat {
+  id           String   @id @default(cuid())
+  restaurantId String
+  clientId     String
+  menuId       String
+  platDuMenuId String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  client     Utilisateur @relation(fields: [clientId], references: [id])
+  menu       MenuDuJour  @relation(fields: [menuId], references: [id])
+  /// Plat retiré du menu : le choix part avec lui.
+  platDuMenu PlatDuMenu  @relation(fields: [platDuMenuId], references: [id], onDelete: Cascade)
+
+  @@unique([menuId, clientId])
+  @@index([platDuMenuId])
+  @@index([restaurantId, clientId])
+}
+
+/// Paiement d'un restaurant à Fadidi, noté à la main par le super-admin. Jamais supprimé : annulé avec un motif.
+model PaiementSaas {
+  id              String        @id @default(cuid())
+  restaurantId    String
+  /// Offre au moment du paiement.
+  offre           OffreSaas
+  montantFcfa     Int
+  moyen           MoyenPaiement
+  reference       String?
+  recuLe          DateTime      @db.Date
+  /// Période payée, jours inclus.
+  debut           DateTime      @db.Date
+  fin             DateTime      @db.Date
+  saisiParId      String
+  annuleLe        DateTime?
+  annuleParId     String?
+  motifAnnulation String?
+  createdAt       DateTime      @default(now())
+
+  restaurant Restaurant   @relation(fields: [restaurantId], references: [id])
+  saisiPar   Utilisateur  @relation("PaiementsSaasSaisisPar", fields: [saisiParId], references: [id])
+  annulePar  Utilisateur? @relation("PaiementsSaasAnnulesPar", fields: [annuleParId], references: [id])
+
+  @@index([restaurantId, fin])
+  @@index([recuLe])
+}
+
+/// Note privée du super-admin sur un restaurant. Le restaurant ne la voit jamais.
+model NoteRestaurant {
+  id           String    @id @default(cuid())
+  restaurantId String
+  texte        String
+  /// Jour où il faut rappeler le restaurant.
+  rappelLe     DateTime? @db.Date
+  regleeLe     DateTime?
+  auteurId     String
+  createdAt    DateTime  @default(now())
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  auteur     Utilisateur @relation(fields: [auteurId], references: [id])
+
+  @@index([restaurantId, createdAt])
+}
+
+enum TypePeriode {
+  RAMADAN
+}
+
+/// Période où les horaires changent (F-53) : le repas de midi se prend aussi le soir. Les horaires habituels reviennent seuls après dateFin.
+model PeriodeSpeciale {
+  id           String      @id @default(cuid())
+  restaurantId String
+  type         TypePeriode
+  dateDebut    DateTime    @db.Date
+  /// Dernier jour inclus.
+  dateFin      DateTime    @db.Date
+  /// Heures du midi et du soir (format dans lib/ramadan/regles.ts).
+  horaires     Json
+  saisieParId  String
+  annuleeLe    DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  saisiePar  Utilisateur @relation(fields: [saisieParId], references: [id])
+
+  @@index([restaurantId, dateFin])
 }

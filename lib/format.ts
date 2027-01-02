@@ -77,6 +77,13 @@ export function formaterJourCourt(date: Date): string {
   return jourCourt.format(date);
 }
 
+const jourBref = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", weekday: "short", day: "numeric" });
+
+/** Boutons d'une semaine : « sam. 2 ». */
+export function formaterJourBref(date: Date): string {
+  return jourBref.format(date);
+}
+
 const dateChiffres = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Dakar", day: "2-digit", month: "2-digit", year: "numeric" });
 
 /** Date en chiffres, pour les tableaux serrés des exports : « 26/12/2026 ». */

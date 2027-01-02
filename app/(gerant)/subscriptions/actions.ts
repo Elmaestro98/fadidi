@@ -36,7 +36,7 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
     const erreurs: Record<string, string> = {};
     for (const issue of lecture.error.issues) {
       const champ = issue.path[0];
-      if (champ === "nom" || champ === "telephone" || champ === "formuleId" || champ === "moyen" || champ === "reference") {
+      if (champ === "nom" || champ === "telephone" || champ === "formuleId" || champ === "moyen" || champ === "reference" || champ === "montantRecu") {
         erreurs[champ] ??= t(`erreurs.${champ}`);
       }
     }
@@ -45,8 +45,9 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
   const vente = lecture.data;
 
   // Vérifiée avant de créer un compte : une formule retirée ne doit pas laisser de client sans abonnement.
-  const enVente = await db.formule.count({ where: { id: vente.formuleId, restaurantId: restaurant.id, archiveeLe: null } });
-  if (enVente === 0) return { message: t("erreurs.formuleRetiree") };
+  const enVente = await db.formule.findFirst({ where: { id: vente.formuleId, restaurantId: restaurant.id, archiveeLe: null }, select: { prixFcfa: true } });
+  if (enVente && (vente.montantRecu ?? 0) > enVente.prixFcfa) return { message: t("erreurs.general"), erreurs: { montantRecu: t("erreurs.montantRecu") } };
+  if (!enVente) return { message: t("erreurs.formuleRetiree") };
 
   // Numéro déjà connu sous un autre nom : sans doute une faute de frappe, le gérant doit confirmer.
   const existant = await db.utilisateur.findFirst({
@@ -90,6 +91,7 @@ export async function vendre(cle: string, _etat: EtatVente, donnees: FormData): 
     clientId,
     formuleId: vente.formuleId,
     moyen: vente.moyen,
+    recu: vente.montantRecu,
     debut: vente.debut,
     reference: vente.moyen === "ESPECES" ? null : vente.reference,
   });

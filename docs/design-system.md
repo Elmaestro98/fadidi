@@ -15,7 +15,7 @@ Le lint refuse toute couleur en dur dans `app/` et `components/` (hexadécimal, 
 | Ambiance | Thème | Où |
 |---|---|---|
 | claire | `fadidi` (défaut) | client, gérant, super-admin |
-| marque | `fadidi-marque` | accueil, connexion par QR |
+| marque | `fadidi-marque` | accueil, connexion par QR, bandeau de l'accueil client |
 | nuit | `fadidi-nuit` | scanner, cuisine |
 
 `<Ambiance nom="nuit">` applique une ambiance à une zone ; tous les composants à l'intérieur s'adaptent. Sur fond vert, l'action principale devient ambre.
@@ -71,7 +71,12 @@ Espacements sur la grille de 4 px de Tailwind : 4 (icône–texte), 8 (élément
 | `Badge` | neutre, ambre, succès, erreur |
 | `JetonsRepas` | un rond par repas, plein s'il reste à prendre (accueil client) ; 40 au plus |
 | `Selection` | liste déroulante avec libellé, même forme que `Champ` |
-| `Pastille` | initiales d'une personne : neutre, ambre ; normale ou grande |
+| `ZoneTexte` | texte de plusieurs lignes, même forme que `Champ` |
+| `Fenetre` | question ou petit formulaire par-dessus la page : en bas sur téléphone, au centre sur ordinateur ; `large` pour une grille de photos |
+| `Pastille` | photo ou initiales d'une personne : neutre, ambre ; normale, grande ou géante (scan) |
+| `Onglets` | pilules qui défilent, un contenu par onglet, sans réseau (jours du menu) ; coche facultative |
+| `CartePlat` | un plat partout où il s'affiche : photo d'un bord à l'autre, états sur la photo, nom, description, boutons |
+| `PhotoPlat` | photo d'un plat : vignette, carte 4/3 ou affiche 3/2, grise si épuisé ; une icône sans photo |
 | `CompteurRepas` | chiffre des repas restants et barre de progression |
 | `ResultatScan` | plein bloc vert ou rouge, icône, un mot, vibration |
 | `Message` | bandeau info, succès, erreur |
