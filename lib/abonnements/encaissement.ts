@@ -22,6 +22,15 @@ export async function lireDettes(restaurantId: string): Promise<Map<string, numb
   return new Map(lignes.map((l) => [l.clientId, l.reste]));
 }
 
+/** Ce client doit-il encore de l'argent à ce restaurant ? Pour le rappel affiché au serveur. */
+export async function doitEncore(restaurantId: string, clientId: string): Promise<boolean> {
+  const abonnements = await db.abonnement.findMany({
+    where: { restaurantId, clientId, statut: { not: StatutAbonnement.ANNULE } },
+    select: { prixFcfa: true, statut: true, paiements: { where: { restaurantId }, select: { nature: true, montantFcfa: true } } },
+  });
+  return abonnements.some((a) => resteAPayer(a, a.paiements) > 0);
+}
+
 type Versement = { cle: string; restaurantId: string; auteurId: string; abonnementId: string; montant: number; moyen: MoyenPaiement; reference: string | null };
 
 /** Note un versement sur un abonnement pas entièrement payé. « trop » : plus que ce que le client doit. */

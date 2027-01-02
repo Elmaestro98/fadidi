@@ -935,7 +935,8 @@
       "dejaVu": "Attention : ce client a déjà un scan en attente, fait à {heure}."
     },
     "platChoisi": "Plat choisi",
-    "sansPhoto": "Pas de photo : vérifiez son nom"
+    "sansPhoto": "Pas de photo : vérifiez son nom",
+    "rappelPaiement": "À voir avec le gérant après le repas"
   },
   "rechercheServeur": {
     "titre": "Chercher un client",

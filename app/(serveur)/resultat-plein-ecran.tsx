@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Info } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Pastille } from "@/components/ui/pastille";
 import { ResultatScan } from "@/components/ui/resultat-scan";
@@ -34,6 +35,12 @@ export function ResultatPleinEcran({ resultat, suivant, onSuivant }: { resultat:
                 </>
               )}
             </p>
+            {resultat.doit && (
+              <p className="flex items-center justify-center gap-2 text-center text-corps">
+                <Info aria-hidden size={18} className="shrink-0" />
+                {t("rappelPaiement")}
+              </p>
+            )}
           </>
         ) : "erreur" in resultat ? (
           <ResultatScan statut="refuse" detail={t(`erreurs.${resultat.erreur}`)} complement={t(`erreurs.${resultat.erreur}Suite`)} />

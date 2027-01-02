@@ -78,7 +78,7 @@ test("un restaurant ne voit ni ne modifie les données d'un autre", { timeout: 1
         const { ajouterVisite, lireRestaurantPublic, lireVisites, lireVitrine } = await import("@/lib/public/restaurant");
         const { compterFinsProches, lireBilan, lireMenusManquants } = await import("@/lib/notifications/gerants");
         const { lireDestinataires } = await import("@/lib/notifications/menu");
-        const { encaisserReste, lireDettes } = await import("@/lib/abonnements/encaissement");
+        const { doitEncore, encaisserReste, lireDettes } = await import("@/lib/abonnements/encaissement");
         const { lireReprises, reprendreAbonnement } = await import("@/lib/abonnements/reprise");
         const { lireRappels } = await import("@/lib/notifications/rappels");
         const { retirerAcces } = await import("@/lib/personnel/service");
@@ -339,6 +339,8 @@ test("un restaurant ne voit ni ne modifie les données d'un autre", { timeout: 1
           // Reste à payer : 12 000, visible et encaissable par B seulement.
           assert.equal((await lireDettes(b.id)).get(client.id), 12_000);
           assert.equal((await lireDettes(a.id)).has(client.id), false);
+          assert.equal(await doitEncore(b.id, client.id), true);
+          assert.equal(await doitEncore(a.id, client.id), false, "la dette chez B ne se voit pas chez A");
           const versement = { cle: randomUUID(), restaurantId: b.id, auteurId: gerantB.id, abonnementId: cle, montant: 5_000, moyen: "WAVE" as const, reference: null };
           assert.equal(await encaisserReste({ ...versement, restaurantId: a.id, auteurId: gerantA.id }), "impossible");
           assert.equal(await encaisserReste({ ...versement, montant: 12_001 }), "trop");

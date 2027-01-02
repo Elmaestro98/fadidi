@@ -1,5 +1,6 @@
 import "server-only";
 import { Prisma, StatutAbonnement, StatutFermeture, type Creneau, type ModeRepas, type Restaurant } from "@prisma/client";
+import { doitEncore } from "@/lib/abonnements/encaissement";
 import { lirePhotoClient } from "@/lib/abonnements/photo-client";
 import { journaliser } from "@/lib/audit";
 import { ajouterJours, aujourdhui, jour } from "@/lib/dates";
@@ -76,9 +77,10 @@ export async function validerRepas(demande: Demande): Promise<ReponseScan> {
   const periode = lirePeriodeDuJour(restaurant.id, jourJ);
   const service = periode.then((p) => creneauCourant(p?.horaires ?? lireHoraires(restaurant.horaires), maintenant));
 
-  // Lus en parallèle pour ne pas ralentir le scan ; en cas d'échec, le repas est validé sans le plat ni la photo.
+  // Lus en parallèle pour ne pas ralentir le scan ; en cas d'échec, le repas est validé sans le plat, la photo ni le rappel.
   const choix = lireChoixDuJour(restaurant.id, client.id, jourJ).catch(() => []);
   const photo = lirePhotoClient(restaurant.id, client.id).catch(() => null);
+  const doit = doitEncore(restaurant.id, client.id).catch(() => false);
 
   // Deux essais : si un autre scan a pris le dernier repas entre la lecture et le décompte, on relit.
   for (let essai = 0; essai < 2; essai++) {
@@ -90,7 +92,7 @@ export async function validerRepas(demande: Demande): Promise<ReponseScan> {
       const fait = await decompter(demande, decision.abonnement, decision.avancer, creneau, jourJ);
       if (fait) {
         const plat = (await periode) ? platAServir(await choix, situation.servis, creneau) : ((await choix).find((c) => c.creneau === creneau)?.plat ?? null);
-        return { ok: true, repasId: fait.repasId, nom: client.nom, formule: decision.abonnement.nomFormule, restants: fait.restants, total: decision.abonnement.nombreRepas, plat, photo: await photo };
+        return { ok: true, repasId: fait.repasId, nom: client.nom, formule: decision.abonnement.nomFormule, restants: fait.restants, total: decision.abonnement.nombreRepas, plat, photo: await photo, doit: await doit };
       }
     } catch (erreur) {
       if (erreur instanceof MaximumAtteint) return { ok: false, motif: "maxParJour", nom: client.nom };
