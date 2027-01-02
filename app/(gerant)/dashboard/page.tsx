@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Ban, BellRing, CalendarClock, CalendarDays, ChartPie, ChevronRight, Clock, HandCoins, HandPlatter, History, Hourglass, Search, ShieldCheck, Smartphone, TrendingDown, TrendingUp, TriangleAlert, Users, Wallet } from "lucide-react";
+import { Ban, BellRing, CalendarClock, CalendarDays, ChartPie, ChevronRight, Clock, HandCoins, HandPlatter, MessageCircle, History, Hourglass, Search, ShieldCheck, Smartphone, TrendingDown, TrendingUp, TriangleAlert, Users, Wallet } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { lireDettes } from "@/lib/abonnements/encaissement";
+import { lireDemandesLien } from "@/lib/auth/demandes-lien";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { aujourdhui } from "@/lib/dates";
 import { formaterDecimal, formaterFcfa, formaterHeure, formaterJour, formaterJourSemaine, formaterMois, formaterNombre } from "@/lib/format";
@@ -16,6 +17,7 @@ import { Anneau, Barres } from "@/components/ui/graphiques";
 import { Pastille } from "@/components/ui/pastille";
 import { TitreSection } from "@/components/ui/titre-section";
 import { Activite } from "./activite";
+import { ListeDemandes } from "../liste-demandes";
 import { Actualiser } from "./actualiser";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -44,6 +46,7 @@ export default async function TableauDeBordPage() {
   const version = await lireVersion(restaurant.clerkOrgId);
   const d = await lireTableau(restaurant.id);
   const dettes = [...(await lireDettes(restaurant.id)).values()];
+  const demandes = await lireDemandesLien(restaurant.id);
   const auj = aujourdhui();
 
   const moyens = MOYENS.filter(([m]) => d.paiements.parMoyen.has(m)).map(([m, classe, fill]) => {
@@ -81,6 +84,13 @@ export default async function TableauDeBordPage() {
           </search>
         </div>
       </header>
+
+      {demandes.length > 0 && (
+        <Carte grande as="section" className="flex flex-col gap-2">
+          <TitreSection icone={<MessageCircle {...ICONE} />} titre={t("liens.titre", { n: demandes.length })} aide={t("liens.aide")} />
+          <ListeDemandes demandes={demandes} />
+        </Carte>
+      )}
 
       <div className="grid animate-apparaitre gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <CarteChiffre

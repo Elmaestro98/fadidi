@@ -9,9 +9,11 @@ import { aujourdhui } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { ecrireJour } from "@/lib/fermetures/validation";
 import { formaterDate } from "@/lib/format";
+import { formaterTelephone } from "@/lib/telephone";
 import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
 import { TitreSection } from "@/components/ui/titre-section";
+import { EnvoyerLien } from "../../envoyer-lien";
 import { FormulaireReprise } from "./formulaire-reprise";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -65,10 +67,15 @@ export default async function ReprisePage() {
                       : t("liste.detail", { formule: a.nomFormule, n: a.repasRestants, total: a.nombreRepas ?? 0, fin: formaterDate(a.dateFin) })}
                   </p>
                 </div>
-                <Bouton href={`/subscriptions/${a.id}/connect`} variante="discret">
-                  <QrCode aria-hidden size={20} />
-                  {t("liste.connecter")}
-                </Bouton>
+                <div className="flex flex-wrap gap-2">
+                  <Bouton href={`/subscriptions/${a.id}/connect`} variante="discret">
+                    <QrCode aria-hidden size={20} />
+                    {t("liste.connecter")}
+                  </Bouton>
+                  {a.client.telephone && (
+                    <EnvoyerLien clientId={a.client.id} nom={a.client.nom} telephone={formaterTelephone(a.client.telephone)} telephone2={a.client.telephone2 && formaterTelephone(a.client.telephone2)} />
+                  )}
+                </div>
               </li>
             ))}
           </ul>

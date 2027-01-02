@@ -141,7 +141,9 @@ Réglages validés au lot 2, sur l'offre gratuite (Hobby) :
 
 **Connexion par QR au comptoir** : jetons de connexion Clerk (sign-in tokens) créés côté serveur (`lib/auth/jetons.ts`), à usage unique, valables 10 minutes, consommés sur `/token` (stratégie `ticket`). Créer un nouveau jeton annule les précédents ; chaque jeton créé est inscrit au journal d'audit.
 
-Reporté : lien WhatsApp (F-13), code SMS de secours, double authentification du gérant (F-65, écart assumé sur l'offre gratuite, à revoir avant le pilote), webhook `/api/webhooks/clerk`.
+Lien WhatsApp (F-13) : codé, à tester. Le client demande son lien sur `/connect`, le gérant est prévenu et l'envoie avec son propre WhatsApp (message déjà écrit). Écart voulu avec le cahier 4.7 : pas d'envoi automatique, qui demande l'API payante de Meta.
+
+Reporté : envoi automatique par l'API WhatsApp, code SMS de secours, double authentification du gérant (F-65, écart assumé sur l'offre gratuite, à revoir avant le pilote), webhook `/api/webhooks/clerk`.
 
 ### Outil d'administration (développement)
 

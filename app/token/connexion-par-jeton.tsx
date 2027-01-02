@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, useClerk, useSignIn } from "@clerk/nextjs";
+import { Bouton } from "@/components/ui/bouton";
 import { effacerHorsLigne } from "@/lib/hors-ligne/effacer";
 
-type Textes = { enCours: string; invalide: string; invalideAide: string; absent: string };
+type Textes = { enCours: string; invalide: string; invalideAide: string; absent: string; recevoir: string };
 
 /**
  * Consomme le jeton de connexion (sign-in token Clerk, stratégie « ticket ») puis ouvre la session.
@@ -60,9 +61,10 @@ export function ConnexionParJeton({ textes }: { textes: Textes }) {
   if (!jeton) return <p role="alert">{textes.absent}</p>;
   if (echec) {
     return (
-      <div role="alert" className="flex max-w-sm flex-col gap-2">
+      <div role="alert" className="flex max-w-sm flex-col items-center gap-3">
         <p className="font-titre text-sous-titre font-semibold">{textes.invalide}</p>
         <p className="text-texte-doux">{textes.invalideAide}</p>
+        <Bouton href="/connect">{textes.recevoir}</Bouton>
       </div>
     );
   }

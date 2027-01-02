@@ -18,6 +18,7 @@ export default async function JetonPage() {
     invalide: t("jetonInvalide"),
     invalideAide: t("jetonInvalideAide"),
     absent: t("jetonAbsent"),
+    recevoir: t("recevoirLien"),
   };
   return (
     <Ambiance nom="marque" as="main" className="flex min-h-dvh flex-col items-center justify-center gap-8 p-6 text-center">

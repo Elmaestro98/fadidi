@@ -66,6 +66,16 @@ export async function peutEtreDansEquipe(utilisateurId: string, restaurantId: st
   return protege === null;
 }
 
+/** Restaurant qui a ouvert ce compte : le premier, encore actif, où la personne est inscrite. */
+export async function restaurantDuCompte(utilisateurId: string): Promise<string | null> {
+  const premier = await db.membre.findFirst({
+    where: { utilisateurId, actif: true, restaurant: { statut: "ACTIF" } },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    select: { restaurantId: true },
+  });
+  return premier?.restaurantId ?? null;
+}
+
 /**
  * Ce compte a-t-il été ouvert par un AUTRE restaurant ? Un QR de connexion ouvre tout le compte : sans cette
  * règle, un gérant pourrait vendre une formule à un client d'ailleurs, scanner le code lui-même et voir ses
@@ -73,12 +83,8 @@ export async function peutEtreDansEquipe(utilisateurId: string, restaurantId: st
  * plus : la personne n'est jamais bloquée par un restaurant qu'elle a quitté.
  */
 export async function compteOuvertAilleurs(utilisateurId: string, restaurantId: string): Promise<boolean> {
-  const premier = await db.membre.findFirst({
-    where: { utilisateurId, actif: true, restaurant: { statut: "ACTIF" } },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    select: { restaurantId: true },
-  });
-  return premier !== null && premier.restaurantId !== restaurantId;
+  const premier = await restaurantDuCompte(utilisateurId);
+  return premier !== null && premier !== restaurantId;
 }
 
 /**

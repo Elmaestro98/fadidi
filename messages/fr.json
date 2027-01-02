@@ -38,7 +38,8 @@
     "exports": "Exports",
     "reglages": "Réglages",
     "menu": "Menu",
-    "ramadan": "Ramadan"
+    "ramadan": "Ramadan",
+    "reconnexion": "Connect"
   },
   "navAdmin": {
     "label": "Menu du super-admin",
@@ -70,17 +71,20 @@
     "journal": "Journal des actions",
     "menu": "Menu du jour",
     "ramadan": "Mode Ramadan",
-    "reprise": "Reprendre le cahier"
+    "reprise": "Reprendre le cahier",
+    "reconnexion": "Reconnexion des clients"
   },
   "connexion": {
     "titre": "Connexion",
     "jetonEnCours": "Connexion en cours…",
-    "jetonInvalide": "Ce QR de connexion n'est plus valable.",
-    "jetonInvalideAide": "Il a peut-être déjà servi ou il a expiré. Demandez-en un nouveau au comptoir.",
+    "jetonInvalide": "Ce code ou ce lien n'est plus valable.",
+    "jetonInvalideAide": "Il a peut-être déjà servi ou il a expiré. Demandez-en un nouveau.",
     "jetonAbsent": "Ce lien de connexion est incomplet.",
     "choisirRestaurant": "Choisissez votre restaurant",
     "activation": "Ouverture de votre restaurant…",
-    "aucunRestaurant": "Votre accès à un restaurant n'est pas encore configuré. Contactez votre gérant."
+    "aucunRestaurant": "Votre accès à un restaurant n'est pas encore configuré. Contactez votre gérant.",
+    "vousEtesClient": "Vous êtes client d'un restaurant ?",
+    "recevoirLien": "Recevoir mon lien"
   },
   "accesRefuse": {
     "titre": "Accès refusé",
@@ -1055,7 +1059,12 @@
       "6": "sam.",
       "7": "dim."
     },
-    "resteARecevoir": "{n, plural, one {à recevoir de # client} other {à recevoir de # clients}}"
+    "resteARecevoir": "{n, plural, one {à recevoir de # client} other {à recevoir de # clients}}",
+    "liens": {
+      "titre": "{n, plural, one {# client attend son lien} other {# clients attendent leur lien}}",
+      "aide": "Ils ont changé de téléphone ou se sont déconnectés",
+      "quand": "Demandé le {quand}"
+    }
   },
   "exports": {
     "titre": "Exports",
@@ -2007,6 +2016,10 @@
       "plats": "{noms}{n, plural, =0 {} one { et # autre plat} other { et # autres plats}}.",
       "choisir": "Choisissez votre plat avant {heure}.",
       "choisirDemain": "Choisissez votre plat jusqu'à demain, {heure}."
+    },
+    "lien": {
+      "titre": "Un client attend son lien",
+      "corps": "{nom} veut se reconnecter. Envoyez-lui son lien par WhatsApp."
     }
   },
   "reprise": {
@@ -2099,5 +2112,46 @@
       "impossible": "Cet abonnement est annulé ou introuvable. Rechargez la page.",
       "reseau": "Pas de réponse. Appuyez de nouveau sur Enregistrer : le versement ne sera pas noté deux fois."
     }
+  },
+  "recevoirLien": {
+    "titre": "Recevoir mon lien",
+    "aide": "Vous avez changé de téléphone ? Donnez votre numéro : votre restaurant vous enverra un lien par WhatsApp.",
+    "telephone": "Votre numéro, +221",
+    "demander": "Demander mon lien",
+    "numero": "Indiquez un numéro sénégalais, par exemple 77 654 32 10.",
+    "reseau": "Pas de réponse. Vérifiez votre connexion et réessayez.",
+    "faite": "C'est noté",
+    "faiteAide": "Si ce numéro est celui d'un abonné, son restaurant est prévenu et lui enverra un lien par WhatsApp. C'est urgent ? Passez au comptoir.",
+    "equipe": "Je travaille dans un restaurant"
+  },
+  "lienClient": {
+    "ouvrir": "Envoyer le lien par WhatsApp",
+    "titre": "Connecter {nom}",
+    "aide": "Fadidi écrit le message, et vous l'envoyez avec votre WhatsApp. Le lien ouvre le compte de ce client : vérifiez que ce numéro est bien le sien.",
+    "preparer": "Préparer pour le {telephone}",
+    "pret": "Le message est prêt. Envoyez-le tout de suite : le lien ne marche que 15 minutes, et une seule fois.",
+    "whatsapp": "Ouvrir WhatsApp",
+    "message": "Bonjour {nom}, voici votre lien pour ouvrir votre abonnement chez {restaurant} :\n{lien}\n\nIl marche une seule fois, pendant 15 minutes. Ne le transférez à personne.",
+    "erreurs": {
+      "numero": "Ce client n'a pas de numéro, ou il n'est plus dans votre liste.",
+      "equipe": "Cette personne fait partie d'une équipe : elle se connecte avec son compte habituel.",
+      "ailleurs": "Ce compte a été ouvert par un autre restaurant : lui seul peut le reconnecter.",
+      "sansCompte": "Ce client n'a pas de compte de connexion : c'est un client de démonstration, ou son compte a été supprimé.",
+      "erreur": "Le lien n'a pas pu être créé. Vérifiez votre connexion et réessayez."
+    }
+  },
+  "reconnexion": {
+    "sousTitre": "Pour un client qui a changé de téléphone ou s'est déconnecté",
+    "demandes": "Demandes en attente",
+    "demandesAide": "Vérifiez que c'est bien votre client avant d'envoyer le lien",
+    "aucune": "Aucune demande pour l'instant.",
+    "sansDemande": "Un client vous appelle directement ? Ouvrez sa fiche dans Abonnés, puis envoyez-lui le lien.",
+    "voirAbonnes": "Voir mes abonnés",
+    "page": "Adresse à donner à vos clients",
+    "aide": "Ils y demandent leur lien eux-mêmes, et la demande arrive ici",
+    "copier": "Copier l'adresse",
+    "copie": "Adresse copiée",
+    "copieImpossible": "Copie impossible. Sélectionnez l'adresse à la main.",
+    "ouvrir": "Ouvrir la page"
   }
 }

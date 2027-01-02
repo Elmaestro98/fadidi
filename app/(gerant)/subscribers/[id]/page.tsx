@@ -20,6 +20,7 @@ import { CompteurRepas } from "@/components/ui/compteur-repas";
 import { Message } from "@/components/ui/message";
 import { Pastille } from "@/components/ui/pastille";
 import { photosActives } from "@/lib/photos/stockage";
+import { EnvoyerLien } from "../../envoyer-lien";
 import { PhotoClient } from "../../photo-client";
 import { AnnulerAbonnement } from "./annuler-abonnement";
 import { EncaisserReste } from "./encaisser-reste";
@@ -179,6 +180,7 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
 
           <Carte grande as="section" className="flex flex-col gap-2">
             <h2 className="text-sous-titre">{t("fiche.connexion")}</h2>
+            {membre.actif && client.telephone && <EnvoyerLien clientId={id} nom={client.nom} telephone={formaterTelephone(client.telephone)} telephone2={client.telephone2 && formaterTelephone(client.telephone2)} />}
             <FormulaireNumeros clientId={id} telephone={client.telephone ? formaterTelephone(client.telephone) : ""} telephone2={client.telephone2 ? formaterTelephone(client.telephone2) : ""} />
             <TelephonePerdu clientId={id} nom={client.nom} />
           </Carte>

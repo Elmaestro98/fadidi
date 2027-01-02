@@ -101,7 +101,7 @@ export async function lireReprises(restaurantId: string) {
       where,
       orderBy: { createdAt: "desc" },
       take: NB_RECENTS,
-      select: { id: true, nomFormule: true, nombreRepas: true, repasRestants: true, dateFin: true, client: { select: { id: true, nom: true } } },
+      select: { id: true, nomFormule: true, nombreRepas: true, repasRestants: true, dateFin: true, client: { select: { id: true, nom: true, telephone: true, telephone2: true } } },
     }),
   ]);
   return { total, recents };

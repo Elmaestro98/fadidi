@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarOff, ChefHat, Download, IdCard, LayoutDashboard, MoonStar, Plus, Settings, Users, Utensils } from "lucide-react";
+import { CalendarOff, ChefHat, Download, IdCard, LayoutDashboard, MoonStar, Plus, Settings, Smartphone, Users, Utensils } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { exigerEquipe } from "@/lib/auth/espaces";
@@ -11,11 +11,12 @@ export default async function GerantLayout({ children }: { children: React.React
   const { utilisateur, restaurant, role } = await exigerEquipe("gerant");
   const t = await getTranslations();
   // Seuls les textes des formulaires du gérant partent dans le navigateur, pas tout le fichier.
-  const { abonne, annulation, connexionClient, correction, encaissement, fermetures, formules, menu, personnel, photoClient, ramadan, reglages, reprise, ui, vente } = await getMessages();
+  const { abonne, annulation, connexionClient, correction, encaissement, fermetures, formules, lienClient, menu, personnel, photoClient, ramadan, reconnexion, reglages, reprise, ui, vente } = await getMessages();
   const icone = { "aria-hidden": true, size: 20 } as const;
   const liens = [
     { href: "/dashboard", label: t("navGerant.tableauDeBord"), icone: <LayoutDashboard {...icone} /> },
     { href: "/subscribers", label: t("navGerant.abonnes"), icone: <Users {...icone} /> },
+    { href: "/connections", label: t("navGerant.reconnexion"), icone: <Smartphone {...icone} /> },
     { href: "/plans", label: t("navGerant.formules"), icone: <Utensils {...icone} /> },
     { href: "/menu", label: t("navGerant.menu"), icone: <ChefHat {...icone} /> },
     { href: "/closures", label: t("navGerant.fermetures"), icone: <CalendarOff {...icone} /> },
@@ -38,7 +39,7 @@ export default async function GerantLayout({ children }: { children: React.React
 
   return (
     <MenuLateral label={t("navGerant.label")} liens={liens} action={vendre} compte={compte}>
-      <NextIntlClientProvider messages={{ abonne, annulation, connexionClient, correction, encaissement, fermetures, formules, menu, personnel, photoClient, ramadan, reglages, reprise, ui, vente }}>{children}</NextIntlClientProvider>
+      <NextIntlClientProvider messages={{ abonne, annulation, connexionClient, correction, encaissement, fermetures, formules, lienClient, menu, personnel, photoClient, ramadan, reconnexion, reglages, reprise, ui, vente }}>{children}</NextIntlClientProvider>
     </MenuLateral>
   );
 }
