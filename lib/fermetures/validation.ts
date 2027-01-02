@@ -26,7 +26,8 @@ export function lireJour(texte: string): Date | null {
 
 export const ecrireJour = (date: Date) => date.toISOString().slice(0, 10);
 
-const dateSaisie = (cle: string) =>
+/** Champ date d'un formulaire ; `cle` : message si elle est vide ou impossible. */
+export const dateSaisie = (cle: string) =>
   z.string({ error: cle }).transform((v, ctx) => {
     const date = lireJour(v);
     if (date) return date;

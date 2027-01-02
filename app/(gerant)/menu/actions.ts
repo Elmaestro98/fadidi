@@ -8,6 +8,7 @@ import { aujourdhui } from "@/lib/dates";
 import { schemaLimites } from "@/lib/menu/choix";
 import { enregistrerLimites } from "@/lib/menu/choix-service";
 import { copierMenu, enregistrerMenu, enregistrerPlat, lirePhotoDuPlat, marquerEpuise, retirerPlat, trouverPlat } from "@/lib/menu/service";
+import { enregistrerVisuel, schemaVisuel } from "@/lib/menu/visuels";
 import { estServi, JOURS_AVANCE, lireJourMenu, schemaMenu, schemaPlat } from "@/lib/menu/validation";
 import { clePublique } from "@/lib/notifications/envoi";
 import { annoncerMenu, preparerAnnonce } from "@/lib/notifications/menu";
@@ -55,6 +56,28 @@ export async function sauverPlat(id: string | null, _etat: EtatPlat, donnees: Fo
   if (resultat === "introuvable") return { ok: false, message: t("erreurs.platRetire") };
   revalidatePath("/menu");
   return { ok: true, message: t(id === null ? "plats.ajoute" : "plats.corrige", { nom: lecture.data.nom }), platId: platId ?? (await trouverPlat(restaurant.id, lecture.data.nom)) };
+}
+
+/** Garde une image du menu que le gérant vient de partager ou de télécharger (cahier 4.6). Faux si elle n'est pas gardée. */
+export async function garderVisuel(donnees: FormData): Promise<boolean> {
+  const { utilisateur, restaurant } = await exigerEquipe("gerant");
+  const { image, jour: texteJour, ...reste } = Object.fromEntries(donnees);
+  const lecture = schemaVisuel.safeParse(reste);
+  const jour = typeof texteJour === "string" ? lireJourMenu(texteJour, aujourdhui()) : null;
+  if (!lecture.success || !jour || !(image instanceof File)) return false;
+  let imageCle: string | null = null;
+  try {
+    imageCle = await rangerPhoto("plats", image);
+    if (!imageCle) return false;
+    const inutiles = await enregistrerVisuel(restaurant.id, utilisateur.id, { ...lecture.data, jour, imageCle });
+    await Promise.all(inutiles.map((cle) => effacerPhoto("plats", cle)));
+    revalidatePath("/menu");
+    return true;
+  } catch (erreur) {
+    console.error("Image du menu non gardée", erreur instanceof Error ? erreur.name : "inconnue");
+    if (imageCle) await effacerPhoto("plats", imageCle);
+    return false;
+  }
 }
 
 /** Retire un plat de la liste et des menus à venir. */

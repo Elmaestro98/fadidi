@@ -69,6 +69,7 @@ export default async function PagePublique({ params, searchParams }: Props) {
       <Compteur slug={restaurant.slug} source={from === "image" ? "image" : "lien"} />
       <Entete
         nom={restaurant.nom}
+        logo={restaurant.logoUrl}
         adresse={restaurant.adresse}
         lien={lienPublic(getEnv().APP_URL, restaurant.slug)}
         photo={plat?.photoCle ? { cle: plat.photoCle, nom: plat.nom } : null}

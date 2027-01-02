@@ -1,6 +1,7 @@
 import "server-only";
 import { Prisma, StatutAbonnement, StatutFermeture, type Creneau, type ModeRepas, type Restaurant } from "@prisma/client";
 import { doitEncore } from "@/lib/abonnements/encaissement";
+import { couvrant, pausesDu } from "@/lib/abonnements/pause-regles";
 import { lirePhotoClient } from "@/lib/abonnements/photo-client";
 import { journaliser } from "@/lib/audit";
 import { ajouterJours, aujourdhui, jour } from "@/lib/dates";
@@ -43,6 +44,7 @@ async function lireSituation(restaurantId: string, clientId: string, jourJ: Date
       take: 20,
       select: {
         id: true, nomFormule: true, nombreRepas: true, statut: true, dateDebut: true, dateFin: true, dureeJours: true, creneaux: true, maxParJour: true, repasRestants: true,
+        pauses: pausesDu(jourJ),
         repas: { where: duJour(jourJ), select: { creneau: true } },
       },
     }),
@@ -104,7 +106,8 @@ export async function validerRepas(demande: Demande): Promise<ReponseScan> {
 }
 
 function refuser(decision: Extract<Decision<AbonnementLu>, { ok: false }>, nom: string): ReponseScan {
-  const quand = decision.motif === "expire" && decision.abonnement ? formaterDate(decision.abonnement.dateFin) : undefined;
+  const date = decision.motif === "expire" ? decision.abonnement?.dateFin : decision.motif === "pause" ? decision.abonnement?.pauses.at(0)?.dateFin : undefined;
+  const quand = date && formaterDate(date);
   return { ok: false, motif: decision.motif, nom, quand };
 }
 
@@ -146,6 +149,7 @@ async function decompter(d: Demande, a: AbonnementLu, avancer: boolean, creneau:
           dateDebut: avancer ? { gt: jourJ } : { lte: jourJ },
           dateFin: { gte: jourJ },
           repasRestants: compte ? { gt: 0 } : null,
+          pauses: { none: couvrant(jourJ) },
         },
         // Illimité : l'écriture ne change rien d'utile, mais verrouille la ligne pour le contrôle qui suit.
         data: { ...dates, ...(compte ? { repasRestants: { decrement: 1 } } : { updatedAt: new Date() }) },

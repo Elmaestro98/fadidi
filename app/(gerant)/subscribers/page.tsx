@@ -146,6 +146,8 @@ export default async function AbonnesPage({ searchParams }: { searchParams: Prom
                         )}
                         {a.statut === "ACTIF" ? (
                           <span className={a.expireBientot ? "font-semibold" : ""}>{formaterJour(a.dateFin)}</span>
+                        ) : a.statut === "EN_PAUSE" ? (
+                          <Badge ton="ambre">{t("enPause", { date: formaterJour(a.pauses[0].dateFin) })}</Badge>
                         ) : a.statut === "A_VENIR" ? (
                           <span className="font-semibold">{t("commence", { date: formaterJour(a.dateDebut) })}</span>
                         ) : (

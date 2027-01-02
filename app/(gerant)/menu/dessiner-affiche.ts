@@ -8,6 +8,8 @@ export type Affiche = {
   modele: ModeleAffiche;
   /** Plats dans l'ordre ; le premier est mis en avant par le modèle « vedette ». */
   plats: PlatAffiche[];
+  /** Logo carré du restaurant, en haut à droite ; null sans logo. */
+  logoCle: string | null;
   couleurs: { principale: string; secondaire: string };
   /** QR code et lien vers la page publique ; null si elle n'est pas en ligne. */
   invitation: { lisible: string; qr: ImageQr } | null;
@@ -97,6 +99,20 @@ export async function dessinerAffiche(affiche: Affiche): Promise<Blob | null> {
   c.fillRect(0, 0, largeur, hauteur);
   disque(largeur - 40, grand ? 180 : 60, grand ? 330 : 230, 0.12);
   disque(20, hauteur - 60, grand ? 260 : 170, 0.08);
+
+  const logo = await chargerPhoto(affiche.logoCle);
+  const coteLogo = logo ? (grand ? 150 : 100) : 0;
+  /** Largeur laissée au texte écrit à côté du logo. */
+  const aCoteDuLogo = utile - (logo ? coteLogo + ECART : 0);
+  const poserLogo = () => {
+    if (!logo) return;
+    const z = { x: largeur - MARGE - coteLogo, y: haut, l: coteLogo, h: coteLogo };
+    c.save();
+    arrondi(z, 24);
+    c.clip();
+    remplir(logo, z);
+    c.restore();
+  };
 
   /** Jour, puis service dans une pilule, sur une même ligne si tout tient. Renvoie le bas. */
   const jourEtService = (y: number, couleur: string) => {
@@ -269,8 +285,9 @@ export async function dessinerAffiche(affiche: Affiche): Promise<Blob | null> {
 
   /** Restaurant, « Au menu », jour et service. Renvoie la place laissée aux plats. */
   const entete = (): Zone => {
-    let y = ecrire(textes.restaurant, MARGE, haut, utile, { graisse: 700, taille: grand ? 48 : 38, couleur: accent });
-    y = ecrire(textes.titre, MARGE, y, utile, { graisse: 700, taille: grand ? 132 : 88, couleur: texte });
+    poserLogo();
+    let y = ecrire(textes.restaurant, MARGE, haut, aCoteDuLogo, { graisse: 700, taille: grand ? 48 : 38, couleur: accent });
+    y = ecrire(textes.titre, MARGE, y, aCoteDuLogo, { graisse: 700, taille: grand ? 132 : 88, couleur: texte });
     y = jourEtService(y + 8, texte) + (grand ? 48 : 30);
     return { x: MARGE, y, l: utile, h: finContenu - y };
   };
@@ -289,8 +306,9 @@ export async function dessinerAffiche(affiche: Affiche): Promise<Blob | null> {
       voile({ x: 0, y: h - fondu, l: largeur, h: fondu + 1 }, principale, [[0, 0], [0.75, 0.85], [1, 1]]);
     }
     const surPhoto = photo ? CLAIR : texte;
-    const y = ecrire(textes.restaurant, MARGE, haut, utile, { graisse: 700, taille: grand ? 56 : 42, couleur: surPhoto });
-    const finEntete = jourEtService(y + 8, surPhoto);
+    poserLogo();
+    const y = ecrire(textes.restaurant, MARGE, haut, aCoteDuLogo, { graisse: 700, taille: grand ? 56 : 42, couleur: surPhoto });
+    const finEntete = jourEtService(Math.max(y, haut + coteLogo) + 8, surPhoto);
     // Sans photo, le nom du plat suit directement l'en-tête.
     let yPlat = photo ? h - (grand ? 30 : 16) : finEntete + (grand ? 160 : 40);
     yPlat = ecrire(textes.titre, MARGE, yPlat, utile, { graisse: 700, taille: grand ? 44 : 32, couleur: accent });

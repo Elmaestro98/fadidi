@@ -14,6 +14,7 @@ import { Installation } from "@/components/pwa/installation";
 import { Ambiance } from "@/components/ui/ambiance";
 import { Bouton } from "@/components/ui/bouton";
 import { Carte } from "@/components/ui/carte";
+import { LogoRestaurant } from "@/components/ui/logo-restaurant";
 import { Pastille } from "@/components/ui/pastille";
 import { ChoixRestaurant } from "../choix-restaurant";
 import { CarteAbonnement } from "./carte-abonnement";
@@ -57,7 +58,7 @@ export default async function AccueilPage({ searchParams }: { searchParams: Prom
             <h1 className="text-sous-titre break-words">{t("bonjour", { prenom: utilisateur.nom.split(" ")[0] })}</h1>
             <p className="text-petit break-words text-texte-doux">{restaurant.nom}</p>
           </div>
-          <Logo variante="creme" largeur={72} priority className="shrink-0" />
+          {restaurant.logoUrl ? <LogoRestaurant logo={restaurant.logoUrl} priority /> : <Logo variante="creme" largeur={72} priority className="shrink-0" />}
         </header>
 
         <ChoixRestaurant page="/home" restaurants={restaurants} choisi={restaurant} />

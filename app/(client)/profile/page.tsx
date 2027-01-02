@@ -13,6 +13,7 @@ import { Installation } from "@/components/pwa/installation";
 import { Badge } from "@/components/ui/badge";
 import { Carte } from "@/components/ui/carte";
 import { Pastille } from "@/components/ui/pastille";
+import { SectionPause } from "./section-pause";
 
 const ACTIONS_PUSH = { activer: activerNotifications, desactiver: desactiverNotifications, essayer: essayerNotifications };
 
@@ -65,6 +66,8 @@ export default async function ProfilPage() {
         </ul>
         {photos.length > 0 && <p className="text-petit text-texte-doux">{t("photoAide")}</p>}
       </Carte>
+
+      <SectionPause clientId={utilisateur.id} restaurants={restaurants} />
 
       <Carte grande as="section" className="flex flex-col gap-2">
         <h2 className="text-sous-titre">{t("telephones")}</h2>

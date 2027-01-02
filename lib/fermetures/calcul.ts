@@ -1,3 +1,4 @@
+import { pauseDuJour, type PeriodePause } from "@/lib/abonnements/pause-regles";
 import type { Creneau } from "@prisma/client";
 import { ajouterJours, jour } from "@/lib/dates";
 
@@ -37,14 +38,16 @@ export function fermeturePourJour(date: Date, creneauxAbonnement: Creneau[], fer
  * Date de fin d'un abonnement (cahier 5.2 et 5.6) : début + durée − 1, puis un jour de plus pour chaque
  * jour fermé dans la période. La période s'allonge au fur et à mesure : une fermeture qui tombe dans les
  * jours ajoutés compte aussi. Les fermetures passées en paramètre doivent être CONFIRMÉES.
+ * Un jour de pause compte de même, une seule fois si le restaurant est aussi fermé.
  */
 export function calculerDateFin(params: {
   dateDebut: Date;
   dureeJours: number;
   creneaux: Creneau[];
   fermetures: FermetureCalcul[];
+  pauses?: PeriodePause[];
 }): ResultatDateFin {
-  const { dateDebut, dureeJours, creneaux, fermetures } = params;
+  const { dateDebut, dureeJours, creneaux, fermetures, pauses } = params;
   if (!Number.isInteger(dureeJours) || dureeJours <= 0) throw new Error("Durée invalide");
 
   let dateFin = ajouterJours(dateDebut, dureeJours - 1);
@@ -52,6 +55,11 @@ export function calculerDateFin(params: {
   let joursAjoutes = 0;
 
   for (let d = jour(dateDebut); d.getTime() <= dateFin.getTime(); d = ajouterJours(d, 1)) {
+    if (pauseDuJour(pauses, d)) {
+      dateFin = ajouterJours(dateFin, 1);
+      joursAjoutes += 1;
+      continue;
+    }
     const responsable = fermeturePourJour(d, creneaux, fermetures);
     if (responsable) {
       dateFin = ajouterJours(dateFin, 1);

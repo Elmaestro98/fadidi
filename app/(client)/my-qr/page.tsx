@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { lireAccueil } from "@/lib/abonnements/client";
+import { formaterJour } from "@/lib/format";
 import { exigerClient } from "@/lib/auth/espaces";
 import { Ambiance } from "@/components/ui/ambiance";
 import { Bouton } from "@/components/ui/bouton";
@@ -25,6 +26,7 @@ export default async function MonQrPage({ searchParams }: { searchParams: Promis
   // Ancien abonnement épuisé, suivant déjà payé : le scan le démarre tout de suite, il faut donc le QR.
   const { actifs, aVenir } = await lireAccueil(utilisateur.id, restaurant.id);
   const courant = actifs.at(0) ?? aVenir.at(0);
+  const pause = actifs.at(0)?.pause ?? null;
 
   return (
     // Plein écran vert : on annule les marges du gabarit de l'espace client.
@@ -49,7 +51,14 @@ export default async function MonQrPage({ searchParams }: { searchParams: Promis
 
       <ChoixRestaurant page="/my-qr" restaurants={restaurants} choisi={restaurant} />
 
-      {courant ? (
+      {pause ? (
+        // Le scan serait refusé : on le dit avant que le client fasse la queue.
+        <section className="flex flex-col items-center gap-4 pt-10 text-center">
+          <h2 className="text-titre">{t("pause", { date: formaterJour(pause.dateFin) })}</h2>
+          <p>{t("pauseAide", { restaurant: restaurant.nom })}</p>
+          <Bouton href={`/home?restaurant=${encodeURIComponent(restaurant.slug)}`}>{t("accueil")}</Bouton>
+        </section>
+      ) : courant ? (
         <>
           <Ambiance nom="claire" as="section" className="rounded-bloc bg-surface p-4">
             <QrRepas

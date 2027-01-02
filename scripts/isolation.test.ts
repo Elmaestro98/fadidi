@@ -79,6 +79,8 @@ test("un restaurant ne voit ni ne modifie les données d'un autre", { timeout: 1
         const { compterFinsProches, lireBilan, lireMenusManquants } = await import("@/lib/notifications/gerants");
         const { lireDestinataires } = await import("@/lib/notifications/menu");
         const { doitEncore, encaisserReste, lireDettes } = await import("@/lib/abonnements/encaissement");
+        const { arreterPause, mettreClientEnPause, mettreEnPause, verifierPause } = await import("@/lib/abonnements/pause");
+        const { enregistrerVisuel, lireVisuels } = await import("@/lib/menu/visuels");
         const { lireReprises, reprendreAbonnement } = await import("@/lib/abonnements/reprise");
         const { lireRappels } = await import("@/lib/notifications/rappels");
         const { retirerAcces } = await import("@/lib/personnel/service");
@@ -211,7 +213,7 @@ test("un restaurant ne voit ni ne modifie les données d'un autre", { timeout: 1
           await tx.restaurant.updateMany({ where: { id: { in: [a.id, b.id] } }, data: { pagePublique: true } });
           const [vuA, vuB] = [await lireRestaurantPublic(a.slug), await lireRestaurantPublic(b.slug)];
           assert.ok(vuA && vuB);
-          assert.deepEqual(Object.keys(vuA).sort(), ["adresse", "horaires", "id", "nom", "slug", "whatsapp"], "aucune donnée privée");
+          assert.deepEqual(Object.keys(vuA).sort(), ["adresse", "horaires", "id", "logoUrl", "nom", "slug", "whatsapp"], "aucune donnée privée");
           assert.ok((await lireVitrine(vuA)).menus.length > 0, "témoin : A a un menu");
           assert.deepEqual((await lireVitrine(vuB)).menus, []);
           await ajouterVisite(a.id, "IMAGE");
@@ -347,6 +349,50 @@ test("un restaurant ne voit ni ne modifie les données d'un autre", { timeout: 1
           assert.equal(await encaisserReste(versement), "ok");
           assert.equal(await encaisserReste(versement), "ok", "double envoi");
           assert.equal((await lireDettes(b.id)).get(client.id), 7_000);
+        });
+
+        await t.test("pause : seulement ses abonnements, et la date de fin revient si elle est annulée", async () => {
+          const chezA = { restaurantId: a.id, auteurId: gerantA.id };
+          const saisie = { dateDebut: auj, dateFin: ajouterJours(auj, 2), motif: "VOYAGE" as const };
+          assert.deepEqual(await mettreEnPause(chezB, aboPartageA.id, saisie), { ok: false, raison: "introuvable" });
+          assert.deepEqual(await mettreClientEnPause(chezB, clientA.id, saisie), { ok: false, raison: "introuvable" }, "client de A seulement");
+          assert.deepEqual(await verifierPause(tx, { restaurantId: b.id, abonnementId: aboPartageA.id }, saisie), { ok: false, raison: "introuvable" });
+
+          const client = await creerPersonne(tx, "Client en voyage");
+          await rattacher(tx, client.id, b.id, "CLIENT");
+          const abo = await abonner(tx, b, client.id, gerantB.id, 1_000);
+          assert.deepEqual(await mettreEnPause(chezB, abo.id, saisie), { ok: true, dateFin: ajouterJours(auj, 8) });
+          assert.deepEqual(await mettreEnPause(chezB, abo.id, saisie), { ok: false, raison: "deja" });
+          const servirB = () => validerRepas({ restaurant: { id: b.id, horaires: null }, serveurId: gerantB.id, client, mode: "MANUEL" });
+          const refus = await servirB();
+          assert.equal(!refus.ok && refus.motif, "pause");
+
+          const pause = await tx.pause.findFirstOrThrow({ where: { abonnementId: abo.id } });
+          assert.equal(await arreterPause(chezA, pause.id, "annuler"), "introuvable");
+          assert.equal(await arreterPause(chezB, pause.id, "annuler"), "ok");
+          assert.equal(await arreterPause(chezB, pause.id, "annuler"), "introuvable", "double appui");
+          assert.deepEqual((await tx.abonnement.findUniqueOrThrow({ where: { id: abo.id } })).dateFin, abo.dateFin);
+          assert.equal(await tx.prolongation.count({ where: { pauseId: pause.id } }), 2, "rien n'est effacé");
+          assert.equal((await servirB()).ok, true, "témoin : le client mange de nouveau");
+          assert.deepEqual(await mettreEnPause(chezB, abo.id, saisie), { ok: false, raison: "repas" });
+
+          // Demande d'un client qui a deux abonnements : les deux sont en pause, chacun une seule fois.
+          const second = await abonner(tx, b, client.id, gerantB.id, 1_000);
+          const plusTard = { ...saisie, dateDebut: demain, dateFin: ajouterJours(demain, 1) };
+          assert.deepEqual(await mettreClientEnPause(chezB, client.id, plusTard), { ok: true, dateFin: ajouterJours(auj, 7) });
+          assert.equal(await tx.pause.count({ where: { annuleeLe: null, abonnementId: { in: [abo.id, second.id] } } }), 2);
+          assert.deepEqual(await mettreClientEnPause(chezB, client.id, plusTard), { ok: false, raison: "deja" });
+        });
+
+        await t.test("images du menu : chacun les siennes, 30 jours", async () => {
+          const visuel = { jour: auj, creneau: "MIDI" as const, format: "statut" as const, modele: "liste" as const, legende: "Menu" };
+          await tx.visuelMenu.create({ data: { ...visuel, modele: "photos", restaurantId: a.id, creeParId: gerantA.id, imageCle: "vieille", creeLe: ajouterJours(auj, -31) } });
+          assert.deepEqual(await lireVisuels(a.id), [], "plus de 30 jours");
+          assert.deepEqual(await enregistrerVisuel(b.id, gerantB.id, { ...visuel, imageCle: "b" }), [], "B n'efface pas l'image de A");
+          assert.deepEqual(await enregistrerVisuel(a.id, gerantA.id, { ...visuel, imageCle: "a1" }), ["vieille"]);
+          assert.deepEqual(await enregistrerVisuel(a.id, gerantA.id, { ...visuel, imageCle: "a2" }), ["a1"], "la même est remplacée");
+          assert.deepEqual((await lireVisuels(a.id)).map((v) => v.imageCle), ["a2"]);
+          assert.deepEqual((await lireVisuels(b.id)).map((v) => v.imageCle), ["b"]);
         });
 
         await t.test("à la fin, rien n'a bougé chez A", async () => {

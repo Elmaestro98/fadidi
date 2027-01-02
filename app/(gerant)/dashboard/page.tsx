@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Ban, BellRing, CalendarClock, CalendarDays, ChartPie, ChevronRight, Clock, HandCoins, HandPlatter, MessageCircle, History, Hourglass, Search, ShieldCheck, Smartphone, TrendingDown, TrendingUp, TriangleAlert, Users, Wallet } from "lucide-react";
+import { Ban, BellRing, CalendarClock, CalendarDays, ChartPie, ChevronRight, Clock, HandCoins, CirclePause, HandPlatter, MessageCircle, History, Hourglass, Search, ShieldCheck, Smartphone, TrendingDown, TrendingUp, TriangleAlert, Users, Wallet } from "lucide-react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { lireDettes } from "@/lib/abonnements/encaissement";
+import { listerDemandesPause } from "@/lib/abonnements/demandes-pause";
 import { lireDemandesLien } from "@/lib/auth/demandes-lien";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { aujourdhui } from "@/lib/dates";
@@ -17,6 +18,7 @@ import { Anneau, Barres } from "@/components/ui/graphiques";
 import { Pastille } from "@/components/ui/pastille";
 import { TitreSection } from "@/components/ui/titre-section";
 import { Activite } from "./activite";
+import { RepondrePause } from "../repondre-pause";
 import { ListeDemandes } from "../liste-demandes";
 import { Actualiser } from "./actualiser";
 
@@ -46,7 +48,8 @@ export default async function TableauDeBordPage() {
   const version = await lireVersion(restaurant.clerkOrgId);
   const d = await lireTableau(restaurant.id);
   const dettes = [...(await lireDettes(restaurant.id)).values()];
-  const demandes = await lireDemandesLien(restaurant.id);
+  const [demandes, pauses] = await Promise.all([lireDemandesLien(restaurant.id), listerDemandesPause(restaurant.id)]);
+  const tPause = await getTranslations("pause");
   const auj = aujourdhui();
 
   const moyens = MOYENS.filter(([m]) => d.paiements.parMoyen.has(m)).map(([m, classe, fill]) => {
@@ -89,6 +92,25 @@ export default async function TableauDeBordPage() {
         <Carte grande as="section" className="flex flex-col gap-2">
           <TitreSection icone={<MessageCircle {...ICONE} />} titre={t("liens.titre", { n: demandes.length })} aide={t("liens.aide")} />
           <ListeDemandes demandes={demandes} />
+        </Carte>
+      )}
+
+      {pauses.length > 0 && (
+        <Carte grande as="section" className="flex flex-col gap-2">
+          <TitreSection icone={<CirclePause {...ICONE} />} titre={tPause("demande.titre", { n: pauses.length })} aide={tPause("demande.aide")} />
+          <ul className="flex flex-col divide-y divide-ligne">
+            {pauses.map((p) => (
+              <li key={p.client.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <span className="min-w-0">
+                  <Link href={`/subscribers/${p.client.id}`} className="font-semibold break-words underline-offset-4 hover:underline">
+                    {p.client.nom}
+                  </Link>
+                  <span className="block text-petit text-texte-doux">{tPause("ligne", { debut: formaterJour(p.dateDebut), fin: formaterJour(p.dateFin), motif: tPause(`motifs.${p.motif}`) })}</span>
+                </span>
+                <RepondrePause clientId={p.client.id} nom={p.client.nom} />
+              </li>
+            ))}
+          </ul>
         </Carte>
       )}
 

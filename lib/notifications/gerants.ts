@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { ecrireJour } from "@/lib/fermetures/validation";
 import { formaterFcfa, formaterJour } from "@/lib/format";
 import { garderNouveaux } from "@/lib/notifications/doublons";
+import type { MessagePush } from "@/lib/notifications/regles";
 import { envoyer, PUSH_ACTIF } from "@/lib/notifications/envoi";
 import { menusManquants, rappelDeFin } from "@/lib/notifications/regles";
 import { servicesDuJour } from "@/lib/public/regles";
@@ -24,6 +25,15 @@ async function lireGerants(alerte: TypeAlerte, restaurantId?: string) {
   });
 }
 type Gerant = Awaited<ReturnType<typeof lireGerants>>[number];
+
+/** Un client attend une réponse : envoyé à tous les gérants du restaurant qui reçoivent les notifications. */
+export async function prevenirGerants(restaurantId: string, message: MessagePush) {
+  const gerants = await db.membre.findMany({
+    where: { restaurantId, role: Role.GERANT, actif: true, utilisateur: { abonnementsPush: { some: PUSH_ACTIF } } },
+    select: { utilisateurId: true },
+  });
+  await envoyer(gerants.map((g) => ({ utilisateurId: g.utilisateurId, message })));
+}
 
 /** Restaurants de ces gérants, chacun une fois. */
 const restaurantsDe = (gerants: Gerant[]) => [...new Map(gerants.map((g) => [g.restaurant.id, g.restaurant])).values()];

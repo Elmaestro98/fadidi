@@ -7,6 +7,7 @@ export type MotifRefus =
   | "autreRestaurant"
   | "aucun"
   | "expire"
+  | "pause"
   | "ferme"
   | "creneau"
   | "maxParJour"

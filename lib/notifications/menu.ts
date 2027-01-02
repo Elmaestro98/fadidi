@@ -1,6 +1,7 @@
 import "server-only";
 import { Role, StatutAbonnement, type Creneau, type Restaurant } from "@prisma/client";
 import { getTranslations } from "next-intl/server";
+import { couvrant } from "@/lib/abonnements/pause-regles";
 import { ajouterJours, aujourdhui, memeJour } from "@/lib/dates";
 import { db } from "@/lib/db";
 import { limitePassee, lireLimites } from "@/lib/menu/choix";
@@ -28,6 +29,7 @@ export async function lireDestinataires(restaurantId: string, menuId: string, { 
       dateDebut: { lte: jour },
       dateFin: { gte: jour },
       creneaux: { has: creneau },
+      pauses: { none: couvrant(jour) },
       OR: [{ repasRestants: null }, { repasRestants: { gt: 0 } }],
       client: { membres: { some: { restaurantId, role: Role.CLIENT, actif: true } }, abonnementsPush: { some: PUSH_ACTIF }, choixPlats: { none: { menuId } } },
     },

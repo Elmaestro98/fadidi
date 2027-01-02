@@ -1,3 +1,4 @@
+import type { PeriodePause } from "@/lib/abonnements/pause-regles";
 import type { Creneau } from "@prisma/client";
 import { ajouterJours, ecartJours, jour } from "@/lib/dates";
 import { calculerDateFin, type FermetureCalcul } from "@/lib/fermetures/calcul";
@@ -9,12 +10,16 @@ export type AbonnementARecalculer = {
   dateFin: Date;
   dureeJours: number;
   creneaux: Creneau[];
+  /** Pauses non annulées. */
+  pauses?: PeriodePause[];
+  /** Pauses après le changement, si ce sont elles qui changent. */
+  pausesApres?: PeriodePause[];
 };
 
 export type Changement = { id: string; ancienneFin: Date; nouvelleFin: Date; nouveauDebut: Date; jours: number };
 
 /**
- * Nouvelles dates des abonnements quand la liste des fermetures confirmées change (cahier 5.6).
+ * Nouvelles dates des abonnements quand la liste des fermetures confirmées, ou les pauses d'un abonnement, changent (cahier 5.6).
  * On n'applique que la différence entre avant et après : la date en base reste la référence.
  *
  * Un renouvellement pas encore commencé, qui suit de près un abonnement dont la fin bouge, est décalé
@@ -37,8 +42,8 @@ export function recalculer(abonnements: AbonnementARecalculer[], avant: Fermetur
       }
 
       const base = { dureeJours: a.dureeJours, creneaux: a.creneaux };
-      const finAvant = calculerDateFin({ ...base, dateDebut: a.dateDebut, fermetures: avant }).dateFin;
-      const finApres = calculerDateFin({ ...base, dateDebut: debut, fermetures: apres }).dateFin;
+      const finAvant = calculerDateFin({ ...base, dateDebut: a.dateDebut, fermetures: avant, pauses: a.pauses }).dateFin;
+      const finApres = calculerDateFin({ ...base, dateDebut: debut, fermetures: apres, pauses: a.pausesApres ?? a.pauses }).dateFin;
       const jours = ecartJours(finAvant, finApres);
       const nouvelleFin = ajouterJours(a.dateFin, jours);
 

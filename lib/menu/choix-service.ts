@@ -14,7 +14,7 @@ export async function lireSituation(clientId: string, restaurantId: string) {
   const [abonnements, repas, choix, periode] = await Promise.all([
     db.abonnement.findMany({
       where: { clientId, restaurantId, statut: "ACTIF", dateFin: { gte: auj } },
-      select: { statut: true, dateDebut: true, dateFin: true, creneaux: true, maxParJour: true, repasRestants: true },
+      select: { statut: true, dateDebut: true, dateFin: true, creneaux: true, maxParJour: true, repasRestants: true, pauses: { where: { annuleeLe: null, dateFin: { gte: auj } }, select: { dateDebut: true, dateFin: true } } },
     }),
     db.repas.findMany({ where: { clientId, restaurantId, dateHeure: { gte: auj, lt: ajouterJours(auj, 1) }, corrections: { none: {} } }, select: { creneau: true } }),
     db.choixPlat.findMany({ where: { clientId, restaurantId, menu: { jour: { gte: auj } } }, select: { platDuMenuId: true, menuId: true, menu: { select: { jour: true, creneau: true } } } }),

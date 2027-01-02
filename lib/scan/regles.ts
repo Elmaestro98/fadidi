@@ -1,4 +1,5 @@
 import type { Creneau, StatutAbonnement } from "@prisma/client";
+import { pauseDuJour, type PeriodePause } from "@/lib/abonnements/pause-regles";
 
 export type AbonnementScan = {
   id: string;
@@ -11,12 +12,14 @@ export type AbonnementScan = {
   repasRestants: number | null;
   /** Repas non annulés déjà pris aujourd'hui sur cet abonnement. */
   prisAujourdhui: number;
+  /** Pauses non annulées (F-10). */
+  pauses?: PeriodePause[];
 };
 
 export type Decision<A> =
   /** `avancer` : renouvellement déjà payé, à démarrer aujourd'hui car le précédent est épuisé. */
   | { ok: true; abonnement: A; avancer: boolean }
-  | { ok: false; motif: "aucun" | "expire" | "ferme" | "creneau" | "maxParJour" | "epuise"; abonnement: A | null };
+  | { ok: false; motif: "aucun" | "expire" | "pause" | "ferme" | "creneau" | "maxParJour" | "epuise"; abonnement: A | null };
 
 const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 
@@ -45,15 +48,18 @@ const RANG = { creneau: 1, maxParJour: 2, epuise: 3 } as const;
 /**
  * Quel abonnement décompter, ou pourquoi refuser ? Ordre du cahier 5.4 : abonnement actif, restaurant
  * ouvert, créneau autorisé, maximum du jour, repas restants. Parmi plusieurs abonnements actifs, celui qui
- * expire le plus tôt ; s'il ne convient pas (créneau, maximum), le suivant est essayé.
+ * expire le plus tôt ; s'il ne convient pas (pause, créneau, maximum), le suivant est essayé. Un abonnement en
+ * pause ne fait pas démarrer le renouvellement : c'est au gérant d'arrêter la pause.
  */
 export function choisirAbonnement<A extends AbonnementScan>(params: { abonnements: A[]; creneauxFermes: Creneau[]; creneau: Creneau; jourJ: Date }): Decision<A> {
   const { abonnements, creneauxFermes, creneau, jourJ } = params;
   const valides = abonnements.filter((a) => a.statut === "ACTIF" && a.dateFin >= jourJ).sort((x, y) => x.dateFin.getTime() - y.dateFin.getTime());
   const enCours = valides.filter((a) => a.dateDebut <= jourJ);
   const avancer = enCours.length === 0;
-  const candidats = avancer ? valides.sort((x, y) => x.dateDebut.getTime() - y.dateDebut.getTime()).slice(0, 1) : enCours;
+  const possibles = avancer ? valides.sort((x, y) => x.dateDebut.getTime() - y.dateDebut.getTime()).slice(0, 1) : enCours;
+  const candidats = possibles.filter((a) => !pauseDuJour(a.pauses, jourJ));
 
+  if (candidats.length === 0 && possibles.length > 0) return { ok: false, motif: "pause", abonnement: possibles[0] };
   if (candidats.length === 0) {
     const passes = abonnements.filter((a) => a.statut !== "ANNULE").sort((x, y) => y.dateFin.getTime() - x.dateFin.getTime());
     const dernier = passes.at(0) ?? null;

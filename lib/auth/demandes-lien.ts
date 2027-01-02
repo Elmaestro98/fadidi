@@ -5,8 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { peutRecevoirQrClient, restaurantDuCompte } from "@/lib/auth/jetons";
 import { db } from "@/lib/db";
 import { getEnv } from "@/lib/env";
-import { envoyer, PUSH_ACTIF } from "@/lib/notifications/envoi";
-import { getRedis } from "@/lib/redis";
+import { prevenirGerants } from "@/lib/notifications/gerants";
+import { getRedis, permis } from "@/lib/redis";
 import { signalerChangement } from "@/lib/stats/direct";
 
 /*
@@ -19,12 +19,6 @@ const MAX_CLIENT = 3;
 /** Large : au Sénégal, beaucoup de téléphones partagent la même adresse. */
 const MAX_ADRESSE = 30;
 const cleDemandes = (restaurantId: string) => `lien:demandes:${restaurantId}`;
-
-/** Vrai tant que ce compteur n'a pas dépassé son maximum dans l'heure. */
-async function permis(cle: string, max: number): Promise<boolean> {
-  const [n] = await getRedis().multi().incr(cle).expire(cle, 3600, "NX").exec<[number, number]>();
-  return n <= max;
-}
 
 /** Note la demande et prévient les gérants. Ne dit jamais à l'appelant si le numéro existe. */
 export async function demanderLien(telephone: string, ip: string): Promise<void> {
@@ -41,13 +35,8 @@ export async function demanderLien(telephone: string, ip: string): Promise<void>
   await getRedis().multi().hset(cleDemandes(restaurantId), { [client.id]: Date.now() }).expire(cleDemandes(restaurantId), DUREE_S).exec();
   signalerChangement(restaurant.clerkOrgId);
 
-  const gerants = await db.membre.findMany({
-    where: { restaurantId, role: Role.GERANT, actif: true, utilisateur: { abonnementsPush: { some: PUSH_ACTIF } } },
-    select: { utilisateurId: true },
-  });
   const t = await getTranslations("notifications.lien");
-  const message = { titre: t("titre"), corps: t("corps", { nom: client.nom }), page: `/subscribers/${client.id}`, sujet: `lien:${client.id}` };
-  await envoyer(gerants.map((g) => ({ utilisateurId: g.utilisateurId, message })));
+  await prevenirGerants(restaurantId, { titre: t("titre"), corps: t("corps", { nom: client.nom }), page: `/subscribers/${client.id}`, sujet: `lien:${client.id}` });
 }
 
 /** Clients de ce restaurant qui attendent un lien, du plus ancien au plus récent. Vide si Redis ne répond pas. */

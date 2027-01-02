@@ -1,5 +1,6 @@
 import "server-only";
 import { StatutFermeture } from "@prisma/client";
+import { pauseDuJour } from "@/lib/abonnements/pause-regles";
 import { resteAPayer } from "@/lib/abonnements/reste";
 import { statutReel } from "@/lib/abonnements/statut";
 import { ajouterJours, aujourdhui } from "@/lib/dates";
@@ -31,6 +32,7 @@ export async function lireAccueil(clientId: string, restaurantId: string) {
         statut: true,
         dateDebut: true,
         dateFin: true,
+        pauses: { where: { annuleeLe: null, dateFin: { gte: auj } }, orderBy: { dateDebut: "asc" }, select: { dateDebut: true, dateFin: true } },
         prolongations: { select: { joursAjoutes: true, fermetureId: true } },
         repas: { where: { dateHeure: { gte: auj, lt: ajouterJours(auj, 1) }, ...NON_ANNULE }, select: { id: true } },
       },
@@ -48,16 +50,20 @@ export async function lireAccueil(clientId: string, restaurantId: string) {
       ...a,
       reste: resteAPayer(a, paiements),
       statut: statutReel(a, auj),
+      /** Pause en cours aujourd'hui, sinon null. */
+      pause: pauseDuJour(a.pauses, auj),
+      pauseAVenir: a.pauses.find((p) => p.dateDebut > auj) ?? null,
       repasDuJour: repas.length,
-      // Net : l'annulation d'une fermeture ajoute une ligne négative au lieu d'effacer la première.
+      // Net : l'annulation d'une fermeture ou d'une pause ajoute une ligne négative au lieu d'effacer la première.
       joursGagnes: prolongations.reduce((n, p) => n + p.joursAjoutes, 0),
       fermetures: new Set(prolongations.map((p) => p.fermetureId)),
     }))
-    // Celui qui expire le plus tôt d'abord : c'est lui que le scan décompte (cahier 5.2).
-    .sort((x, y) => x.dateFin.getTime() - y.dateFin.getTime());
+    // Celui qui expire le plus tôt d'abord, ceux en pause à la fin : c'est le premier que le scan décompte (cahier 5.2).
+    .sort((x, y) => Number(x.pause !== null) - Number(y.pause !== null) || x.dateFin.getTime() - y.dateFin.getTime());
 
   return {
-    actifs: lignes.filter((a) => a.statut === "ACTIF"),
+    /** En cours, même en pause. */
+    actifs: lignes.filter((a) => a.statut === "ACTIF" || a.statut === "EN_PAUSE"),
     aVenir: lignes.filter((a) => a.statut === "A_VENIR"),
     /** Le dernier terminé, montré seulement s'il n'y a plus rien d'autre. */
     dernier: lignes.filter((a) => a.statut === "EPUISE" || a.statut === "EXPIRE").at(-1) ?? null,

@@ -32,6 +32,7 @@ export default async function RecherchePage({ searchParams }: { searchParams: Pr
     if (!a) return t("aucunAbonnement");
     if (a.statut === "EXPIRE") return t("expire", { date: formaterJour(a.dateFin) });
     if (a.statut === "EPUISE") return t("epuise");
+    if (a.statut === "EN_PAUSE") return t("enPause", { date: formaterJour(a.pauses[0].dateFin) });
     if (a.repasRestants === null) return t("illimite");
     return t(a.statut === "A_VENIR" ? "suivant" : "reste", { n: a.repasRestants, total: a.nombreRepas ?? 0 });
   }

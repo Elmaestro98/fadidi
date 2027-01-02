@@ -7,9 +7,13 @@ import { getTranslations } from "next-intl/server";
 import { Role } from "@prisma/client";
 import { db } from "@/lib/db";
 import { resteRemboursable, valeurRestante } from "@/lib/abonnements/annulation-validation";
+import { lireDemandesPause } from "@/lib/abonnements/demandes-pause";
+import { actionPause, pauseDuJour } from "@/lib/abonnements/pause-regles";
 import { resteAPayer } from "@/lib/abonnements/reste";
 import { abonnementCourant, estCorrigeable, statutReel } from "@/lib/abonnements/statut";
 import { exigerEquipe } from "@/lib/auth/espaces";
+import { aujourdhui } from "@/lib/dates";
+import { ecrireJour } from "@/lib/fermetures/validation";
 import { formaterDate, formaterFcfa, formaterMoment } from "@/lib/format";
 import { formaterTelephone } from "@/lib/telephone";
 import { Ambiance } from "@/components/ui/ambiance";
@@ -21,10 +25,12 @@ import { Message } from "@/components/ui/message";
 import { Pastille } from "@/components/ui/pastille";
 import { photosActives } from "@/lib/photos/stockage";
 import { EnvoyerLien } from "../../envoyer-lien";
+import { RepondrePause } from "../../repondre-pause";
 import { PhotoClient } from "../../photo-client";
 import { AnnulerAbonnement } from "./annuler-abonnement";
 import { EncaisserReste } from "./encaisser-reste";
 import { FormulaireNumeros, TelephonePerdu } from "./connexion-client";
+import { FinirPause, MettreEnPause } from "./pause-abonnement";
 import { FormulaireCorrection } from "./formulaire-correction";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,13 +39,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const NB_REPAS = 30;
-const TONS = { ACTIF: "succes", EPUISE: "ambre", EXPIRE: "erreur", ANNULE: "neutre", A_VENIR: "neutre" } as const;
+const TONS = { ACTIF: "succes", EPUISE: "ambre", EXPIRE: "erreur", ANNULE: "neutre", A_VENIR: "neutre", EN_PAUSE: "ambre" } as const;
 
 /** Fiche client : abonnements, repas, paiements, corrections (F-44), et correction de compteur (F-45). */
 export default async function FicheClientPage({ params }: { params: Promise<{ id: string }> }) {
   const { restaurant } = await exigerEquipe("gerant");
   const { id } = await params;
   const t = await getTranslations("abonnes");
+  const tPause = await getTranslations("pause");
 
   // Le client doit appartenir au restaurant de la session, et chaque liste est filtrée par ce restaurant :
   // une personne cliente de deux restaurants ne montre à chacun que ce qui le concerne (règle absolue 1).
@@ -52,7 +59,7 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
   const duClient = { restaurantId: restaurant.id, abonnement: { clientId: id } };
 
   const [abonnements, repas, paiements, corrections] = await Promise.all([
-    db.abonnement.findMany({ where: { restaurantId: restaurant.id, clientId: id }, orderBy: { createdAt: "desc" }, include: { venduPar: { select: { nom: true } } } }),
+    db.abonnement.findMany({ where: { restaurantId: restaurant.id, clientId: id }, orderBy: { createdAt: "desc" }, include: { venduPar: { select: { nom: true } }, pauses: { where: { annuleeLe: null }, orderBy: { dateDebut: "asc" } } } }),
     db.repas.findMany({
       where: { restaurantId: restaurant.id, clientId: id },
       orderBy: { dateHeure: "desc" },
@@ -62,7 +69,10 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
     db.paiement.findMany({ where: duClient, orderBy: { payeLe: "desc" }, include: { encaissePar: { select: { nom: true } }, abonnement: { select: { nomFormule: true } } } }),
     db.correction.findMany({ where: duClient, orderBy: { createdAt: "desc" }, include: { auteur: { select: { nom: true } }, abonnement: { select: { nomFormule: true } } } }),
   ]);
+  const demande = abonnements.some((a) => statutReel(a) === "ACTIF") ? (await lireDemandesPause(restaurant.id)).get(id) : undefined;
   const courant = abonnementCourant(abonnements);
+  const auj = aujourdhui();
+  const pauseCourante = courant && pauseDuJour(courant.pauses, auj);
   const restes = new Map(abonnements.map((a) => [a.id, resteAPayer(a, paiements.filter((p) => p.abonnementId === a.id))]));
   const du = [...restes.values()].reduce((n, r) => n + r, 0);
 
@@ -102,6 +112,7 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
                 {[
                   [t("fiche.statut"), t(`statuts.${statutReel(courant)}`)],
                   ...(statutReel(courant) === "A_VENIR" ? [[t("fiche.debut"), formaterDate(courant.dateDebut)]] : []),
+                  ...(pauseCourante ? [[tPause("jusquau"), formaterDate(pauseCourante.dateFin)]] : []),
                   [t("fiche.fin"), formaterDate(courant.dateFin)],
                   [t("fiche.dernierRepas"), repas.length > 0 ? formaterMoment(repas[0].dateHeure) : t("fiche.jamais")],
                 ].map(([libelle, valeur]) => (
@@ -125,6 +136,16 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
         </Ambiance>
 
         <div className="flex min-w-0 flex-col gap-5">
+          {demande && !demande.refusee && (
+            <Carte grande as="section" className="flex flex-col gap-3">
+              <div>
+                <h2 className="text-sous-titre">{tPause("demande.recue")}</h2>
+                <p>{tPause("ligne", { debut: formaterDate(demande.dateDebut), fin: formaterDate(demande.dateFin), motif: tPause(`motifs.${demande.motif}`) })}</p>
+                <p className="text-petit text-texte-doux">{tPause("demande.aide")}</p>
+              </div>
+              <RepondrePause clientId={id} nom={client.nom} />
+            </Carte>
+          )}
           <Section titre={t("fiche.abonnements")} vide={abonnements.length === 0 ? t("fiche.aucunAbonnement") : null}>
             {abonnements.map((a) => {
               const statut = statutReel(a);
@@ -155,10 +176,20 @@ export default async function FicheClientPage({ params }: { params: Promise<{ id
                     <dt className="text-texte-doux">{t(a.repris ? "fiche.reprisPar" : "fiche.vendu")}</dt>
                     <dd>{a.venduPar.nom}</dd>
                   </dl>
+                  {a.pauses.map((p) => {
+                    const action = statut === "ANNULE" || statut === "EXPIRE" ? null : actionPause(p, auj);
+                    return (
+                      <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-field bg-base-100 px-3 py-2">
+                        <p className="text-petit">{tPause("ligne", { debut: formaterDate(p.dateDebut), fin: formaterDate(p.dateFin), motif: tPause(`motifs.${p.motif}`) })}</p>
+                        {action && <FinirPause pauseId={p.id} action={action} />}
+                      </div>
+                    );
+                  })}
                   {a.annuleLe && a.motifAnnulation && <p className="text-petit">{t("fiche.annulation", { date: formaterDate(a.annuleLe), motif: a.motifAnnulation })}</p>}
                   {reste > 0 && <EncaisserReste cle={randomUUID()} abonnementId={a.id} formule={a.nomFormule} reste={reste} resteAffiche={formaterFcfa(reste)} />}
                   {estCorrigeable(a) && <FormulaireCorrection abonnementId={a.id} cle={randomUUID()} />}
-                  {(statut === "ACTIF" || statut === "A_VENIR") && (
+                  {statut === "ACTIF" && !a.pauses.some((p) => p.dateFin >= auj) && <MettreEnPause abonnementId={a.id} formule={a.nomFormule} aujourdhui={ecrireJour(auj)} />}
+                  {(statut === "ACTIF" || statut === "EN_PAUSE" || statut === "A_VENIR") && (
                     <AnnulerAbonnement
                       abonnementId={a.id}
                       formule={a.nomFormule}

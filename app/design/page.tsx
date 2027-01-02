@@ -15,6 +15,7 @@ import { ZoneTexte } from "@/components/ui/zone-texte";
 import { CompteurRepas } from "@/components/ui/compteur-repas";
 import { ExempleFenetre } from "@/components/ui/fenetre";
 import { JetonsRepas } from "@/components/ui/jetons-repas";
+import { LogoRestaurant } from "@/components/ui/logo-restaurant";
 import { Message } from "@/components/ui/message";
 import { Pastille } from "@/components/ui/pastille";
 import { Onglets } from "@/components/ui/onglets";
@@ -136,11 +137,14 @@ export default async function DesignPage() {
             </Section>
 
             <Section titre={t("sections.pastilles")}>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Pastille nom={t("pastilles.exemple")} />
                 <Pastille nom={t("pastilles.exemple")} ton="ambre" />
                 <Pastille nom={t("pastilles.exemple")} ton="ambre" grande />
                 <Pastille nom={t("pastilles.exemple")} geante />
+                <LogoRestaurant logo={null} taille="petite" />
+                <LogoRestaurant logo={null} />
+                <LogoRestaurant logo={null} taille="grande" />
               </div>
             </Section>
 

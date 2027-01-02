@@ -3,12 +3,13 @@ import { Prisma, Role, StatutAbonnement } from "@prisma/client";
 import { db } from "@/lib/db";
 import { ajouterJours, aujourdhui } from "@/lib/dates";
 import { lireDettes } from "@/lib/abonnements/encaissement";
+import { couvrant, pausesDu } from "@/lib/abonnements/pause-regles";
 import { lirePhotosClients } from "@/lib/abonnements/photo-client";
 import { correspond } from "@/lib/abonnements/recherche";
 import { abonnementCourant, statutReel } from "@/lib/abonnements/statut";
 
 /** Valeurs du paramètre ?filter= (F-43). « ended » : clients sans abonnement en cours ; « removed » : clients retirés par le gérant ; « owing » : pas fini de payer. */
-export const FILTRES = ["all", "active", "expiring", "owing", "inactive", "ended", "removed"] as const;
+export const FILTRES = ["all", "active", "expiring", "paused", "owing", "inactive", "ended", "removed"] as const;
 export type Filtre = (typeof FILTRES)[number];
 
 const JOURS_EXPIRE_BIENTOT = 7;
@@ -36,10 +37,12 @@ function condition(restaurantId: string, filtre: Filtre): Prisma.UtilisateurWher
       return {
         AND: [{ abonnements: { some: actif } }, { abonnements: { none: { ...actif, dateFin: { gt: ajouterJours(auj, JOURS_EXPIRE_BIENTOT) } } } }],
       };
+    case "paused":
+      return { abonnements: { some: { ...actif, pauses: { some: couvrant(auj) } } } };
     case "inactive": {
       const limite = ajouterJours(auj, -JOURS_INACTIF);
-      // Abonné depuis au moins 10 jours, mais aucun repas depuis : à relancer.
-      return { abonnements: { some: { ...actif, dateDebut: { lte: limite } } }, repas: { none: { restaurantId, dateHeure: { gte: limite } } } };
+      // Abonné depuis au moins 10 jours, mais aucun repas depuis, sans avoir été en pause : à relancer.
+      return { abonnements: { some: { ...actif, dateDebut: { lte: limite }, pauses: { none: { annuleeLe: null, dateFin: { gte: limite }, dateDebut: { lte: auj } } } } }, repas: { none: { restaurantId, dateHeure: { gte: limite } } } };
     }
     case "ended":
       return { abonnements: { none: actif } };
@@ -65,7 +68,7 @@ export async function listerAbonnes(restaurantId: string, { filtre, recherche, p
   const [abonnements, photos] = await Promise.all([
     db.abonnement.findMany({
       where: { restaurantId, clientId: { in: ids } },
-      select: { id: true, clientId: true, nomFormule: true, nombreRepas: true, repasRestants: true, statut: true, dateDebut: true, dateFin: true },
+      select: { id: true, clientId: true, nomFormule: true, nombreRepas: true, repasRestants: true, statut: true, dateDebut: true, dateFin: true, pauses: pausesDu(aujourdhui()) },
     }),
     lirePhotosClients(restaurantId, ids),
   ]);

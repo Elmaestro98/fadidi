@@ -1,4 +1,4 @@
-import { CalendarDays, HandCoins, Utensils } from "lucide-react";
+import { CalendarDays, CirclePause, HandCoins, Utensils } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { lireAccueil } from "@/lib/abonnements/client";
 import { aujourdhui } from "@/lib/dates";
@@ -23,7 +23,8 @@ export async function CarteAbonnement({ abonnement: a, renouvele }: { abonnement
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="min-w-0 font-titre text-corps font-semibold break-words">{a.nomFormule}</h2>
-        {jours <= BIENTOT && !renouvele && <Badge ton="ambre">{t("bientotFini", { n: jours })}</Badge>}
+        {a.pause && <Badge ton="ambre">{t("enPause", { date: formaterJour(a.pause.dateFin) })}</Badge>}
+        {!a.pause && jours <= BIENTOT && !renouvele && <Badge ton="ambre">{t("bientotFini", { n: jours })}</Badge>}
       </div>
       {a.repasRestants !== null && a.nombreRepas !== null ? (
         <>
@@ -50,6 +51,12 @@ export async function CarteAbonnement({ abonnement: a, renouvele }: { abonnement
           </div>
         ))}
       </dl>
+      {a.pauseAVenir && (
+        <p className="flex items-center gap-2">
+          <CirclePause aria-hidden size={18} className="shrink-0" />
+          {t("pauseAVenir", { debut: formaterJour(a.pauseAVenir.dateDebut), fin: formaterJour(a.pauseAVenir.dateFin) })}
+        </p>
+      )}
       {a.reste > 0 && (
         <p className="flex items-center gap-2">
           <HandCoins aria-hidden size={18} className="shrink-0" />

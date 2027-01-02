@@ -403,7 +403,8 @@
       "inactive": "Inactifs",
       "ended": "Terminés",
       "removed": "Retirés",
-      "owing": "Reste à payer"
+      "owing": "Reste à payer",
+      "paused": "En pause"
     },
     "aides": {
       "all": "",
@@ -412,7 +413,8 @@
       "inactive": "Abonnés qui n'ont pris aucun repas depuis 10 jours.",
       "ended": "Clients sans abonnement en cours.",
       "removed": "Clients que vous avez retirés. Leurs repas et paiements sont gardés.",
-      "owing": "Clients qui n'ont pas fini de payer : {montant} à recevoir en tout."
+      "owing": "Clients qui n'ont pas fini de payer : {montant} à recevoir en tout.",
+      "paused": "Abonnements en pause aujourd'hui : ces clients ne peuvent pas être servis avant la reprise."
     },
     "colonnes": {
       "client": "Client",
@@ -428,7 +430,8 @@
       "EPUISE": "Épuisé",
       "EXPIRE": "Expiré",
       "ANNULE": "Annulé",
-      "A_VENIR": "À venir"
+      "A_VENIR": "À venir",
+      "EN_PAUSE": "En pause"
     },
     "pagination": {
       "label": "Pages",
@@ -486,7 +489,8 @@
     },
     "commence": "Dès le {date}",
     "reprendre": "Reprendre le cahier",
-    "doit": "Doit {montant}"
+    "doit": "Doit {montant}",
+    "enPause": "En pause jusqu'au {date}"
   },
   "correction": {
     "ouvrir": "Corriger le compteur",
@@ -738,12 +742,24 @@
         "nom": "Rythme inhabituel",
         "aide": "Tout de suite : plus de 20 repas validés en 5 minutes par une même personne."
       }
+    },
+    "logo": {
+      "titre": "Logo du restaurant",
+      "aide": "Vos clients le voient dans leur espace, sur votre page publique et sur l'image du menu",
+      "ajouter": "Ajouter mon logo",
+      "changer": "Changer le logo",
+      "retirer": "Retirer le logo",
+      "conseil": "Une image JPEG ou PNG, de préférence carrée. Elle est posée en entier sur un fond blanc.",
+      "enregistre": "Logo enregistré.",
+      "retire": "Logo retiré.",
+      "illisible": "Cette image ne peut pas être lue. Essayez un fichier JPEG ou PNG.",
+      "echec": "Le logo n'a pas pu être changé. Vérifiez votre connexion et réessayez."
     }
   },
   "accueilClient": {
     "bonjour": "Bonjour {prenom}",
     "mesRestaurants": "Mes restaurants",
-    "joursGagnes": "{n, plural, one {+# jour, fermeture} other {+# jours, fermeture}}",
+    "joursGagnes": "{n, plural, one {+# jour ajouté} other {+# jours ajoutés}}",
     "restants": "{n, plural, =0 {repas restant} one {repas restant} other {repas restants}} sur {total}",
     "illimite": "Repas illimités",
     "afficherQr": "Afficher mon QR",
@@ -791,7 +807,9 @@
       "aConfirmer": "Dates prévues, à confirmer selon la lune.",
       "inchange": "Votre nombre de repas ne change pas."
     },
-    "reste": "Reste à payer au restaurant : {montant}"
+    "reste": "Reste à payer au restaurant : {montant}",
+    "enPause": "En pause jusqu'au {date}",
+    "pauseAVenir": "Pause prévue : du {debut} au {fin}"
   },
   "historique": {
     "moisPrecedent": "Mois précédent",
@@ -818,7 +836,9 @@
     "horsLigne": "Le code marche même sans connexion.",
     "aucun": "Pas de repas à prendre",
     "renouveler": "Pour prendre un abonnement, passez au comptoir de {restaurant}.",
-    "accueil": "Retour à l'accueil"
+    "accueil": "Retour à l'accueil",
+    "pause": "En pause jusqu'au {date}",
+    "pauseAide": "Votre abonnement est en pause et vos repas sont gardés. Vous revenez plus tôt ? Demandez au gérant de {restaurant} d'arrêter la pause."
   },
   "connexionClient": {
     "changerNumeros": "Changer les numéros",
@@ -887,7 +907,9 @@
       "creneau": "Formule non valable pour ce service",
       "maxParJour": "Maximum du jour déjà atteint",
       "epuise": "Plus aucun repas",
-      "tropVite": "Trop de scans en une minute"
+      "tropVite": "Trop de scans en une minute",
+      "pause": "Abonnement en pause",
+      "pauseQuand": "Abonnement en pause jusqu'au {quand}"
     },
     "suite": {
       "codeInvalide": "Demandez au client d'ouvrir « Mon QR ».",
@@ -901,7 +923,8 @@
       "creneau": "Aucun repas décompté.",
       "maxParJour": "Aucun repas décompté.",
       "epuise": "Aucun repas décompté. Le client peut renouveler à la caisse.",
-      "tropVite": "Attendez une minute, puis réessayez."
+      "tropVite": "Attendez une minute, puis réessayez.",
+      "pause": "Aucun repas décompté. Le gérant peut arrêter la pause depuis la fiche du client."
     },
     "erreurs": {
       "reseau": "Pas de réponse",
@@ -962,7 +985,8 @@
     "validerPour": "Valider 1 repas pour {nom}",
     "confirmerDe": "Confirmer le repas de {nom}",
     "retourListe": "Retour à la liste",
-    "trace": "Chaque repas validé ici est noté avec votre nom et l'heure."
+    "trace": "Chaque repas validé ici est noté avec votre nom et l'heure.",
+    "enPause": "En pause jusqu'au {date}"
   },
   "repasServis": {
     "titre": "Repas servis",
@@ -1429,7 +1453,8 @@
         "suspendu": "Restaurant suspendu",
         "reactive": "Restaurant réactivé",
         "contact_change": "Contact du restaurant changé",
-        "page_publique": "Page publique mise en ligne ou retirée"
+        "page_publique": "Page publique mise en ligne ou retirée",
+        "logo_modifie": "Logo changé ou retiré"
       },
       "role": {
         "attribue": "Rôle donné",
@@ -1453,6 +1478,11 @@
       },
       "paiement": {
         "encaisse": "Versement d'un client encaissé"
+      },
+      "pause": {
+        "creee": "Abonnement mis en pause",
+        "ecourtee": "Pause arrêtée plus tôt",
+        "annulee": "Pause annulée"
       }
     }
   },
@@ -1577,7 +1607,8 @@
       "label": "Parties du menu",
       "week": "Menus",
       "dishes": "Mes plats ({n})",
-      "deadline": "Heure limite"
+      "deadline": "Heure limite",
+      "images": "Images"
     },
     "etats": {
       "pret": "{n, plural, one {# plat} other {# plats}}",
@@ -1649,7 +1680,9 @@
       "appelQr": "Scannez pour vous abonner",
       "legendeAvecLien": "{restaurant}\nMenu du {jour}\n{service}\n\n{plats}\n\nPour vous abonner : {lien}",
       "sansPage": "Ajoutez un QR code et un lien à vos images : mettez votre page publique en ligne.",
-      "ouvrirReglages": "Ouvrir les réglages"
+      "ouvrirReglages": "Ouvrir les réglages",
+      "gardee": "Image gardée dans l'onglet Images.",
+      "nonGardee": "L'image n'a pas pu être gardée dans l'onglet Images. Votre partage n'est pas touché."
     },
     "annonce": {
       "titre": "Prévenir mes abonnés",
@@ -1669,6 +1702,16 @@
         "inactif": "Les notifications ne sont pas encore réglées.",
         "echec": "Le message n'est pas parti. Réessayez dans un instant."
       }
+    },
+    "images": {
+      "titre": "Images déjà partagées",
+      "aide": "Gardées {n} jours, pour les publier de nouveau",
+      "aucune": "Aucune image pour l'instant. Elles arrivent ici dès que vous partagez ou téléchargez un menu.",
+      "service": "{jour}, {service}",
+      "partagee": "Partagée le {quand}",
+      "apercu": "Image du menu : {titre}",
+      "ancienne": "La date écrite sur cette image est passée. Pour un nouveau jour, copiez plutôt le menu et créez une nouvelle image.",
+      "echec": "Cette image ne se charge pas. Vérifiez votre connexion et réessayez."
     }
   },
   "menuClient": {
@@ -1700,7 +1743,8 @@
       "repasRestants": "Vous avez déjà choisi un plat pour chacun de vos repas restants.",
       "introuvable": "Le menu vient de changer. Regardez-le, puis réessayez.",
       "platEpuise": "Ce plat vient d'être épuisé. Choisissez-en un autre.",
-      "ferme": "Le restaurant est fermé pour ce service."
+      "ferme": "Le restaurant est fermé pour ce service.",
+      "pause": "Votre abonnement est en pause ce jour-là."
     },
     "jours": "Jour du menu",
     "aujourdhui": "Aujourd'hui",
@@ -2020,6 +2064,18 @@
     "lien": {
       "titre": "Un client attend son lien",
       "corps": "{nom} veut se reconnecter. Envoyez-lui son lien par WhatsApp."
+    },
+    "demandePause": {
+      "titre": "Un client demande une pause",
+      "corps": "{nom}, du {debut} au {fin}. Acceptez ou refusez depuis sa fiche."
+    },
+    "pauseAcceptee": {
+      "titre": "Pause acceptée, {restaurant}",
+      "corps": "Votre abonnement est maintenant valable jusqu'au {fin}."
+    },
+    "pauseRefusee": {
+      "titre": "Pause refusée, {restaurant}",
+      "corps": "Votre abonnement continue normalement. Parlez-en avec le restaurant."
     }
   },
   "reprise": {
@@ -2153,5 +2209,75 @@
     "copie": "Adresse copiée",
     "copieImpossible": "Copie impossible. Sélectionnez l'adresse à la main.",
     "ouvrir": "Ouvrir la page"
+  },
+  "pause": {
+    "ouvrir": "Mettre en pause",
+    "titre": "Mettre « {formule} » en pause",
+    "aide": "Pendant la pause, le client ne peut pas prendre de repas. La date de fin recule d'autant de jours : il ne perd rien.",
+    "debut": "Premier jour de pause",
+    "fin": "Dernier jour de pause",
+    "finAide": "Les repas reprennent le lendemain.",
+    "motif": "Motif",
+    "motifs": {
+      "VOYAGE": "Voyage",
+      "MALADIE": "Maladie",
+      "AUTRE": "Autre"
+    },
+    "fermer": "Fermer",
+    "confirmer": "Mettre en pause",
+    "jusquau": "En pause jusqu'au",
+    "ligne": "Pause du {debut} au {fin} ({motif})",
+    "reprendre": {
+      "ouvrir": "Reprendre maintenant",
+      "titre": "Arrêter la pause ?",
+      "aide": "Le client pourra manger dès aujourd'hui. Les jours de pause déjà passés restent ajoutés à son abonnement.",
+      "confirmer": "Reprendre maintenant"
+    },
+    "annuler": {
+      "ouvrir": "Annuler la pause",
+      "titre": "Annuler cette pause ?",
+      "aide": "Elle ne comptera plus du tout : la date de fin revient à celle d'avant la pause.",
+      "confirmer": "Annuler la pause"
+    },
+    "erreurs": {
+      "general": "Rien n'est enregistré. Vérifiez les champs en rouge.",
+      "dateDebut": "Indiquez le premier jour de pause.",
+      "dateFin": "Indiquez le dernier jour de pause.",
+      "motif": "Choisissez un motif.",
+      "tropTard": "Une pause peut commencer 7 jours en arrière au plus.",
+      "ordre": "Le dernier jour doit venir après le premier.",
+      "tropLong": "Une pause dure 60 jours au plus.",
+      "introuvable": "Cet abonnement ou cette pause vient de changer. Rechargez la page.",
+      "deja": "Cet abonnement a déjà une pause à ces dates.",
+      "horsPeriode": "La pause doit commencer pendant l'abonnement.",
+      "repas": "Un repas a été pris pendant ces jours. Commencez la pause le lendemain de ce repas.",
+      "reseau": "Pas de réponse. Rechargez la page pour voir si la pause est enregistrée avant de réessayer.",
+      "tropVite": "Trop de demandes en peu de temps. Réessayez dans une heure.",
+      "demandeRetiree": "Le client a retiré sa demande, ou elle a déjà une réponse."
+    },
+    "demande": {
+      "titre": "{n, plural, one {# pause demandée} other {# pauses demandées}}",
+      "aide": "Si vous acceptez, tous ses abonnements en cours sont mis en pause et leur date de fin recule d'autant de jours",
+      "recue": "Le client demande une pause",
+      "accepter": "Accepter",
+      "refuser": "Refuser",
+      "accepterDe": "Accepter la pause de {nom}",
+      "refuserDe": "Refuser la pause de {nom}"
+    }
+  },
+  "demandePause": {
+    "titre": "Mettre mon abonnement en pause",
+    "aide": "Voyage ou maladie ? Vous gardez vos repas et vos jours.",
+    "ouvrir": "Demander une pause",
+    "formulaireAide": "{restaurant} recevra votre demande et y répondra. Jusque-là, rien ne change. La pause vaut pour tous vos abonnements en cours dans ce restaurant.",
+    "envoyer": "Envoyer ma demande",
+    "attente": "Demande de pause envoyée",
+    "attenteAide": "Du {debut} au {fin}. {restaurant} doit encore accepter.",
+    "refusee": "Demande de pause refusée",
+    "refuseeAide": "Du {debut} au {fin}. Parlez-en avec {restaurant}, ou proposez d'autres dates.",
+    "retirer": "Retirer ma demande",
+    "redemander": "Faire une autre demande",
+    "enCours": "En pause jusqu'au {fin}. Pour revenir plus tôt, demandez au gérant de {restaurant}.",
+    "prevue": "Pause prévue : du {debut} au {fin}"
   }
 }

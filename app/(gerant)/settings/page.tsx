@@ -9,7 +9,9 @@ import { formaterTelephone } from "@/lib/telephone";
 import { db } from "@/lib/db";
 import { clePublique } from "@/lib/notifications/envoi";
 import { Notifications } from "@/components/pwa/notifications";
+import { photosActives } from "@/lib/photos/stockage";
 import { ChoixAlertes } from "./choix-alertes";
+import { ChoixLogo } from "./choix-logo";
 import { activerAppareil, desactiverAppareil, essayerAppareil } from "./notifications";
 import { FormulaireProfil } from "./formulaire-profil";
 import { PagePublique } from "./page-publique";
@@ -37,6 +39,7 @@ export default async function ReglagesPage() {
         <h1 className="text-titre">{tPages("reglages")}</h1>
         <p className="text-texte-doux">{t("sousTitre")}</p>
       </header>
+      {photosActives() && <ChoixLogo logo={restaurant.logoUrl} />}
       <PagePublique enLigne={restaurant.pagePublique} lien={lien} lienLisible={lienLisible(lien)} avecWhatsapp={restaurant.whatsapp !== null} visites={await lireVisites(restaurant.id)} />
       {clePublique() && (
         <div className="grid max-w-4xl items-start gap-5 bureau:grid-cols-2">

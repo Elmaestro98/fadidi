@@ -27,6 +27,13 @@ test("l'abonnement doit couvrir le jour et le service", () => {
   assert.equal(refus(situation({ abonnements: [abo({ repasRestants: 0 })] })), "epuise");
 });
 
+test("pas de choix pendant une pause, mais avant et après oui", () => {
+  const s = situation({ abonnements: [abo({ pauses: [{ dateDebut: demain, dateFin: demain }] })] });
+  assert.equal(refus(s), null);
+  assert.equal(refus(s, demain), "pause");
+  assert.equal(refus(s, ajouterJours(auj, 2)), null);
+});
+
 test("renouvellement payé : utilisable si l'ancien abonnement est épuisé", () => {
   const suivant = abo({ dateDebut: ajouterJours(auj, 6), dateFin: ajouterJours(auj, 60) });
   assert.equal(refus(situation({ abonnements: [abo({ statut: "EPUISE", repasRestants: 0 }), suivant] })), null);

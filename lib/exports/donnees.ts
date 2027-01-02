@@ -2,6 +2,7 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 import { Role, type Prisma, type Restaurant } from "@prisma/client";
 import { lireDettes } from "@/lib/abonnements/encaissement";
+import { pausesDu } from "@/lib/abonnements/pause-regles";
 import { abonnementCourant, statutReel } from "@/lib/abonnements/statut";
 import { ajouterJours, aujourdhui } from "@/lib/dates";
 import { db } from "@/lib/db";
@@ -127,7 +128,7 @@ async function lireAbonnes(restaurantId: string, take: number): Promise<Contenu>
     take,
     select: {
       id: true, nom: true, telephone: true, telephone2: true,
-      abonnements: { where: { restaurantId }, select: { nomFormule: true, nombreRepas: true, repasRestants: true, statut: true, dateDebut: true, dateFin: true } },
+      abonnements: { where: { restaurantId }, select: { nomFormule: true, nombreRepas: true, repasRestants: true, statut: true, dateDebut: true, dateFin: true, pauses: pausesDu(aujourdhui()) } },
     },
   });
   const dettes = await lireDettes(restaurantId);
@@ -135,7 +136,7 @@ async function lireAbonnes(restaurantId: string, take: number): Promise<Contenu>
     const a = abonnementCourant(c.abonnements);
     return { client: c, abonnement: a, statut: a && statutReel(a) };
   });
-  const enCours = lignes.filter((l) => l.statut === "ACTIF" || l.statut === "A_VENIR").length;
+  const enCours = lignes.filter((l) => l.statut === "ACTIF" || l.statut === "EN_PAUSE" || l.statut === "A_VENIR").length;
   return {
     colonnes: [
       { titre: t("colonnes.client"), genre: "texte", largeur: 26 },

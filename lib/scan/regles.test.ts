@@ -23,6 +23,14 @@ test("refus : aucun, expiré, épuisé, annulé", () => {
   assert.equal(choisir([abo("a", { statut: "EPUISE", repasRestants: 0 })]), "epuise");
 });
 
+test("pause : refusée, sans démarrer le renouvellement ; un autre abonnement en cours sert quand même", () => {
+  const enPause = abo("a", { pauses: [{ dateDebut: J("2027-01-08"), dateFin: jourJ }] });
+  assert.equal(choisir([enPause]), "pause");
+  assert.equal(choisir([enPause, abo("suite", { dateDebut: J("2027-02-02"), dateFin: J("2027-03-02") })]), "pause");
+  assert.equal(choisir([enPause, abo("b")]), "b");
+  assert.equal(choisir([enPause], { jourJ: J("2027-01-11") }), "a");
+});
+
 test("refus : fermé, mauvais créneau, maximum du jour", () => {
   assert.equal(choisir([abo("a")], { creneauxFermes: ["MIDI"] }), "ferme");
   assert.equal(choisir([abo("a")], { creneauxFermes: ["SOIR"] }), "a");

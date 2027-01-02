@@ -56,6 +56,7 @@ model Restaurant {
   id               String           @id @default(cuid())
   nom              String
   slug             String           @unique
+  /// Nom du fichier du logo, rangé avec les photos des plats (voir lib/photos).
   logoUrl          String?
   adresse          String?
   /// Horaires d'ouverture par jour et créneau (format défini au lot 4).
@@ -91,6 +92,8 @@ model Restaurant {
   paiements     Paiement[]
   fermetures    Fermeture[]
   prolongations Prolongation[]
+  pauses        Pause[]
+  visuels       VisuelMenu[]
   stats         StatJournaliere[]
   plats         Plat[]
   menus         MenuDuJour[]
@@ -158,6 +161,9 @@ model Utilisateur {
   periodesSaisies      PeriodeSpeciale[]
   fermeturesSaisies    Fermeture[]       @relation("FermeturesSaisiesPar")
   fermeturesAnnulees   Fermeture[]       @relation("FermeturesAnnuleesPar")
+  pausesCreees         Pause[]           @relation("PausesCreeesPar")
+  pausesAnnulees       Pause[]           @relation("PausesAnnuleesPar")
+  visuels              VisuelMenu[]
 }
 
 /// Lien entre un utilisateur et un restaurant, avec son rôle. Source de vérité des droits (règle absolue 2).
@@ -243,7 +249,8 @@ enum Creneau {
   SOIR
 }
 
-/// Cycle de vie d'un abonnement (cahier, section 5.2). EN_ATTENTE_PAIEMENT (V3) et EN_PAUSE (V2) viendront avec leur version.
+/// Cycle de vie d'un abonnement (cahier, section 5.2). EN_ATTENTE_PAIEMENT viendra avec la V3. « En pause » n'est pas écrit ici :
+/// c'est une Pause qui couvre le jour (voir lib/abonnements/statut.ts).
 enum StatutAbonnement {
   ACTIF
   /// Type NOMBRE_REPAS arrivé à 0 repas.
@@ -370,6 +377,7 @@ model Abonnement {
   corrections   Correction[]
   paiements     Paiement[]
   prolongations Prolongation[]
+  pauses        Pause[]
 
   @@index([restaurantId, clientId, statut])
   @@index([restaurantId, dateFin])
@@ -536,11 +544,43 @@ model Fermeture {
 
 /// Trace d'une prolongation d'abonnement due à une fermeture. Une fermeture modifiée ou annulée crée de nouvelles
 /// lignes (jours ajoutés négatifs pour revenir en arrière), jamais une modification.
+enum MotifPause {
+  VOYAGE
+  MALADIE
+  AUTRE
+}
+
+/// Abonnement mis en pause par le gérant (F-10) : la date de fin recule des jours de pause (voir Prolongation).
+model Pause {
+  id           String     @id @default(cuid())
+  restaurantId String
+  abonnementId String
+  dateDebut    DateTime   @db.Date
+  /// Dernier jour de pause, inclus. Ramené à la veille si le client revient plus tôt.
+  dateFin      DateTime   @db.Date
+  motif        MotifPause
+  creeParId    String
+  annuleeLe    DateTime?
+  annuleeParId String?
+  createdAt    DateTime   @default(now())
+
+  restaurant    Restaurant     @relation(fields: [restaurantId], references: [id])
+  abonnement    Abonnement     @relation(fields: [abonnementId], references: [id])
+  creePar       Utilisateur    @relation("PausesCreeesPar", fields: [creeParId], references: [id])
+  annuleePar    Utilisateur?   @relation("PausesAnnuleesPar", fields: [annuleeParId], references: [id])
+  prolongations Prolongation[]
+
+  @@index([restaurantId, dateFin])
+  @@index([abonnementId])
+}
+
 model Prolongation {
   id           String   @id @default(cuid())
   restaurantId String
   abonnementId String
-  fermetureId  String
+  /// Cause du changement : une fermeture ou une pause, jamais les deux.
+  fermetureId  String?
+  pauseId      String?
   joursAjoutes Int
   ancienneFin  DateTime @db.Date
   nouvelleFin  DateTime @db.Date
@@ -548,11 +588,13 @@ model Prolongation {
 
   restaurant Restaurant @relation(fields: [restaurantId], references: [id])
   abonnement Abonnement @relation(fields: [abonnementId], references: [id])
-  fermeture  Fermeture  @relation(fields: [fermetureId], references: [id])
+  fermeture  Fermeture? @relation(fields: [fermetureId], references: [id])
+  pause      Pause?     @relation(fields: [pauseId], references: [id])
 
   @@index([restaurantId, createdAt])
   @@index([abonnementId])
   @@index([fermetureId])
+  @@index([pauseId])
 }
 
 /// Plat du restaurant (F-49).
@@ -575,6 +617,30 @@ model Plat {
 }
 
 /// Menu d'un jour et d'un service. Sans plat, c'est comme s'il n'existait pas.
+/// Image du menu déjà partagée, gardée 30 jours pour être republiée (cahier 4.6).
+model VisuelMenu {
+  id           String   @id @default(cuid())
+  restaurantId String
+  /// Jour et service écrits sur l'image.
+  jour         DateTime @db.Date
+  creneau      Creneau
+  /// Voir FORMATS et MODELES dans lib/menu/affiche.ts.
+  format       String
+  modele       String
+  legende      String
+  /// Nom du fichier, rangé avec les photos des plats (voir lib/photos).
+  imageCle     String
+  creeParId    String
+  /// Dernier partage ou téléchargement.
+  creeLe       DateTime @default(now())
+
+  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
+  creePar    Utilisateur @relation(fields: [creeParId], references: [id])
+
+  @@unique([restaurantId, jour, creneau, format, modele])
+  @@index([restaurantId, creeLe])
+}
+
 model MenuDuJour {
   id           String    @id @default(cuid())
   restaurantId String

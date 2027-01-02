@@ -20,7 +20,7 @@ import { HORAIRES_PROPOSES, lireHoraires } from "@/lib/restaurant/profil";
 export const lireRestaurantPublic = cache(async (slug: string) =>
   db.restaurant.findFirst({
     where: { slug, pagePublique: true, statut: "ACTIF" },
-    select: { id: true, slug: true, nom: true, adresse: true, whatsapp: true, horaires: true },
+    select: { id: true, slug: true, nom: true, adresse: true, whatsapp: true, horaires: true, logoUrl: true },
   }),
 );
 type RestaurantPublic = NonNullable<Awaited<ReturnType<typeof lireRestaurantPublic>>>;

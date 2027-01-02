@@ -12,3 +12,9 @@ export function getRedis(): Redis {
   }
   return client;
 }
+
+/** Vrai tant que ce compteur n'a pas dépassé son maximum dans l'heure. */
+export async function permis(cle: string, max: number): Promise<boolean> {
+  const [n] = await getRedis().multi().incr(cle).expire(cle, 3600, "NX").exec<[number, number]>();
+  return n <= max;
+}

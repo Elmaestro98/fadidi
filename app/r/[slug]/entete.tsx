@@ -6,10 +6,12 @@ import { Logo } from "@/components/logo";
 import { Ambiance } from "@/components/ui/ambiance";
 import { Badge } from "@/components/ui/badge";
 import { Bouton } from "@/components/ui/bouton";
+import { LogoRestaurant } from "@/components/ui/logo-restaurant";
 import { Partager } from "./partager";
 
 type Props = {
   nom: string;
+  logo: string | null;
   adresse: string | null;
   lien: string;
   /** Plat du prochain menu, en grand. Null : l'en-tête reste sobre, sans photo. */
@@ -21,7 +23,7 @@ type Props = {
 };
 
 /** Haut de la page publique : qui, ouvert ou non, à partir de combien, et comment écrire. */
-export async function Entete({ nom, adresse, lien, photo, ouverture, prix, contact }: Props) {
+export async function Entete({ nom, logo, adresse, lien, photo, ouverture, prix, contact }: Props) {
   const t = await getTranslations("pagePublique");
   return (
     <Ambiance nom="marque" as="section" className="rounded-b-bloc">
@@ -44,6 +46,7 @@ export async function Entete({ nom, adresse, lien, photo, ouverture, prix, conta
             <Badge ton={ouverture.ouvert ? "ambre" : "neutre"} icone={<Clock aria-hidden size={14} />}>
               {ouverture.texte}
             </Badge>
+            {logo && <LogoRestaurant logo={logo} taille="grande" priority />}
             <h1 className="max-w-full text-chiffre break-words">{nom}</h1>
             <p className="max-w-xl text-sous-titre text-texte-doux">{t("accroche")}</p>
             {adresse && (

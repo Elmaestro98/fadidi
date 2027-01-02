@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Clock, Moon, Sun } from "lucide-react";
+import { Clock, Images, Moon, Sun } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { exigerEquipe } from "@/lib/auth/espaces";
 import { ajouterJours, aujourdhui, memeJour } from "@/lib/dates";
@@ -8,6 +8,7 @@ import { ecrireJour } from "@/lib/fermetures/validation";
 import { formaterJourBref, formaterJourSemaine, formaterMoment } from "@/lib/format";
 import { limitePassee, lireLimites } from "@/lib/menu/choix";
 import { estFerme, lireFermeturesMenu, lireMenus, lirePlats, lirePlatsPrecedents, trouverMenu } from "@/lib/menu/service";
+import { JOURS_GARDES, lireVisuels } from "@/lib/menu/visuels";
 import { estServi, JOURS_AVANCE, lireJourMenu } from "@/lib/menu/validation";
 import { clePublique } from "@/lib/notifications/envoi";
 import { photosActives } from "@/lib/photos/stockage";
@@ -23,6 +24,7 @@ import { Message } from "@/components/ui/message";
 import { TitreSection } from "@/components/ui/titre-section";
 import { Actualiser } from "../dashboard/actualiser";
 import { FormulaireLimites } from "./formulaire-limites";
+import { ImagesGardees } from "./images-gardees";
 import { MesPlats } from "./mes-plats";
 import { ServiceMenu } from "./service-menu";
 
@@ -32,8 +34,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const ICONES = { MIDI: Sun, SOIR: Moon } as const;
-/** Valeurs de ?view= : les menus de la semaine, les plats du restaurant, l'heure limite. */
-const VUES = ["week", "dishes", "deadline"] as const;
+/** Valeurs de ?view= : les menus de la semaine, les plats du restaurant, les images déjà partagées, l'heure limite. */
+const VUES = ["week", "dishes", "images", "deadline"] as const;
 
 type Parametres = { day?: string | string[]; view?: string | string[] };
 
@@ -58,6 +60,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
     lirePeriodeOuverte(restaurant.id),
     ...CRENEAUX.map((c) => lirePlatsPrecedents(restaurant.id, jour, c)),
   ]);
+  const visuels = vue === "images" ? await lireVisuels(restaurant.id) : [];
   const horaires = lireHoraires(restaurant.horaires);
   const photos = photosActives();
   const limites = lireLimites(restaurant.limitesChoix);
@@ -99,7 +102,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
           <p className="text-texte-doux">{t("sousTitre")}</p>
         </div>
         <nav aria-label={t("vues.label")} className="flex flex-wrap gap-2">
-          {VUES.map((v) => (
+          {VUES.filter((v) => v !== "images" || photos).map((v) => (
             <Link
               key={v}
               href={v === "week" ? "/menu" : `/menu?view=${v}`}
@@ -113,6 +116,24 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
       </header>
 
       {vue === "dishes" && <MesPlats plats={plats} photosActives={photos} />}
+
+      {vue === "images" && (
+        <Carte grande as="section" className="flex flex-col gap-4">
+          <TitreSection icone={<Images size={20} />} titre={t("images.titre")} aide={t("images.aide", { n: JOURS_GARDES })} />
+          <ImagesGardees
+            images={visuels.map((v) => ({
+              id: v.id,
+              cle: v.imageCle,
+              format: v.format,
+              legende: v.legende,
+              titre: t("images.service", { jour: formaterJourSemaine(v.jour), service: nomDuService(v.jour, v.creneau) }),
+              quand: t("images.partagee", { quand: formaterMoment(v.creeLe) }),
+              ancienne: v.jour < auj,
+              fichier: `menu-${ecrireJour(v.jour)}-${v.creneau.toLowerCase()}.jpg`,
+            }))}
+          />
+        </Carte>
+      )}
 
       {vue === "deadline" && (
         <Carte grande as="section" className="flex max-w-xl flex-col gap-4">
@@ -184,7 +205,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                       estAujourdhui={memeJour(jour, auj)}
                       photosActives={photos}
                       annonce={jour <= jours[1] && clePublique() !== null ? { faiteLe: menu?.annonceLe ? formaterMoment(menu.annonceLe) : null } : null}
-                      affiche={{ restaurant: restaurant.nom, adresse: restaurant.adresse, couleurs, invitation, jour: formaterJourSemaine(jour), service: serviceAffiche(creneau), fichier: `menu-${ecrireJour(jour)}-${creneau.toLowerCase()}` }}
+                      affiche={{ restaurant: restaurant.nom, logoCle: restaurant.logoUrl, adresse: restaurant.adresse, couleurs, invitation, conserver: photos ? { jour: ecrireJour(jour), creneau } : null, jour: formaterJourSemaine(jour), service: serviceAffiche(creneau), fichier: `menu-${ecrireJour(jour)}-${creneau.toLowerCase()}` }}
                       cibles={semaine.map(({ jour: j, nomJour, creneau: c, nomService, etat }) => ({ jour: j, nomJour, creneau: c, nomService, etat }))}
                     />
                   )}

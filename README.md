@@ -22,7 +22,7 @@ Fadidi est un SaaS multi-restaurants qui remplace le cahier papier des abonnemen
 | Version | Contenu |
 |---|---|
 | V1.5 | Agent IA du gérant, résumé du matin, notifications push, visuel du menu du jour pour WhatsApp, mode Ramadan |
-| V2 | Menu du jour, commandes en temps réel, écran cuisine, avis, pause d'abonnement, agent IA client |
+| V2 | Menu du jour, commandes en temps réel, écran cuisine, avis, pause d'abonnement (F-10 : codée, à tester ; demandée par le client, décidée par le gérant), agent IA client |
 | V3 | Paiement Wave, Orange Money et Free Money, renouvellement en ligne, facturation SaaS automatique |
 | V4 | Abonnements entreprise, parrainage, plusieurs points de vente, stock, marque par restaurant |
 
@@ -222,7 +222,7 @@ prisma/
 - [ ] Carnet des paiements des restaurants et période d'essai (super-admin) – codé, à tester ; saisie à la main, la facturation automatique reste en V3
 - [ ] Contact, notes privées avec rappel et étapes de démarrage des restaurants (super-admin) – codé, à tester
 - [ ] Mode Ramadan (F-53) – codé, à tester : dates, horaires et scan ; un repas de midi se prend à midi ou le soir ; menus « Repas » et « Dîner » ; clients prévenus sur leur accueil 14 jours avant. Écart voulu avec le cahier 5.6 : ni service ni formule « ndogou », ni règle par formule
-- [ ] Visuel du menu à partager (F-52) – codé, à tester : 3 modèles, Statut et carré, couleurs du restaurant. Écart voulu : image fabriquée dans le navigateur (canvas) et non avec `next/og`. Reste : logo, historique des visuels
+- [ ] Visuel du menu à partager (F-52) – codé, à tester : 3 modèles, Statut et carré, couleurs du restaurant. Écart voulu : image fabriquée dans le navigateur (canvas) et non avec `next/og`. Logo du restaurant (F-47) : codé, à tester ; choisi dans Réglages, montré au client, sur la page publique et sur ce visuel. Images des 30 derniers jours à republier : codé, à tester (onglet Images du menu). Reste : visites comptées image par image
 - [ ] Page publique du restaurant (`/r/<slug>`) – codée, à tester : le gérant la met en ligne dans Réglages ; menu, formules, horaires, WhatsApp, visites sur 30 jours ; QR code et lien sur les images du menu. Seule page où le restaurant vient de l'adresse : ne lire ses données que dans `lib/public/`
 - [ ] Notifications (étape 1) – codées, à tester avec `npm run build` puis `npm start` : repas validé, fin d'abonnement (3 jours et 1 jour avant), fermeture et Ramadan la veille ; `npm run rappels` les lance à la main. Gérant : bilan, abonnements qui finissent, menu pas prêt, rythme inhabituel, au choix dans Réglages (`npm run rappels matin`, `npm run rappels soir`). Menu : bouton « Prévenir mes abonnés », une fois par service, aujourd'hui ou demain. Reste : message WhatsApp
 - [ ] Reprise des abonnés du cahier (`/subscribers/import`) – codée, à tester : repas restants, dates et prix du cahier ; `Abonnement.repris` les sort du compte des ventes, leur paiement est daté du premier jour. Reste : import Excel

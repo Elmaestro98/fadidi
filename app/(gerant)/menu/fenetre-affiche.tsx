@@ -1,23 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Download, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { FORMATS, MODELES, type FormatAffiche, type ModeleAffiche } from "@/lib/menu/affiche";
 import type { ImageQr } from "@/lib/qr/image";
-import { Bouton } from "@/components/ui/bouton";
 import { Fenetre } from "@/components/ui/fenetre";
 import { Message } from "@/components/ui/message";
 import { Segments } from "@/components/ui/segments";
 import { Selection } from "@/components/ui/selection";
 import { ZoneTexte } from "@/components/ui/zone-texte";
+import { garderVisuel } from "./actions";
+import { BoutonsPartage } from "./boutons-partage";
 import { dessinerAffiche, type PlatAffiche } from "./dessiner-affiche";
 
 /** Ce que l'image dit du restaurant et du service. */
 export type InfosAffiche = {
   restaurant: string;
+  logoCle: string | null;
   adresse: string | null;
   couleurs: { principale: string; secondaire: string };
   /** Page publique du restaurant ; null si elle n'est pas en ligne. */
@@ -26,6 +27,8 @@ export type InfosAffiche = {
   jour: string;
   /** « Midi, 12:00 à 15:00 ». */
   service: string;
+  /** Service de cette image, pour la garder 30 jours ; null si le stockage n'est pas réglé. */
+  conserver: { jour: string; creneau: string } | null;
   /** Nom du fichier téléchargé, sans extension. */
   fichier: string;
 };
@@ -43,7 +46,8 @@ export function FenetreAffiche({ onFermer, ...props }: Props) {
   const [vedette, setVedette] = useState((plats.find((p) => p.photoCle) ?? plats[0]).id);
   const [legende, setLegende] = useState(() => t(infos.invitation ? "legendeAvecLien" : "legendeProposee", { lien: infos.invitation?.lien ?? "", restaurant: infos.restaurant, jour: infos.jour, service: infos.service, plats: plats.map((p) => `• ${p.nom}`).join("\n") }));
   const [rendu, setRendu] = useState<Rendu | null>(null);
-  const [message, setMessage] = useState<{ ton: "info" | "erreur"; texte: string } | null>(null);
+  const [garde, setGarde] = useState<"oui" | "echec" | null>(null);
+  const gardees = useRef(new Set<string>());
   const cle = `${modele}|${format}|${vedette}`;
   // Les réglages ont changé : l'image précédente reste visible, mais ne peut plus être partagée.
   const pret = rendu?.cle === cle && "fichier" in rendu ? rendu : null;
@@ -55,7 +59,7 @@ export function FenetreAffiche({ onFermer, ...props }: Props) {
       restaurant: infos.restaurant, titre: t("titreImage"), jour: infos.jour, service: infos.service, appel: t(infos.invitation ? "appelQr" : "appel"), adresse: infos.adresse, signature: t("signature"),
       aussi: (noms: string) => t("aussi", { plats: noms }),
     };
-    dessinerAffiche({ format, modele, plats: ordonnes, couleurs: infos.couleurs, invitation: infos.invitation, textes })
+    dessinerAffiche({ format, modele, plats: ordonnes, logoCle: infos.logoCle, couleurs: infos.couleurs, invitation: infos.invitation, textes })
       .catch(() => null)
       .then((image) => {
         if (abandon) return;
@@ -71,23 +75,21 @@ export function FenetreAffiche({ onFermer, ...props }: Props) {
   const adresse = rendu && "adresse" in rendu ? rendu.adresse : null;
   useEffect(() => (adresse ? () => URL.revokeObjectURL(adresse) : undefined), [adresse]);
 
-  const telecharger = () => {
-    if (!pret) return;
-    const lien = document.createElement("a");
-    lien.href = pret.adresse;
-    lien.download = pret.fichier.name;
-    lien.click();
-    setMessage({ ton: "info", texte: t("telecharge") });
-  };
-  const partager = async () => {
-    if (!pret) return;
-    if (!navigator.canShare?.({ files: [pret.fichier] })) return telecharger();
-    try {
-      await navigator.share({ files: [pret.fichier], text: legende.trim() || undefined });
-    } catch (erreur) {
-      // Fermer le menu de partage n'est pas une erreur.
-      if (!(erreur instanceof DOMException && erreur.name === "AbortError")) setMessage({ ton: "erreur", texte: t("partageImpossible") });
-    }
+  /** Garde l'image pour l'onglet « Images », une fois par version. Sans effet sur le partage si l'envoi échoue. */
+  const garder = () => {
+    const { conserver } = infos;
+    if (!conserver || !pret || gardees.current.has(pret.cle)) return;
+    const { cle: version, fichier } = pret;
+    gardees.current.add(version);
+    const donnees = new FormData();
+    for (const [nom, valeur] of Object.entries({ ...conserver, format, modele, legende })) donnees.set(nom, valeur);
+    donnees.set("image", fichier);
+    garderVisuel(donnees)
+      .catch(() => false)
+      .then((ok) => {
+        if (!ok) gardees.current.delete(version);
+        setGarde(ok ? "oui" : "echec");
+      });
   };
 
   const { largeur, hauteur } = FORMATS[format];
@@ -111,17 +113,12 @@ export function FenetreAffiche({ onFermer, ...props }: Props) {
             <ZoneTexte nom="legende" label={t("legende")} aide={t("legendeAide")} value={legende} onChange={(e) => setLegende(e.target.value)} maxLength={600} />
           </div>
           {rendu && "echec" in rendu && <Message ton="erreur">{t("echec")}</Message>}
-          {message && <Message ton={message.ton}>{message.texte}</Message>}
-          <div className="flex w-full flex-wrap gap-2">
-            <Bouton onClick={() => void partager()} disabled={!pret}>
-              <Share2 aria-hidden size={20} />
-              {t("partager")}
-            </Bouton>
-            <Bouton variante="discret" onClick={telecharger} disabled={!pret}>
-              <Download aria-hidden size={20} />
-              {t("telecharger")}
-            </Bouton>
-          </div>
+          <BoutonsPartage image={pret} legende={legende} onUtiliser={garder} />
+          {garde && (
+            <p role="status" className="text-petit font-semibold">
+              {t(garde === "oui" ? "gardee" : "nonGardee")}
+            </p>
+          )}
           <p className="text-petit text-texte-doux">{t("aide")}</p>
           {!infos.invitation && (
             <Message>

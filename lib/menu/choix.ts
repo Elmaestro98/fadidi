@@ -1,5 +1,6 @@
 import type { Creneau, StatutAbonnement } from "@prisma/client";
 import { z } from "zod";
+import { pauseDuJour, type PeriodePause } from "@/lib/abonnements/pause-regles";
 import { memeJour } from "@/lib/dates";
 
 /*
@@ -27,6 +28,8 @@ export type AbonnementChoix = {
   maxParJour: number;
   /** Null : repas illimités. */
   repasRestants: number | null;
+  /** Pauses non annulées (F-10). */
+  pauses?: PeriodePause[];
 };
 
 type Service = { jour: Date; creneau: Creneau };
@@ -39,7 +42,7 @@ export type SituationChoix = {
   aujourdhui: Date;
 };
 
-export type RefusChoix = "tropTard" | "abonnement" | "creneau" | "epuise" | "dejaServi" | "maxParJour" | "repasRestants";
+export type RefusChoix = "tropTard" | "abonnement" | "pause" | "creneau" | "epuise" | "dejaServi" | "maxParJour" | "repasRestants";
 
 /** Pourquoi ce client ne peut-il pas choisir un plat pour ce service ? Null s'il le peut. */
 export function refusChoix({ jour, creneau }: Service, situation: SituationChoix, limites: Limites, maintenant: Date): RefusChoix | null {
@@ -48,8 +51,10 @@ export function refusChoix({ jour, creneau }: Service, situation: SituationChoix
   // Mêmes abonnements que le scan ce jour-là : ceux en cours, sinon le renouvellement qui démarrerait (cahier 5.2).
   const valides = situation.abonnements.filter((a) => a.statut === "ACTIF" && a.dateFin >= jour).sort((x, y) => x.dateDebut.getTime() - y.dateDebut.getTime());
   const enCours = valides.filter((a) => a.dateDebut <= jour);
-  const candidats = enCours.length > 0 ? enCours : valides.slice(0, 1);
-  if (candidats.length === 0) return "abonnement";
+  const possibles = enCours.length > 0 ? enCours : valides.slice(0, 1);
+  if (possibles.length === 0) return "abonnement";
+  const candidats = possibles.filter((a) => !pauseDuJour(a.pauses, jour));
+  if (candidats.length === 0) return "pause";
   const convenables = candidats.filter((a) => a.creneaux.includes(creneau));
   if (convenables.length === 0) return "creneau";
   if (!convenables.some((a) => a.repasRestants === null || a.repasRestants > 0)) return "epuise";

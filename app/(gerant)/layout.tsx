@@ -11,7 +11,7 @@ export default async function GerantLayout({ children }: { children: React.React
   const { utilisateur, restaurant, role } = await exigerEquipe("gerant");
   const t = await getTranslations();
   // Seuls les textes des formulaires du gérant partent dans le navigateur, pas tout le fichier.
-  const { abonne, annulation, connexionClient, correction, encaissement, fermetures, formules, lienClient, menu, personnel, photoClient, ramadan, reconnexion, reglages, reprise, ui, vente } = await getMessages();
+  const { abonne, annulation, connexionClient, correction, encaissement, fermetures, formules, lienClient, menu, pause, personnel, photoClient, ramadan, reconnexion, reglages, reprise, ui, vente } = await getMessages();
   const icone = { "aria-hidden": true, size: 20 } as const;
   const liens = [
     { href: "/dashboard", label: t("navGerant.tableauDeBord"), icone: <LayoutDashboard {...icone} /> },
@@ -34,12 +34,12 @@ export default async function GerantLayout({ children }: { children: React.React
   );
 
   const compte = (
-    <Compte titre={restaurant.nom} nom={utilisateur.nom} role={t(`roles.${role}`)} libelleDeconnexion={t("compte.deconnexion")} />
+    <Compte titre={restaurant.nom} logo={restaurant.logoUrl} nom={utilisateur.nom} role={t(`roles.${role}`)} libelleDeconnexion={t("compte.deconnexion")} />
   );
 
   return (
     <MenuLateral label={t("navGerant.label")} liens={liens} action={vendre} compte={compte}>
-      <NextIntlClientProvider messages={{ abonne, annulation, connexionClient, correction, encaissement, fermetures, formules, lienClient, menu, personnel, photoClient, ramadan, reconnexion, reglages, reprise, ui, vente }}>{children}</NextIntlClientProvider>
+      <NextIntlClientProvider messages={{ abonne, annulation, connexionClient, correction, encaissement, fermetures, formules, lienClient, menu, pause, personnel, photoClient, ramadan, reconnexion, reglages, reprise, ui, vente }}>{children}</NextIntlClientProvider>
     </MenuLateral>
   );
 }

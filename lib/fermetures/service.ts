@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { journaliser } from "@/lib/audit";
 import { ajouterJours, aujourdhui } from "@/lib/dates";
 import type { FermetureCalcul } from "@/lib/fermetures/calcul";
+import { ecrireChangements } from "@/lib/fermetures/ecriture";
 import { recalculer } from "@/lib/fermetures/recalcul";
 import { ecrireJour, JOURS_APRES_COUP } from "@/lib/fermetures/validation";
 import { verrouillerDates } from "@/lib/fermetures/verrou";
@@ -32,29 +33,15 @@ async function calculerChangements(restaurantId: string, client: Prisma.Transact
       statut: { in: [StatutAbonnement.ACTIF, StatutAbonnement.EPUISE] },
       dateFin: { gte: depuis },
     },
-    select: { id: true, clientId: true, dateDebut: true, dateFin: true, dureeJours: true, creneaux: true },
+    select: { id: true, clientId: true, dateDebut: true, dateFin: true, dureeJours: true, creneaux: true, pauses: { where: { annuleeLe: null }, select: { dateDebut: true, dateFin: true } } },
   });
   return recalculer(abonnements, avant, apres, aujourdhui());
 }
 
-/** Écrit les nouvelles dates en une seule requête, et une ligne Prolongation par abonnement prolongé ou réduit. */
+/** Calcule puis écrit les nouvelles dates. Renvoie le nombre d'abonnements changés. */
 async function appliquer(tx: Prisma.TransactionClient, restaurantId: string, fermetureId: string, avant: FermetureCalcul[], apres: FermetureCalcul[], depuis: Date) {
   const changements = await calculerChangements(restaurantId, tx, avant, apres, depuis);
-  if (changements.length > 0) {
-    const ids = changements.map((c) => c.id);
-    const debuts = changements.map((c) => ecrireJour(c.nouveauDebut));
-    const fins = changements.map((c) => ecrireJour(c.nouvelleFin));
-    await tx.$executeRaw`
-      UPDATE "Abonnement" AS a
-      SET "dateDebut" = v.debut::date, "dateFin" = v.fin::date, "updatedAt" = now()
-      FROM unnest(${ids}::text[], ${debuts}::text[], ${fins}::text[]) AS v(id, debut, fin)
-      WHERE a.id = v.id AND a."restaurantId" = ${restaurantId}`;
-    await tx.prolongation.createMany({
-      data: changements
-        .filter((c) => c.jours !== 0)
-        .map((c) => ({ restaurantId, abonnementId: c.id, fermetureId, joursAjoutes: c.jours, ancienneFin: c.ancienneFin, nouvelleFin: c.nouvelleFin })),
-    });
-  }
+  await ecrireChangements(tx, restaurantId, { fermetureId }, changements);
   return changements.length;
 }
 
